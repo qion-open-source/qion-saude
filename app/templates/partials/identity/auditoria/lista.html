@@ -1,0 +1,66 @@
+{% if registros %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data/hora</th>
+                <th>Usuário</th>
+                <th>Ação</th>
+                <th>Entidade</th>
+                <th>ID</th>
+                <th>Origem</th>
+                <th>Detalhe</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in registros %}
+            <tr>
+                <td class="text-muted">{{ r.criado_em | utc_local | fmt_dt }}</td>
+                <td>
+                    {% if r.usuario_nome %}
+                    {{ r.usuario_nome }}
+                    {% else %}
+                    <span class="text-muted">— sistema —</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="badge
+                        {% if r.acao == 'CREATE' %}badge-success
+                        {% elif r.acao == 'UPDATE' %}badge-info
+                        {% elif r.acao == 'SOFT_DELETE' %}badge-warning
+                        {% else %}badge-danger{% endif %}">
+                        {{ r.acao }}
+                    </span>
+                </td>
+                <td><code>{{ r.entidade }}</code></td>
+                <td class="text-muted">#{{ r.entidade_id }}</td>
+                <td class="text-muted">{{ r.origem }}</td>
+                <td>
+                    {% if r.dados_antes or r.dados_depois %}
+                    <details>
+                        <summary>Ver</summary>
+                        {% if r.dados_antes %}
+                        <p class="text-muted">Antes:</p>
+                        <pre>{{ r.dados_antes | tojson(indent=2) }}</pre>
+                        {% endif %}
+                        {% if r.dados_depois %}
+                        <p class="text-muted">Depois:</p>
+                        <pre>{{ r.dados_depois | tojson(indent=2) }}</pre>
+                        {% endif %}
+                    </details>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/identity/usuarios/auditoria/buscar" %}
+{% set _pag_target = "#tabela-auditoria" %}
+{% set _pag_include = "#form-filtros-auditoria" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum registro de auditoria encontrado.</div>
+{% endif %}

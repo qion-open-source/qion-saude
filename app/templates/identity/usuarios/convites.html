@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Convites{% endblock %}
+
+{% block content %}
+{{ ui.page_header("Convites") }}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Operação realizada com sucesso.</div>
+{% endif %}
+{% if erro or request.query_params.get('erro') %}
+<div class="alert alert-error">{{ erro or request.query_params.get('erro') }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="section-title">Convidar usuário</div>
+    <form method="post" action="/identity/usuarios/convite">
+        <div class="form-group relative">
+            <label for="pessoa-existente-busca">Cadastro já existente (opcional)</label>
+            <div class="field-clear-wrap">
+                <input type="text" id="pessoa-existente-busca" data-pessoa-search autocomplete="off"
+                       placeholder="Buscar por nome ou CPF"
+                       name="q"
+                       value="{{ form_q }}"
+                       hx-post="/pessoas/buscar-pessoa" hx-params="q"
+                       hx-trigger="input changed delay:300ms"
+                       hx-target="#pessoa-resultados"
+                       hx-include="this">
+                <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                        data-clear="#pessoa-existente-busca, #pessoa-existente-id" aria-label="Limpar cadastro escolhido">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+            </div>
+            <input type="hidden" name="pessoa_id" id="pessoa-existente-id" value="{{ form_pessoa.id if form_pessoa else '' }}">
+            <div id="pessoa-resultados" class="dropdown-results"></div>
+            <span class="form-hint">Escolha quando a pessoa convidada já está cadastrada: o acesso é ligado a esse cadastro.</span>
+        </div>
+        <div id="aviso-duplicidade" hx-post="/pessoas/possiveis-duplicadas?contexto=convite" hx-target="this"
+             hx-params="email,telefone"
+             hx-trigger="change from:#email, change from:#telefone" hx-include="#email, #telefone"></div>
+        <div class="form-row-4">
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" required
+                    value="{{ form_email | default('') }}">
+            </div>
+            <div class="form-group">
+                <label for="papel">Papel</label>
+                <select id="papel" name="papel" required>
+                    <option value="profissional" {% if form_papel == 'profissional' %}selected{% endif %}>Profissional</option>
+                    <option value="colaborador" {% if form_papel == 'colaborador' %}selected{% endif %}>Colaborador</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="telefone">Telefone</label>
+                <input type="tel" id="telefone" name="telefone" data-validate="telefone" data-format-phone
+                    placeholder="(00) 00000-0000"
+                    value="{{ form_telefone | fmt_tel if form_telefone else '' }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Enviar convite</button>
+        </div>
+    </form>
+</div>
+
+{% if convites %}
+<div class="card mt-4">
+    <div class="section-title">Convites pendentes</div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr><th>E-mail</th><th>Papel</th><th>Telefone</th><th>Expira em</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for c in convites %}
+                <tr>
+                    <td>{{ c.email }}
+                        {% if c.pessoa_nome %}<small class="d-block text-muted text-sm">Cadastro: {{ c.pessoa_nome }}</small>{% endif %}
+                    </td>
+                    <td>{{ c.papel | fmt_status('papel') }}</td>
+                    <td>{{ c.telefone | fmt_tel if c.telefone else '—' }}</td>
+                    <td>{{ c.expira_em | utc_local | fmt_dt }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button type="button" class="btn btn-ghost btn-sm" data-mensagem-convite="{{ c.mensagem }}" data-acao="copiarMensagemConvite" data-acao-com-elemento>Copiar mensagem</button>
+                            {% if wapp_convite_disponivel and c.telefone %}
+                            <button type="button" class="btn btn-ghost btn-sm" data-convite-id="{{ c.id }}"
+                                data-acao="enviarConviteWhatsapp" data-acao-com-elemento>
+                                <i class="fa-brands fa-whatsapp mr-1"></i>Enviar via WhatsApp
+                            </button>
+                            {% endif %}
+                            <form method="post" action="/identity/usuarios/convites/{{ c.id }}/revogar">
+                                <button type="submit" class="btn btn-ghost btn-sm">Revogar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/pages/identity-convites.js?v={{ _sv }}"></script>
+{% endblock %}

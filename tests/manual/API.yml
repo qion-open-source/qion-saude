@@ -1,0 +1,20 @@
+modulo: API
+onda: continuo
+casos:
+  - id: API-01
+    titulo: Endereços de dados sem tela
+    papeis: [profissional, sem-login]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/routers/api.py
+    pre_condicoes:
+      - Pacientes de dois profissionais.
+    passos:
+      - Abra os endereços /api/pacientes e /api/agenda-hoje.
+      - Faça o mesmo numa janela anônima.
+    esperado:
+      - Profissional recebe só os próprios pacientes e a própria agenda.
+      - Sem login, nenhum dado aparece e o sistema pede a entrada.
+    criticidade: bloqueante
+    automatizavel: true

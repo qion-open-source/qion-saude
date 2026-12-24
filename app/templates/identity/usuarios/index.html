@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Usuários{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Usuários") %}
+    {% if viewer_papel == 'administrador' %}
+    <a href="/identity/usuarios/importar" class="btn btn-ghost">Importar CSV</a>
+    {% endif %}
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Operação realizada com sucesso.</div>
+{% endif %}
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar flex gap-2">
+        <label for="busca" class="sr-only">Buscar usuário</label>
+        <input type="search" id="busca" placeholder="Buscar por nome ou e-mail..."
+            aria-label="Buscar usuário"
+            hx-get="/identity/usuarios/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-usuario"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}"
+            class="flex-1">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-usuario" aria-live="polite">
+        {% include "partials/identity/usuarios/lista.html" %}
+    </div>
+</div>
+{% endblock %}

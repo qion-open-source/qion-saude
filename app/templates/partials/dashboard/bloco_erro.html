@@ -1,0 +1,14 @@
+<div class="periodo-bloco periodo-bloco-erro" id="bloco-{{ aba }}-{{ periodo }}">
+    <div class="periodo-header">
+        <span class="periodo-titulo">{{ titulo }}</span>
+    </div>
+    <div class="p-4 text-danger text-base">
+        Não foi possível carregar os dados.
+        <button class="btn btn-ghost ml-3 text-sm"
+            hx-get="{{ hx_retry_url }}"
+            hx-target="#bloco-{{ aba }}-{{ periodo }}"
+            hx-swap="outerHTML">
+            Tentar novamente
+        </button>
+    </div>
+</div>

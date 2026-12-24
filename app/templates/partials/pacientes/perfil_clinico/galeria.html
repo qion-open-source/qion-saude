@@ -1,0 +1,43 @@
+{% import "partials/_macros/ui.html" as ui %}
+<div class="card mt-4">
+    <form id="form-filtros-galeria" class="filter-bar">
+        <div class="filter-bar-group">
+            <label class="filter-label" for="busca-galeria">Profissional</label>
+            <input type="text" id="busca-galeria" name="busca" value="{{ busca | default('') }}"
+                placeholder="Buscar por profissional..."
+                aria-label="Buscar por profissional"
+                hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/galeria/buscar"
+                hx-trigger="input changed delay:300ms"
+                hx-target="#galeria-conteudo"
+                hx-include="#form-filtros-galeria, [name='page_size']"
+                hx-indicator="#busca-indicador-galeria"
+                hx-vals='{"page": 1}'>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="data-inicio-galeria">Data inicial</label>
+            <input type="date" id="data-inicio-galeria" name="data_inicio" value="{{ data_inicio | default('') }}"
+                hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/galeria/buscar"
+                hx-trigger="change"
+                hx-target="#galeria-conteudo"
+                hx-include="#form-filtros-galeria, [name='page_size']"
+                hx-indicator="#busca-indicador-galeria"
+                hx-vals='{"page": 1}'>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="data-fim-galeria">Data final</label>
+            <input type="date" id="data-fim-galeria" name="data_fim" value="{{ data_fim | default('') }}"
+                hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/galeria/buscar"
+                hx-trigger="change"
+                hx-target="#galeria-conteudo"
+                hx-include="#form-filtros-galeria, [name='page_size']"
+                hx-indicator="#busca-indicador-galeria"
+                hx-vals='{"page": 1}'>
+        </div>
+        <button type="button" class="btn btn-ghost self-end" data-clear="#data-inicio-galeria, #data-fim-galeria, #busca-galeria" aria-label="Limpar filtros">Limpar</button>
+        <span id="busca-indicador-galeria" class="htmx-indicator" aria-hidden="true"></span>
+    </form>
+    <p class="hint-text">Exibindo apenas imagens e PDFs de atendimentos concluídos.</p>
+    <div id="galeria-conteudo" aria-live="polite">
+        {% include "partials/pacientes/perfil_clinico/galeria_lista.html" %}
+    </div>
+</div>

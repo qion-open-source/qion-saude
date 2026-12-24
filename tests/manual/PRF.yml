@@ -1,0 +1,60 @@
+modulo: PRF
+onda: 1
+casos:
+  - id: PRF-01
+    titulo: Dados profissionais obrigatórios
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/profissional.py
+    pre_condicoes:
+      - Um profissional sem dados profissionais.
+    passos:
+      - Em Configurações, abra Dados Profissionais.
+      - Salve sem ocupação, sem especialidade ou sem identidade profissional.
+      - Preencha os três e salve.
+    esperado:
+      - A primeira tentativa é recusada e diz quais campos faltam.
+      - A segunda grava.
+    criticidade: alta
+    automatizavel: true
+
+  - id: PRF-02
+    titulo: Percentual de comissão
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_financeiro.md
+    pre_condicoes:
+      - Um profissional com percentual de comissão.
+    passos:
+      - Com profissional, abra Dados Profissionais.
+      - Com administrador e com colaborador, abra Dados Profissionais no detalhe do usuário.
+      - Com administrador, grave um percentual acima de 100.
+    esperado:
+      - Só o administrador consegue mudar o percentual; os outros só leem.
+      - Valor fora de 0 a 100 é recusado.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: PRF-03
+    titulo: Imagem da assinatura
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/profissional.py
+    pre_condicoes:
+      - Uma imagem PNG pequena e um arquivo de outro tipo, os dois fictícios.
+    passos:
+      - Envie a imagem da assinatura.
+      - Envie o arquivo de outro tipo.
+      - Remova a assinatura.
+    esperado:
+      - A imagem aparece na tela.
+      - O outro arquivo é recusado com mensagem.
+      - Depois de remover, a imagem some.
+    criticidade: media
+    automatizavel: true

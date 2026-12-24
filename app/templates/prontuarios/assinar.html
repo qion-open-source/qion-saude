@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Assinar Ficha — {{ prontuario.paciente_nome }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header page-header-quebra">
+    <div class="page-header-titulo">
+        <h1>Assinar Ficha</h1>
+        <p class="page-header-subtitulo">{{ prontuario.paciente_nome }}</p>
+    </div>
+    <div class="page-actions">
+        <a href="/prontuarios/agendamento/{{ agendamento.id }}" class="btn btn-ghost">← Voltar</a>
+        <a href="/atendimento/{{ agendamento.id }}" class="btn btn-ghost">Agenda</a>
+        <a href="{{ url_calendario }}" class="btn btn-ghost">Calendário</a>
+        <a href="/pacientes/{{ agendamento.paciente_id }}/perfil-clinico?ret_source=atendimento&ag_id={{ agendamento.id }}" class="btn btn-ghost">Perfil Clínico</a>
+        <a href="/prontuarios/{{ prontuario.id }}/editar" class="btn btn-ghost">Editar</a>
+        <button type="button" class="btn btn-danger"
+                data-modal-open="modal-finalizar">
+            Finalizar Atendimento
+        </button>
+        <button type="submit" form="form-assinar" class="btn btn-primary">
+            <i class="fa-solid fa-signature mr-1"></i>Assinar
+        </button>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="meta-row">
+        <span>Data: <strong class="text-default">{{ prontuario.data_atendimento | fmt_data }}</strong></span>
+        <span><span class="badge badge-warning">Não assinado</span></span>
+    </div>
+</div>
+
+<div class="card mb-4">
+    {% if prontuario.conteudo and prontuario.conteudo.startswith('<') %}
+    <div class="rich-content text-base line-height-relaxed">{{ prontuario.conteudo | sanitize_html | safe }}</div>
+    {% else %}
+    <pre class="content-viewer">{{ prontuario.conteudo }}</pre>
+    {% endif %}
+</div>
+
+<div class="card card-success">
+    <p class="text-base text-success-fg mb-4">
+        <i class="fa-solid fa-lock mr-1"></i>
+        A assinatura é irreversível. Após assinar, a ficha não poderá ser editada ou removida.
+        O hash SHA-256 será calculado sobre o conteúdo atual.
+    </p>
+    <form id="form-assinar" method="post" action="/prontuarios/{{ prontuario.id }}/assinar">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-signature mr-1"></i>Assinar
+        </button>
+    </form>
+</div>
+
+{# ── Modal: Finalizar Atendimento ──────────────────────────────────────── #}
+{% include "partials/prontuarios/modal_finalizar_atendimento.html" %}
+
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/finalizar-atendimento.js?v={{ _sv }}"></script>
+<script type="application/json" id="dados-prontuarios-finalizar">{{ {"agendamento_id": agendamento.id, "reabrir_se_falhar": true} | tojson }}</script>
+<script src="/static/js/pages/prontuarios-finalizar.js?v={{ _sv }}"></script>
+{% endblock %}

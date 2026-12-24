@@ -1,0 +1,14 @@
+{# Resultados da busca do outro cadastro na tela de mesclagem. Variáveis: pessoa_id, pessoas, q. #}
+{% for p in pessoas %}
+<div class="mb-3">
+    <strong class="d-block">{{ p.nome_completo }}</strong>
+    <small class="d-block text-sm text-muted mb-2">
+        CPF: {{ p.cpf | fmt_cpf or '—' }} · Telefone: {{ p.telefone | fmt_tel or '—' }}
+    </small>
+    <a href="/pessoas/{{ pessoa_id }}/mesclar/{{ p.id }}" class="btn btn-ghost btn-sm">Comparar</a>
+</div>
+{% else %}
+{% if q | length >= 2 %}
+<div class="empty-state empty-state-compact">Nenhum outro cadastro encontrado.</div>
+{% endif %}
+{% endfor %}

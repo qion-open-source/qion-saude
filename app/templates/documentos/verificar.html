@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificação de autenticidade — {{ nome_sistema() }}</title>
+    <link rel="icon" type="image/png" href="/static/img/marca/favicon.png?v={{ marca_v() }}">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/tokens.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/components.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/layout.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/utilities.css?v={{ _sv }}">
+</head>
+<body>
+{% import "partials/_macros/ui.html" as ui %}
+<div class="page-standalone">
+{% call ui.page_header("Verificação de autenticidade") %}
+    {% if usuario_logado %}
+    <a href="/documentos/{{ documento.id }}" class="btn btn-ghost">← Voltar</a>
+    {% endif %}
+{% endcall %}
+
+<div class="card mb-4">
+    <div class="meta-row">
+        <span>Documento: <strong class="text-default">{{ documento.titulo }}</strong></span>
+        <span>Pessoa: <strong class="text-default">{{ documento.pessoa_nome or '—' }}</strong></span>
+        <span>Nº: <strong class="text-default">{{ documento.numero_documento or '—' }}</strong></span>
+    </div>
+</div>
+
+{% if autenticidade is none %}
+<div class="alert alert-warning">
+    Nenhum código de integridade fornecido para verificação.
+</div>
+{% elif autenticidade %}
+<div class="alert alert-success">
+    <i class="fa-solid fa-circle-check mr-1"></i>
+    <strong>Documento autêntico.</strong> O código de integridade confere com o arquivo original registrado no {{ nome_sistema() }}.
+</div>
+{% else %}
+<div class="alert alert-error">
+    <i class="fa-solid fa-circle-xmark mr-1"></i>
+    <strong>Hash não confere.</strong> O código fornecido não corresponde ao documento registrado. O arquivo pode ter sido alterado.
+</div>
+{% endif %}
+
+{% if documento.hash_assinatura %}
+<div class="card mb-4">
+    <div class="text-xs text-muted mb-1">Hash registrado (SHA-256)</div>
+    <code class="text-sm word-break-all">{{ documento.hash_assinatura }}</code>
+</div>
+{% endif %}
+
+{% if hash_fornecido and hash_fornecido != documento.hash_assinatura %}
+<div class="card mb-4">
+    <div class="text-xs text-muted mb-1">Hash fornecido</div>
+    <code class="text-sm word-break-all">{{ hash_fornecido }}</code>
+</div>
+{% endif %}
+
+{% if icp_info %}
+<div class="card mb-4">
+    <div class="section-title">Assinatura Digital ICP-Brasil</div>
+    <div class="meta-row">
+        <span>Signatário: <strong class="text-default">{{ icp_info.titular }}</strong></span>
+        {% if icp_info.assinado_em %}
+        <span>Data/hora declarada: <strong class="text-default">{{ icp_info.assinado_em | utc_local | fmt_dt }}</strong></span>
+        {% endif %}
+    </div>
+    <p class="text-sm text-muted mt-2">
+        Para validação oficial da assinatura, faça o upload do PDF assinado em <strong>validar.iti.gov.br</strong>.
+    </p>
+    <a href="/documentos/{{ documento.id }}/baixar-icp{% if hash_fornecido %}?hash={{ hash_fornecido }}{% endif %}" class="btn btn-primary mt-2" download>
+        Baixar PDF assinado
+    </a>
+</div>
+{% else %}
+<div class="card mb-4">
+    <p class="text-sm text-muted">
+        Para validação oficial com certificado ICP-Brasil, acesse
+        <strong>validar.iti.gov.br</strong> e faça o upload do arquivo PDF assinado digitalmente.
+    </p>
+</div>
+{% endif %}
+
+</div>
+</body>
+</html>

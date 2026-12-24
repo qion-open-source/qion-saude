@@ -1,0 +1,13 @@
+{% if operadoras %}
+<div class="dropdown-panel">
+    {% for o in operadoras %}
+    <button type="button"
+            class="dropdown-item"
+            data-id="{{ o.id }}"
+            data-nome="{{ o.nome }}"
+            data-acao="selecionarOperadoraLote" data-acao-com-elemento>
+        <strong>{{ o.nome }}</strong>
+    </button>
+    {% endfor %}
+</div>
+{% endif %}

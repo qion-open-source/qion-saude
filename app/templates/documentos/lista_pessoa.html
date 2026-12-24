@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Documentos — {{ pessoa.nome_completo }}{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-quebra">
+    <div class="page-header-titulo">
+        <h1>Documentos</h1>
+        <p class="page-header-subtitulo">{{ pessoa.nome_completo }}</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_voltar }}" class="btn btn-ghost">← Voltar</a>
+        <a href="/documentos/novo?pessoa_id={{ pessoa.id }}&ret_pessoa_id={{ pessoa.id }}{% if ret_source %}&ret_source={{ ret_source }}&ret_id={{ ret_id }}{% endif %}" class="btn btn-primary">+ Novo documento</a>
+    </div>
+</div>
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Documento atualizado.</div>
+{% endif %}
+
+<div class="card">
+    {{ ui.filter_bar(
+        form_id="form-filtros-documentos-pessoa",
+        hx_get="/documentos/pessoa/" ~ pessoa.id ~ "/buscar",
+        hx_target="#tabela-documentos-pessoa",
+        indicator_id="busca-pessoa-indicador",
+        clear="#doc-pessoa-data-inicio, #doc-pessoa-data-fim, #doc-pessoa-q",
+        text_fields=[
+            {"name": "q", "id": "doc-pessoa-q", "label": "Título",
+             "placeholder": "Buscar por título", "value": q},
+        ],
+        status_chips=[
+            ("rascunho", "Rascunho"), ("finalizado", "Finalizado"),
+            ("assinado", "Assinado"), ("cancelado", "Cancelado"), ("importado", "Importado"),
+        ],
+        status_selecionados=status_selecionados,
+        status_tocado=status_tocado,
+        data_inicio=data_inicio,
+        data_fim=data_fim,
+        date_inicio_id="doc-pessoa-data-inicio",
+        date_fim_id="doc-pessoa-data-fim",
+        date_inicio_label="De",
+        date_fim_label="Até",
+        status_tocado_id="status-pessoa-tocado",
+        extra_hidden_fields=[
+            {"name": "ret_source", "id": "ret-source-pessoa", "value": ret_source | default('')},
+            {"name": "ret_id", "id": "ret-id-pessoa", "value": ret_id | default(0)},
+        ],
+    ) }}
+
+    <div id="tabela-documentos-pessoa" aria-live="polite">
+        {% include "partials/documentos/lista_pessoa.html" %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/documentos.js?v={{ _sv }}"></script>
+{% endblock %}

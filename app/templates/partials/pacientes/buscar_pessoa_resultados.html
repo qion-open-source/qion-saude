@@ -1,0 +1,16 @@
+{% if pessoas %}
+<div class="dropdown-panel">
+    {% for p in pessoas %}
+    <button type="button"
+            class="dropdown-item"
+            data-id="{{ p.id }}"
+            data-nome="{{ p.nome_completo }}"
+            data-cpf="{{ p.cpf or '' }}"
+            data-telefone="{{ p.telefone or '' }}"
+            data-acao="selecionarResponsavel" data-acao-com-elemento>
+        <strong>{{ p.nome_completo }}</strong>
+        {% if p.cpf %}<span class="item-meta">{{ p.cpf | fmt_cpf }}</span>{% endif %}
+    </button>
+    {% endfor %}
+</div>
+{% endif %}

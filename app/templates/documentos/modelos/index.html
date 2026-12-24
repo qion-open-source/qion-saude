@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Modelos de Documentos{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Modelos de Documentos") %}
+    <a href="/documentos/modelos/importar" class="btn btn-ghost">Importar CSV</a>
+    {{ ui.link_novo("link-novo-modelo", "/documentos/modelos/novo", "+ Novo modelo", paginacao, q=q) }}
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Modelo salvo com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    {% set _busca_label = "Buscar modelo de documento" %}
+    {% set _busca_placeholder = "Buscar por título ou tipo…" %}
+    {% set _busca_aria = "Buscar modelo de documento" %}
+    {% set _busca_hx_get = "/documentos/modelos/buscar-lista" %}
+    {% set _lista_partial = "partials/documentos/modelos/lista.html" %}
+    {% include "partials/modelo_index_busca.html" %}
+</div>
+{% endblock %}

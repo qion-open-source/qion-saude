@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Lote de Convênio{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Lote de Convênio") %}
+    <a href="/financeiro/" class="btn btn-ghost">Painel</a>
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+<div class="card">
+    <form method="post" action="/financeiro/lotes/novo" id="form-lote">
+        <div class="filter-bar">
+            <div class="filter-bar-group relative">
+                <label class="filter-label" for="operadora-busca">Operadora</label>
+                <div class="field-clear-wrap">
+                    <input type="text" id="operadora-busca" data-escolha-id="#operadora_id" autocomplete="off"
+                        placeholder="Digite para buscar (mín. 2 letras)"
+                        value="{{ operadora_nome_inicial | default('') }}"
+                        hx-get="/financeiro/operadoras/buscar-filtro"
+                        hx-trigger="input changed delay:300ms"
+                        hx-target="#operadora-resultados"
+                        hx-include="this"
+                        name="q">
+                    <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                            data-clear="#operadora-busca, #operadora_id" aria-label="Limpar operadora">
+                        <i class="fa-solid fa-eraser"></i>
+                    </button>
+                </div>
+                <input type="hidden" name="operadora_id" id="operadora_id" value="{{ operadora_id or '' }}"
+                    hx-get="/financeiro/lotes/tabela" hx-trigger="change" hx-target="#tabela-lote"
+                    hx-include="closest form" hx-indicator="#lote-indicador">
+                <div id="operadora-resultados" class="dropdown-results"></div>
+            </div>
+            <div class="filter-bar-group">
+                <label class="filter-label" for="data_inicio">Atendimento de</label>
+                <input type="date" id="data_inicio" name="data_inicio" value="{{ data_inicio }}"
+                    hx-get="/financeiro/lotes/tabela" hx-trigger="change" hx-target="#tabela-lote"
+                    hx-include="closest form" hx-indicator="#lote-indicador">
+            </div>
+            <div class="filter-bar-group">
+                <label class="filter-label" for="data_fim">até</label>
+                <input type="date" id="data_fim" name="data_fim" value="{{ data_fim }}"
+                    hx-get="/financeiro/lotes/tabela" hx-trigger="change" hx-target="#tabela-lote"
+                    hx-include="closest form" hx-indicator="#lote-indicador">
+            </div>
+            <span id="lote-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        </div>
+
+        <div id="tabela-lote" aria-live="polite">
+            {% include "partials/financeiro/lote_tabela.html" %}
+        </div>
+
+        {% if operadora_id %}
+        <div class="section-title mt-6">Incluir agendamentos de outro período</div>
+        <div class="filter-bar">
+            <div class="filter-bar-group">
+                <label class="filter-label" for="extra_data_inicio">De</label>
+                <input type="date" id="extra_data_inicio" name="extra_data_inicio" value="{{ extra_data_inicio | default('') }}">
+            </div>
+            <div class="filter-bar-group">
+                <label class="filter-label" for="extra_data_fim">até</label>
+                <input type="date" id="extra_data_fim" name="extra_data_fim" value="{{ extra_data_fim | default('') }}">
+            </div>
+            <button type="button" class="btn btn-ghost self-end"
+                hx-get="/financeiro/lotes/tabela" hx-target="#linhas-lote" hx-swap="beforeend"
+                hx-vals='{"apenas_linhas": true}'
+                hx-include="#operadora_id, #extra_data_inicio, #extra_data_fim">
+                Buscar mais elegíveis
+            </button>
+        </div>
+        {% endif %}
+
+        <div class="section-title mt-6">Fechamento do Lote</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="valor_total">Valor total repassado (R$)</label>
+                <input type="number" id="valor_total" name="valor_total" step="0.01" min="0.01" value="{{ valor_total | default('') }}" required>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label class="required" for="data_vencimento">Data de vencimento</label>
+                <input type="date" id="data_vencimento" name="data_vencimento" value="{{ data_vencimento | default('') }}" required>
+                <span class="error-msg"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="descricao">Descrição</label>
+            <input type="text" id="descricao" name="descricao" value="{{ descricao | default('') }}" placeholder="Ex.: Lote Bradesco Julho/2026">
+        </div>
+        <div class="form-actions">
+            <a href="/financeiro/" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Montar Lote</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

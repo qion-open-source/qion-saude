@@ -1,0 +1,30 @@
+{# Sidebar de contatos do chat (busca + "+" + lista) — incluído tanto pela
+   página cheia (mensageria/chat/index.html) quanto pelo drawer global
+   (partials/mensageria/chat_drawer.html). Variáveis: conversas, paginacao, q,
+   chave_ativa (opcional). #}
+<div class="chat-sidebar-header">
+    <label for="chat-contato-busca" class="sr-only">Buscar conversa</label>
+    <input type="search" id="chat-contato-busca" name="q" placeholder="Buscar conversa..."
+        aria-label="Buscar conversa"
+        value="{{ q | default('') }}"
+        hx-get="/mensageria/chat/buscar"
+        hx-trigger="input changed delay:350ms"
+        hx-target="#chat-lista-contatos"
+        hx-indicator="#chat-busca-indicador"
+        hx-include="[name='page_size']"
+        hx-vals='{"page": 1}'>
+    <span id="chat-busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+    <button type="button" class="btn btn-primary btn-sm" title="Nova mensagem" aria-label="Nova mensagem"
+        data-modal-open="modal-nova-mensagem"
+        hx-get="/mensageria/chat/nova-mensagem"
+        hx-target="#modal-nova-mensagem-corpo">
+        <i class="fa-solid fa-plus"></i>
+    </button>
+</div>
+<div id="chat-lista-contatos" aria-live="polite"
+    hx-get="/mensageria/chat/buscar"
+    hx-trigger="pollVisivel, chatLido from:body" data-poll-visivel="30s"
+    hx-include="#chat-contato-busca, [name='page_size']"
+    hx-swap="innerHTML">
+    {% include "partials/mensageria/chat_contatos.html" %}
+</div>

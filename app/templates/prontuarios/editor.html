@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{% if prontuario %}Editar Ficha de Evolução{% else %}Nova Ficha de Evolução{% endif %} — {{ agendamento.paciente_nome }}{% endblock %}
+{% block extra_head %}
+<link href="/static/vendor/quill/quill.snow.min.css?v={{ _sv }}" rel="stylesheet">
+<link href="/static/vendor/quill-table-better/quill-table-better.css?v={{ _sv }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+
+<div class="page-header page-header-quebra">
+    <div class="page-header-titulo">
+        <h1>{% if prontuario %}Editar Ficha de Evolução{% else %}Nova Ficha de Evolução{% endif %}</h1>
+        <p class="page-header-subtitulo">{{ agendamento.paciente_nome }}</p>
+    </div>
+    <div class="page-actions">
+        {% if prontuario or tem_fichas %}
+        <a href="/prontuarios/agendamento/{{ agendamento.id }}" class="btn btn-ghost">← Voltar</a>
+        {% else %}
+        <a href="/atendimento/{{ agendamento.id }}" class="btn btn-ghost">← Voltar</a>
+        {% endif %}
+        <a href="/atendimento/{{ agendamento.id }}" class="btn btn-ghost">Agenda</a>
+        <a href="{{ url_calendario }}" class="btn btn-ghost">Calendário</a>
+        <a href="/pacientes/{{ agendamento.paciente_id }}/perfil-clinico?ret_source=atendimento&ag_id={{ agendamento.id }}" class="btn btn-ghost">Perfil Clínico</a>
+        <button type="button" class="btn btn-danger" id="btn-finalizar-header"
+                data-acao="abrirFinalizarAtendimento">
+            Finalizar Atendimento
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-salvar-header"
+                data-acao="definirAcaoProntuario" data-acao-args='["salvar", true]'>
+            Salvar
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-assinar-header"
+                data-acao="definirAcaoProntuario" data-acao-args='["assinar", true]'>
+            Salvar e assinar
+        </button>
+    </div>
+</div>
+
+<div class="mb-4">
+    <label class="d-block text-sm fw-medium mb-1" for="modelo-busca">Inserir modelo</label>
+    <input type="text" id="modelo-busca" placeholder="Buscar por título ou descrição…"
+           autocomplete="off" class="mb-1">
+    <div id="modelo-sugestoes" class="relative"></div>
+</div>
+
+<div class="card">
+    <form id="form-prontuario" method="post"
+          action="{% if prontuario %}/prontuarios/{{ prontuario.id }}/editar{% else %}/prontuarios/novo/{{ agendamento.id }}{% endif %}">
+        <input type="hidden" name="acao" id="campo-acao" value="salvar">
+        <div class="form-group">
+            <label class="required" for="conteudo">Conteúdo</label>
+            <div id="editor-quill" class="editor-quill" data-contexto-imagem="prontuarios" data-imagem-max-bytes="{{ LIMITES_ANEXOS.max_arquivo }}"></div>
+            <textarea id="conteudo" name="conteudo" class="hidden">{{ (prontuario.conteudo if prontuario else '') | sanitize_html }}</textarea>
+            <p class="error-msg" id="erro-conteudo" role="alert"></p>
+        </div>
+        <div class="form-actions">
+            {% if prontuario %}
+            <button type="submit" class="btn btn-ghost hidden" id="btn-submit-assinar"
+                    data-acao="definirAcaoProntuario" data-acao-args='["assinar"]'>
+                Assinar
+            </button>
+            {% endif %}
+            <button type="submit" class="btn btn-primary" id="btn-submit-salvar"
+                    data-acao="definirAcaoProntuario" data-acao-args='["salvar"]'>
+                Salvar
+            </button>
+        </div>
+    </form>
+</div>
+
+{# ── Modal: Finalizar Atendimento ──────────────────────────────────────── #}
+{% include "partials/prontuarios/modal_finalizar_atendimento.html" %}
+{% include "partials/prontuarios/modal_finalizar_texto_pendente.html" %}
+
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/vendor/quill/quill.min.js?v={{ _sv }}"></script>
+<script src="/static/vendor/quill-resize-module/quill-resize-module.min.js?v={{ _sv }}"></script>
+<script src="/static/vendor/quill-table-better/quill-table-better.js?v={{ _sv }}"></script>
+<script type="application/json" id="dados-prontuarios-editor">{{ {"agendamento_id": agendamento.id, "prontuario_id": prontuario.id if prontuario else none} | tojson }}</script>
+<script src="/static/js/pages/prontuarios-editor.js?v={{ _sv }}"></script>
+{% endblock %}

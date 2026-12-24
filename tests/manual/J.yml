@@ -1,0 +1,237 @@
+modulo: J
+onda: 7
+casos:
+  - id: J1
+    titulo: Do convite ao primeiro acesso
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - Um e-mail e um CPF fictícios sem cadastro.
+      - Instalação local, ou servidor de teste.
+    passos:
+      - Em Convites, convide um profissional e copie o endereço.
+      - Numa janela anônima, abra o endereço e crie a conta.
+      - Preencha os dados profissionais e os horários.
+      - Saia e entre de novo com a senha criada.
+      - Abra de novo o endereço do convite.
+    esperado:
+      - A conta é criada e já entra no sistema.
+      - O sistema leva ao que falta cadastrar antes da agenda.
+      - O convite usado não abre o formulário outra vez.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: J2
+    titulo: Da marcação ao documento assinado
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_agendamento_multiusuario.md
+      - docs/especificacao_modulo_documentos_filtrado.md
+    pre_condicoes:
+      - Profissional com dados, horários e certificado A1 de teste, usando a própria conta nos passos 3 a 6.
+      - Paciente fictício com telefone de teste e consentimento.
+      - WhatsApp configurado com número de teste e modelos aprovados.
+    passos:
+      - Crie o agendamento e confira a confirmação no aparelho.
+      - Responda pelo botão da mensagem e veja a situação do agendamento.
+      - No dia, use Paciente chegou e Iniciar atendimento.
+      - Escreva e assine a Ficha de Evolução.
+      - Crie um documento para o paciente, finalize e assine com ICP-Brasil.
+      - Envie o documento pelo WhatsApp.
+      - Abra o arquivo no aparelho.
+    esperado:
+      - O agendamento passa para confirmado com a resposta do paciente.
+      - A ficha e o documento ficam com a assinatura e a hora.
+      - O PDF recebido é o assinado.
+    criticidade: bloqueante
+    automatizavel: false
+
+  - id: J3
+    titulo: Verificação pública do documento
+    papeis: [sem-login]
+    ambiente: servidor
+    viewport: ambos
+    regra:
+      - docs/especificacao_validacao_iti.md
+    pre_condicoes:
+      - Um documento assinado com ICP-Brasil, impresso, com endereço público configurado.
+      - O endereço de verificação copiado.
+    passos:
+      - Leia com o celular o QR Code de verificação do PDF.
+      - Baixe o PDF assinado pela página.
+      - No site validar.iti.gov.br, confira o arquivo baixado e o QR Code próprio do validador.
+      - Mude uma letra do código no endereço de verificação.
+      - Troque o número do documento por um que não existe.
+    esperado:
+      - A página confirma o documento sem pedir login e sem mostrar o menu do sistema.
+      - O validador reconhece a assinatura.
+      - O código mudado e o documento que não existe dão a mesma resposta de não encontrado.
+    criticidade: bloqueante
+    automatizavel: false
+
+  - id: J4
+    titulo: Do atendimento particular à comissão
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_financeiro.md
+    pre_condicoes:
+      - Profissional com percentual de comissão.
+      - Atendimento particular concluído com dois serviços com valor.
+    passos:
+      - Na tela do agendamento, registre o recebimento em três parcelas, com um valor que não divide certo (100,00).
+      - Abra as três parcelas no Financeiro.
+      - Dê baixa na primeira.
+      - Abra Comissões e pague a do profissional.
+      - Com o profissional, abra Minhas Comissões.
+    esperado:
+      - O valor sugerido é a soma dos serviços.
+      - As parcelas somam exatamente 100,00 e a diferença de centavos fica na última.
+      - A baixa cria a comissão só da parcela paga, pelo percentual do profissional.
+      - O profissional vê a comissão como paga.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: J5
+    titulo: Lote de convênio
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_financeiro.md
+    pre_condicoes:
+      - Uma operadora e três atendimentos dela concluídos, um deles fora do período.
+      - Dois profissionais com percentual de comissão.
+    passos:
+      - Em Lote de Convênio, escolha a operadora e o período.
+      - Inclua à mão o atendimento de fora do período.
+      - Informe o valor total repassado e monte o lote.
+      - Dê baixa no lote.
+      - Comece outro lote com a mesma operadora e o mesmo período.
+    esperado:
+      - Só os atendimentos da operadora aparecem.
+      - A baixa cria uma comissão para cada profissional, na proporção dos atendimentos.
+      - Atendimento que já está num lote não aparece de novo.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: J6
+    titulo: Trazer dados de outro sistema
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/manual_implantacao.md
+    pre_condicoes:
+      - Instalação de teste vazia.
+      - Pacote fictício feito com scripts/gerar_pacote_seed_faker.py.
+      - Importação de dados ligada em Configurações.
+    passos:
+      - Envie o pacote e ligue os usuários antigos aos novos.
+      - Leia o diagnóstico e baixe a lista de ocorrências.
+      - Execute, com a frase de confirmação quando a tela pedir.
+      - Acompanhe até o fim e abra um paciente, um agendamento e um anexo.
+      - Envie o mesmo pacote de novo.
+    esperado:
+      - O diagnóstico não grava nada.
+      - Com erro no diagnóstico, a execução não fica disponível.
+      - Os números do resumo batem com o pacote e os anexos abrem.
+      - O mesmo pacote não duplica os dados.
+    criticidade: bloqueante
+    automatizavel: false
+
+  - id: J7
+    titulo: Do consentimento à confirmação de presença
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_mensageria_tipos_mensagem.md
+    pre_condicoes:
+      - WhatsApp configurado com número de teste e modelos de confirmação e de lembrete.
+      - Paciente fictício com telefone de teste, sem consentimento.
+    passos:
+      - Registre o consentimento no cadastro.
+      - Crie um agendamento para daqui a dois dias e outro para uma segunda-feira ou para o dia seguinte a um feriado.
+      - Veja na fila o horário de cada lembrete.
+      - Quando o lembrete chegar, confirme pelo botão.
+      - Responda com uma mensagem de texto e continue a conversa pelo chat.
+      - Num agendamento cujo horário já passou, use o botão da mensagem antiga.
+    esperado:
+      - O lembrete sai na véspera, no horário do atendimento; se a véspera é sábado, domingo ou feriado, sai às 12:01.
+      - A confirmação muda a situação do agendamento.
+      - A resposta do paciente abre a janela de 24 horas no chat.
+      - O botão usado depois do horário não muda nada.
+    criticidade: alta
+    automatizavel: false
+
+  - id: J8
+    titulo: POP do cadastro à impressão
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_impressao_pops.md
+    pre_condicoes:
+      - Uma empresa cadastrada com logomarca.
+    passos:
+      - Crie uma categoria de POP.
+      - Crie um POP nessa categoria com texto, tabela e imagem.
+      - Use Imprimir, mude uma frase e gere o PDF.
+      - Abra de novo o POP para editar.
+    esperado:
+      - O PDF traz o cabeçalho da empresa, a imagem e a frase mudada.
+      - O POP gravado continua com a frase original.
+    criticidade: media
+    automatizavel: false
+
+  - id: J9
+    titulo: Troca de administrador e auditoria
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - Um colaborador ativo.
+      - WhatsApp configurado com valores de teste.
+    passos:
+      - No detalhe do colaborador, use Tornar Administrador e confirme.
+      - Veja o menu com a sua conta.
+      - Entre com o novo administrador e abra Configurações e Auditoria.
+      - Na Auditoria, filtre por uma ação e volte para Todas.
+    esperado:
+      - Só existe um administrador, e a conta antiga perde os itens dele.
+      - A configuração do WhatsApp continua lá para o novo administrador.
+      - A troca aparece na auditoria e o filtro volta a mostrar tudo.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: J10
+    titulo: Agenda e atendimento no celular
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: celular
+    regra:
+      - docs/parecer_tecnico_agenda_mobile_altura.md
+    pre_condicoes:
+      - Um celular, ou a janela do navegador com até 768 px de largura e toque simulado.
+      - Um agendamento de hoje do próprio profissional, com um serviço.
+    passos:
+      - Abra a agenda e role até o fim do expediente.
+      - Tente arrastar um agendamento com o dedo.
+      - Toque num horário vazio e crie um agendamento.
+      - Abra o agendamento de hoje, inicie o atendimento e escreva a Ficha de Evolução.
+      - Envie uma foto pela câmera.
+    esperado:
+      - O expediente inteiro aparece, sem corte.
+      - O toque não arrasta agendamento.
+      - Todos os botões cabem na tela e a barra do editor pode ser usada.
+    criticidade: alta
+    automatizavel: false

@@ -1,0 +1,17 @@
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Arquivo</th><th>Contagens</th></tr>
+        </thead>
+        <tbody>
+            {% for linha in contagens %}
+            <tr>
+                <td>{{ linha.entidade }}</td>
+                <td>
+                    {% for item in linha.itens %}{{ item.rotulo }}: <strong class="text-default">{{ item.valor }}</strong>{% if not loop.last %} · {% endif %}{% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

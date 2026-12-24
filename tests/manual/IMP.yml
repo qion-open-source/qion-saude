@@ -1,0 +1,58 @@
+modulo: IMP
+onda: 6
+casos:
+  - id: IMP-01
+    titulo: Arquivo certo
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_rotinas_importacao.md
+    pre_condicoes:
+      - "Um CSV fictício para cada importação: serviços, calendário, modelos de evolução, modelos de documento, categorias financeiras, POPs, categorias de POP e profissionais."
+    passos:
+      - Em cada tela, use Importar CSV e escolha o arquivo.
+      - Confira a prévia e confirme.
+      - Importe o mesmo arquivo de novo.
+    esperado:
+      - A prévia mostra o que vai entrar antes de gravar.
+      - Os registros aparecem na lista, com acentos certos.
+      - Na segunda vez os registros são atualizados, sem repetição.
+    criticidade: alta
+    automatizavel: false
+
+  - id: IMP-02
+    titulo: Arquivo com problema
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_rotinas_importacao.md
+    pre_condicoes:
+      - Um CSV sem uma coluna obrigatória, um com uma linha errada no meio e um arquivo que não é CSV.
+    passos:
+      - Tente importar cada um na tela de serviços.
+    esperado:
+      - O arquivo sem a coluna e o que não é CSV são recusados inteiros, com o motivo.
+      - No outro, a prévia e o resultado dizem o número da linha errada e o motivo; só as linhas certas entram.
+    criticidade: alta
+    automatizavel: true
+
+  - id: IMP-03
+    titulo: Importação de dados de outro sistema
+    papeis: [administrador, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/manual_implantacao.md
+    pre_condicoes:
+      - Importação de dados desligada em Configurações.
+    passos:
+      - Abra o endereço /implantacao/pacotes.
+      - Com administrador, ligue a importação e abra de novo.
+      - Desligue no fim.
+    esperado:
+      - Desligada, a tela não abre para ninguém.
+      - Ligada, só o administrador abre.
+    criticidade: bloqueante
+    automatizavel: true

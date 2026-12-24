@@ -1,0 +1,31 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% if itens %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data / Hora</th>
+                <th>Profissional</th>
+                <th>Observações</th>
+                <th>Status</th>                
+            </tr>
+        </thead>
+        <tbody>
+            {% for ag in itens %}
+            <tr>
+                <td class="text-nowrap">{{ ag.data_hora_inicio | fmt_dt }}</td>
+                <td class="text-nowrap">{{ ag.profissional_nome }}{% if ag.profissional_identidade %} - {{ ag.profissional_identidade }}{% endif %}</td>
+                <td class="text-muted text-sm">{{ ag.observacoes or '—' }}</td>
+                <td>{{ ui.status_badge(ag.status, 'agendamento') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url     = "/pacientes/" ~ paciente_id ~ "/perfil-clinico/agendamentos/buscar" %}
+{% set _pag_target  = "#agendamentos-conteudo" %}
+{% set _pag_include = "#form-filtros-agendamentos-pc" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum agendamento encontrado.</div>
+{% endif %}

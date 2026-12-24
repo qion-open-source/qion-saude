@@ -1,0 +1,15 @@
+<div class="periodo-bloco" id="bloco-{{ aba }}-{{ periodo }}">
+    <div class="periodo-header">
+        <a href="{{ link_titulo }}" class="periodo-titulo">{{ titulo }}</a>
+    </div>
+    <div class="periodo-cards{% if classe_cards_extra is defined and classe_cards_extra %} {{ classe_cards_extra }}{% endif %}">
+        {% for label, url, count, color_var in cards %}
+        <a href="{{ url }}" class="periodo-card-link">
+            <div class="stat-card periodo-card" style="border-left: 3px solid color-mix(in srgb, var({{ color_var }}) 40%, transparent)">
+                <div class="stat-label">{{ label }}</div>
+                <div class="stat-value">{{ count }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>

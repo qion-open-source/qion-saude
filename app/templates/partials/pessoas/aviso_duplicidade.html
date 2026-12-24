@@ -1,0 +1,35 @@
+{# Item 3.2: aviso de possível cadastro duplicado. Variáveis: possiveis_duplicadas, contexto.
+   Não mostra CPF, e-mail nem telefone da outra pessoa. #}
+{% if possiveis_duplicadas %}
+{% set _gestor = papel_atual(request) in ("administrador", "colaborador") %}
+{% set _cpf = namespace(repetido=false) %}
+{% for c in possiveis_duplicadas %}{% if "cpf" in c.motivos %}{% set _cpf.repetido = true %}{% endif %}{% endfor %}
+<div class="card card-warning mb-4" role="status">
+    <strong class="d-block mb-2">{{ "Este CPF já está cadastrado" if _cpf.repetido else "Possível cadastro duplicado" }}</strong>
+    {% for c in possiveis_duplicadas %}
+    <div class="mb-2">
+        <strong class="d-block">{{ c.nome_completo }}</strong>
+        <small class="d-block text-sm">
+            {%- if c.data_nascimento %}Nascimento: {{ c.data_nascimento | fmt_data }} · {% endif -%}
+            {%- if c.paciente_id %}paciente · {% endif -%}
+            {%- if c.usuario_papel %}usuário — {{ c.usuario_papel | fmt_status('papel') }} · {% endif -%}
+            {%- if c.responsavel %}responsável · {% endif -%}
+            {% for m in c.motivos %}{{ ROTULOS_MOTIVO_DUPLICIDADE[m] }}{{ ", " if not loop.last }}{% endfor -%}
+        </small>
+        <div class="flex flex-wrap gap-2">
+            {% if _gestor %}
+            <a href="/pessoas/{{ c.id }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Abrir</a>
+            {% endif %}
+            {% if contexto == "paciente" and c.paciente_id %}
+            <a href="/pacientes/{{ c.paciente_id }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Abrir paciente</a>
+            {% elif contexto == "convite" and c.usuario_papel %}
+            <small class="text-sm">já tem acesso ao sistema</small>
+            {% elif contexto in ("paciente", "convite") and not c.oculta %}
+            <button type="button" class="btn btn-ghost btn-sm" data-id="{{ c.id }}" data-nome="{{ c.nome_completo }}"
+                    data-cpf="" data-acao="selecionarResponsavel" data-acao-com-elemento>Usar este cadastro</button>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

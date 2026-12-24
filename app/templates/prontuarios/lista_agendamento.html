@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Ficha de Evolução — {{ agendamento.paciente_nome }}{% endblock %}
+{% block content %}
+{% set em_atendimento = agendamento.status == 'em_atendimento' %}
+
+<div class="page-header page-header-quebra">
+    <div class="page-header-titulo">
+        <h1>Ficha de Evolução</h1>
+        <p class="page-header-subtitulo">{{ agendamento.paciente_nome }}</p>
+    </div>
+    <div class="page-actions">
+        <a href="/atendimento/{{ agendamento.id }}" class="btn btn-ghost">← Voltar</a>
+        <a href="{{ url_calendario }}" class="btn btn-ghost">Calendário</a>
+        <a href="/pacientes/{{ agendamento.paciente_id }}/perfil-clinico?ret_source=atendimento&ag_id={{ agendamento.id }}" class="btn btn-ghost">Perfil Clínico</a>
+        {% if em_atendimento %}
+        <button type="button" class="btn btn-danger"
+                data-modal-open="modal-finalizar">
+            Finalizar Atendimento
+        </button>
+        {% endif %}
+        {% if em_atendimento and eh_dono %}
+        <a href="/prontuarios/novo/{{ agendamento.id }}" class="btn btn-primary">+ Novo</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    {% if prontuarios %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Criado em</th>
+                <th></th>
+                <th>Assinatura</th>
+                <th class="w-180"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in prontuarios %}
+            <tr>
+                <td>{{ p.data_atendimento | fmt_data }}</td>
+                <td class="text-muted text-sm">
+                    {{ p.criado_em | utc_local | fmt_dt if p.criado_em else '—' }}
+                </td>
+                <td class="text-muted text-xs text-truncate-sm">
+                    {{ p.conteudo_resumo | striptags | truncate(60, True, '') if p.conteudo_resumo else '' }}
+                </td>
+                <td>
+                    {% if p.assinado %}
+                    <span class="badge badge-success">Assinado em {{ p.assinado_em | utc_local | fmt_data }}</span>
+                    {% else %}
+                    <span class="badge badge-warning">Não assinado</span>
+                    {% endif %}
+                </td>
+                <td class="text-right text-nowrap">
+                    {% if p.eh_responsavel and not p.assinado and em_atendimento %}
+                    <a href="/prontuarios/{{ p.id }}/editar" class="btn btn-ghost btn-sm">Editar</a>
+                    <a href="/prontuarios/{{ p.id }}/assinar" class="btn btn-ghost btn-sm">Assinar</a>
+                    <button type="button" class="btn btn-ghost btn-sm text-danger"
+                            data-acao="confirmarRemover" data-acao-args='{{ [p.id] | tojson }}'>Remover</button>
+                    {% else %}
+                    <a href="/prontuarios/{{ p.id }}" class="btn btn-ghost btn-sm">Ver</a>
+                    {% if p.eh_responsavel and p.assinado and em_atendimento %}
+                    <button type="button" class="btn btn-ghost btn-sm"
+                            data-acao="confirmarReabrir" data-acao-args='{{ [p.id] | tojson }}'>Reabrir</button>
+                    {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted text-base">Nenhuma ficha registrada.</p>
+    {% endif %}
+</div>
+
+{# ── Modal: Finalizar Atendimento ──────────────────────────────────────── #}
+{% if em_atendimento %}
+{% include "partials/prontuarios/modal_finalizar_atendimento.html" %}
+{% endif %}
+
+{# ── Modal: Confirmar remoção ──────────────────────────────────────────── #}
+{% if em_atendimento %}
+<div id="modal-remover" class="modal-overlay"
+     data-modal-close="modal-remover">
+    <div class="modal-box">
+        <h3>Remover Ficha</h3>
+        <p>Esta ação não pode ser desfeita. Deseja remover esta ficha?</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-remover">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="btn-confirmar-remover">Remover</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-reabrir-prontuario" class="modal-overlay"
+     data-modal-close="modal-reabrir-prontuario">
+    <div class="modal-box">
+        <h3>Reabrir Ficha</h3>
+        <p>A assinatura desta ficha será removida e ela voltará para edição. Deseja continuar?</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-reabrir-prontuario">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btn-confirmar-reabrir-prontuario">Reabrir</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+{% block extra_scripts %}
+{% if agendamento.status == 'em_atendimento' %}
+<script src="/static/js/pages/finalizar-atendimento.js?v={{ _sv }}"></script>
+{% endif %}
+<script type="application/json" id="dados-prontuarios-lista-agendamento">{{ {"agendamento_id": agendamento.id, "em_atendimento": agendamento.status == 'em_atendimento'} | tojson }}</script>
+<script src="/static/js/pages/prontuarios-lista-agendamento.js?v={{ _sv }}"></script>
+{% endblock %}

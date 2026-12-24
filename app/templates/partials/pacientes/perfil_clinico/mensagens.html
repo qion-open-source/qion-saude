@@ -1,0 +1,43 @@
+{% import "partials/_macros/ui.html" as ui %}
+<div class="card mt-4">
+    <form id="form-filtros-mensagens-pc" class="filter-bar">
+        <div class="filter-bar-group">
+            <label class="filter-label" for="busca-mensagens-pc">Buscar</label>
+            <input type="text" id="busca-mensagens-pc" name="busca" value="{{ busca | default('') }}"
+                placeholder="Buscar por mensagem ou tipo..."
+                aria-label="Buscar em mensagens"
+                hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/mensagens/buscar"
+                hx-trigger="input changed delay:300ms"
+                hx-target="#mensagens-conteudo"
+                hx-include="#form-filtros-mensagens-pc, [name='page_size']"
+                hx-indicator="#busca-indicador-mensagens-pc"
+                hx-vals='{"page": 1}'>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="data-inicio-mensagens-pc">Data inicial</label>
+            <input type="date" id="data-inicio-mensagens-pc" name="data_inicio" value="{{ data_inicio | default('') }}"
+                hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/mensagens/buscar"
+                hx-trigger="change"
+                hx-target="#mensagens-conteudo"
+                hx-include="#form-filtros-mensagens-pc, [name='page_size']"
+                hx-indicator="#busca-indicador-mensagens-pc"
+                hx-vals='{"page": 1}'>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="data-fim-mensagens-pc">Data final</label>
+            <input type="date" id="data-fim-mensagens-pc" name="data_fim" value="{{ data_fim | default('') }}"
+                hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/mensagens/buscar"
+                hx-trigger="change"
+                hx-target="#mensagens-conteudo"
+                hx-include="#form-filtros-mensagens-pc, [name='page_size']"
+                hx-indicator="#busca-indicador-mensagens-pc"
+                hx-vals='{"page": 1}'>
+        </div>
+        <button type="button" class="btn btn-ghost self-end" data-clear="#data-inicio-mensagens-pc, #data-fim-mensagens-pc, #busca-mensagens-pc" aria-label="Limpar filtros">Limpar</button>
+        <span id="busca-indicador-mensagens-pc" class="htmx-indicator" aria-hidden="true"></span>
+    </form>
+
+    <div id="mensagens-conteudo" aria-live="polite">
+        {% include "partials/pacientes/perfil_clinico/mensagens_lista.html" %}
+    </div>
+</div>

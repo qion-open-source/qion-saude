@@ -1,0 +1,28 @@
+{% if pjs %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nome Fantasia</th>
+                <th>CNPJ</th>
+                <th>Código</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pj in pjs %}
+            {% include "partials/pessoas_juridicas/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/pessoas-juridicas/buscar" %}
+{% set _pag_target = "#tabela-pjs" %}
+{% set _pag_include = "#busca" %}
+{% set _pag_base_url = "/pessoas-juridicas/" %}
+{% set _pag_q = q | default('') %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma pessoa jurídica encontrada.</div>
+{% endif %}

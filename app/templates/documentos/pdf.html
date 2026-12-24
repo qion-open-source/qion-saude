@@ -1,0 +1,103 @@
+{% include 'partials/pdf/cabecalho.html' %}
+
+<div id="rodape-pdf">
+  <div class="rod-linha"></div>
+  <div class="rod-conteudo">
+    <span class="rod-texto">
+      {%- if cabecalho_endereco %}{{ cabecalho_endereco | e | replace('\n', '<br>'|safe) | safe }}{%- endif -%}
+    </span>
+    <span class="rod-direito">
+      {%- if numero_documento %}<span class="rod-docnum">Doc. nº {{ numero_documento }}</span>{%- endif %}
+      <span class="rod-pagina"></span>
+    </span>
+  </div>
+</div>
+
+<main>
+  <h1 class="doc-titulo">{{ titulo_documento }}</h1>
+  {% if nome_pessoa %}
+  <div class="doc-destinatario">
+    <div class="doc-pessoa-nome">{{ nome_pessoa }}{% if cpf_pessoa %} - CPF: {{ cpf_pessoa }}{% endif %}</div>
+    {% if sexo_pessoa or data_nascimento_pessoa or idade_pessoa_calculada %}
+    <div class="doc-pessoa-detalhes">
+      {%- if sexo_pessoa %}Sexo: {{ sexo_pessoa }}{%- endif -%}
+      {%- if sexo_pessoa and data_nascimento_pessoa %}, {% endif -%}
+      {%- if data_nascimento_pessoa %}Nascimento: {{ data_nascimento_pessoa }}{%- endif -%}
+      {%- if data_nascimento_pessoa and idade_pessoa_calculada %} - {% endif -%}
+      {%- if idade_pessoa_calculada %}Idade: {{ idade_pessoa_calculada }}{%- endif %}
+    </div>
+    {% endif %}
+    {% if endereco_pessoa %}
+    <div class="doc-pessoa-endereco">{{ endereco_pessoa | e | replace('\n', '<br>'|safe) | safe }}</div>
+    {% endif %}    
+    {% if telefone_pessoa or email_pessoa %}
+    <div class="doc-pessoa-detalhes">Contato:
+      {%- if telefone_pessoa %} {{ telefone_pessoa }}{%- endif -%}
+      {%- if telefone_pessoa and email_pessoa %} -{% endif -%}
+      {%- if email_pessoa %} {{ email_pessoa }}{%- endif %}
+    </div>
+    {% endif %}    
+    {% if nome_responsavel_paciente %}
+    <div class="doc-responsavel-label">Responsável:</div>
+    <div class="doc-pessoa-detalhes">{{ nome_responsavel_paciente }}{% if cpf_responsavel_paciente %} - CPF: {{ cpf_responsavel_paciente }}{% endif %}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="doc-conteudo">{{ conteudo_documento | safe }}</div>
+
+  <div class="bloco-assinatura">
+    {% if assinatura_imagem %}
+    <div class="ass-img">{{ assinatura_imagem | safe }}</div>
+    {% endif %}
+    <div class="ass-linha"></div>
+    <div class="ass-nome">Doutor(a) {{ nome_usuario }}</div>
+    {% if ocupacao_profissional %}
+    <div class="ass-cargo">{{ ocupacao_profissional }}</div>
+    {% endif %}
+    {% if especialidade_profissional %}
+    <div class="ass-cargo">{{ especialidade_profissional }}</div>
+    {% endif %}
+    {% if identidade_profissional %}
+    <div class="ass-registro">{{ identidade_profissional }}</div>
+    {% endif %}
+    {% if nome_cidade and dia_assinatura %}
+    <div class="ass-local">{{ nome_cidade }}, {{ dia_assinatura }} de {{ mes_assinatura }} de {{ ano_assinatura }}</div>
+    {% endif %}
+    {% if hash_assinatura %}
+    <div class="ass-integridade">
+      <div class="ass-integridade-titulo">Código de integridade (SHA-256)</div>
+      <code class="ass-integridade-hash">{{ hash_assinatura }}</code>
+    </div>
+    {% endif %}
+    {% if url_baixar_direto %}
+    <div class="ass-integridade">
+      <div class="ass-integridade-titulo">Validação oficial (validar.iti.gov.br) — método "Colar URL"</div>
+      <code class="ass-integridade-hash">{{ url_baixar_direto }}</code>
+    </div>
+    {% endif %}
+    {% if qrcode_data_uri or qrcode_iti_data_uri %}
+    <div class="ass-qr-linha">
+      {% if qrcode_data_uri %}
+      <div class="ass-qr">
+        <img src="{{ qrcode_data_uri }}" alt="QR Code de verificação de autenticidade">
+        <div class="ass-qr-nota">Aponte a câmera para baixar o documento ou verificar sua autenticidade.</div>
+      </div>
+      {% endif %}
+      {% if qrcode_iti_data_uri %}
+      <div class="ass-qr">
+        <img src="{{ qrcode_iti_data_uri }}" alt="QR Code para validação oficial no validar.iti.gov.br">
+        <div class="ass-qr-nota">
+          Ou use "Ler QR Code" em validar.iti.gov.br e informe o código: <strong>{{ codigo_verificacao_qr }}</strong>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% if hash_assinatura %}
+  <div class="doc-nota-validade">Documento gerado eletronicamente pelo Sistema {{ nome_sistema() }}. Validade condicionada à assinatura digital no padrão ICP-Brasil (Lei nº 14.063/2020) ou à impressão acompanhada de carimbo e assinatura física do profissional.</div>
+  {% endif %}
+</main>
+
+</body>
+</html>

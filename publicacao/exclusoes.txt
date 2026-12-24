@@ -1,0 +1,9 @@
+# Caminhos que nunca entram no snapshot público (scripts/exportar_publicacao.py)
+docs/archive/
+docs/prompt_*.md
+docs/clientes/
+docs/contrato_prestacao_servicos.md
+docs/proposta_comercial.md
+docs/relatorio_mapeamento_ecossistema_automacao_claude.md
+docs/relatorio_revisao_memoria_claude_code.md
+.env.dev.enc

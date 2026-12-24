@@ -1,0 +1,271 @@
+#cloud-config
+# QiON — cloud-init por cliente (Deploy Multi-Cliente)
+# Preenchido em memória por deploy/provisionamento_comum.py (gerar_cloud_init), sem gravar
+# arquivo em disco — para mudar o cloud-init, editar este template.
+#
+# Funciona tanto numa instância criada a partir de um Ubuntu 22.04 limpo (a base — Python 3.12,
+# nginx, dependências de sistema do WeasyPrint, usuário `qion`, diretórios /var/qion/* — é
+# instalada pelo runcmd via deploy/preparar-base-cliente.sh) quanto numa instância criada a
+# partir do snapshot de uma imagem-base que já tem essa base pronta (o script sai cedo, ver
+# docs/runbook_deploy_multicliente_vultr.md, Fase 0/2). O certificado Origin CA é emitido pelo
+# provisionador só para o cliente desta instância (deploy/origin_ca_cloudflare.py, item 19.32 —
+# isolamento total, nunca um wildcard compartilhado entre clientes) e embutido aqui (write_files);
+# a prova (deploy/prova_provisionamento_vultr.py) usa um certificado autoassinado descartável, sem
+# chamar a Cloudflare. Este cloud-init cuida do resto: código da release, .env, nginx ativo,
+# migrations, systemd.
+
+# O QiON usa a hora do servidor nas regras de agenda, lembretes e fila do WhatsApp (item 19.78).
+timezone: America/Sao_Paulo
+
+# SSH sem senha (item 24.130 do Backlog QiON). O user-data vence o vendor-data do provedor; quem garante
+# é o 01-qion-sem-senha.conf do write_files, e isto deixa coerente o arquivo do próprio cloud-init.
+ssh_pwauth: false
+
+bootcmd:
+  # Idempotente (bootcmd roda antes de write_files, inclusive antes do 1º boot terminar) — cria o
+  # usuário `qion` e os diretórios cedo, para que o owner: qion:qion abaixo funcione mesmo numa
+  # instância sem snapshot (onde esse usuário ainda não existe).
+  - 'id qion >/dev/null 2>&1 || useradd -r -s /bin/bash -d /opt/qion qion'
+  - 'mkdir -p /opt/qion /var/qion/data /var/qion/backups'
+  - 'chown -R qion:qion /opt/qion /var/qion'
+
+write_files:
+  - path: /opt/qion-bootstrap/preparar-base-cliente.sh
+    owner: root:root
+    permissions: "0700"
+    content: |
+      __PREPARAR_BASE__
+
+  - path: /etc/ssl/qion-origin/origin.pem
+    owner: root:root
+    permissions: "0644"
+    content: |
+      __ORIGIN_CA_CERT__
+
+  - path: /etc/ssl/qion-origin/origin-key.pem
+    owner: root:root
+    permissions: "0600"
+    content: |
+      __ORIGIN_CA_KEY__
+
+  # SSH só por chave (item 24.130 do Backlog QiON). O sshd usa o primeiro valor que lê de cada opção:
+  # o 01- vale antes do 50-cloud-init.conf da imagem da Vultr, que liga a senha. O root entra só por
+  # chave; a senha dele fica para o console do provedor.
+  - path: /etc/ssh/sshd_config.d/01-qion-sem-senha.conf
+    owner: root:root
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+
+  - path: /opt/qion/.env
+    owner: qion:qion
+    permissions: "0600"
+    content: |
+      QUION_HOST=127.0.0.1
+      QUION_PORT=8000
+      QUION_PUBLIC_BASE_URL=https://__DOMINIO_PUBLICO__
+      QUION_DATA_DIR=/var/qion/data
+      QUION_SECURE_COOKIES=true
+      QUION_SESSION_TTL_HORAS=168
+      QUION_ADMIN_SECRET=__ADMIN_SECRET__
+      # Hash SHA-256 do código de primeiro acesso do /identity/setup; o código só aparece no resumo do provisionador.
+      QUION_PRIMEIRO_ACESSO_HASH=__PRIMEIRO_ACESSO_HASH__
+      QUION_CONTACT_EMAIL=__CONTACT_EMAIL__
+      QUION_ICP_CHAIN_URL=https://acraiz.icpbrasil.gov.br/credenciadas/CertificadosAC-ICP-Brasil/ACcompactado.zip
+      QUION_ICP_TRUST_BUNDLE_PATH=/var/qion/data/icp_brasil_bundle.pem
+      # WhatsApp: cada cliente configura o próprio número dentro do sistema
+      # (identity/configuracoes/whatsapp, exclusivo do papel administrador) —
+      # deliberadamente vazio aqui. QUION_WAPP_FERNET_KEY é infraestrutura local
+      # de cifragem, não credencial Meta — gerada por cliente no provisionamento.
+      QUION_WAPP_TOKEN=
+      QUION_WAPP_PHONE_ID=
+      QUION_WAPP_WABA_ID=
+      QUION_WAPP_VERIFY_TOKEN=
+      QUION_WAPP_WEBHOOK_SECRET=
+      QUION_WAPP_FERNET_KEY=__WAPP_FERNET_KEY__
+
+  # Deploy key somente-leitura desta instância (gerada e registrada no GitHub pelo provisionador).
+  # Fora de ~qion de propósito: o home do usuário qion é /opt/qion (useradd -d do setup-vps.sh),
+  # que é a própria árvore do git. defer: true grava no estágio final, antes do runcmd.
+  - path: /opt/qion-ssh/id_ed25519
+    owner: qion:qion
+    permissions: "0600"
+    defer: true
+    content: |
+      __DEPLOY_KEY_PRIVADA__
+
+  - path: /opt/qion-ssh/known_hosts
+    owner: qion:qion
+    permissions: "0644"
+    defer: true
+    content: |
+      __GITHUB_KNOWN_HOSTS__
+
+  - path: /etc/nginx/sites-available/qion
+    permissions: "0644"
+    content: |
+      # server{} do nginx para o cliente __SLUG__ (gerado pelo cloud-init)
+      server {
+          listen 80 default_server;
+          server_name __DOMINIO_INTERNO__;
+          return 301 https://$host$request_uri;
+      }
+
+      server {
+          listen 443 ssl;
+          server_name __DOMINIO_INTERNO__;
+
+          ssl_certificate     /etc/ssl/qion-origin/origin.pem;
+          ssl_certificate_key /etc/ssl/qion-origin/origin-key.pem;
+          ssl_protocols TLSv1.2 TLSv1.3;
+          ssl_prefer_server_ciphers off;
+
+          # Restaura o IP real do cliente a partir do cabeçalho CF-Connecting-IP,
+          # confiando apenas em conexões que chegam de um IP de borda da Cloudflare
+          # (lista oficial: cloudflare.com/ips-v4 e ips-v6 — revisar periodicamente).
+          set_real_ip_from 173.245.48.0/20;
+          set_real_ip_from 103.21.244.0/22;
+          set_real_ip_from 103.22.200.0/22;
+          set_real_ip_from 103.31.4.0/22;
+          set_real_ip_from 141.101.64.0/18;
+          set_real_ip_from 108.162.192.0/18;
+          set_real_ip_from 190.93.240.0/20;
+          set_real_ip_from 188.114.96.0/20;
+          set_real_ip_from 197.234.240.0/22;
+          set_real_ip_from 198.41.128.0/17;
+          set_real_ip_from 162.158.0.0/15;
+          set_real_ip_from 104.16.0.0/13;
+          set_real_ip_from 104.24.0.0/14;
+          set_real_ip_from 172.64.0.0/13;
+          set_real_ip_from 131.0.72.0/22;
+          set_real_ip_from 2400:cb00::/32;
+          set_real_ip_from 2606:4700::/32;
+          set_real_ip_from 2803:f800::/32;
+          set_real_ip_from 2405:b500::/32;
+          set_real_ip_from 2405:8100::/32;
+          set_real_ip_from 2a06:98c0::/29;
+          set_real_ip_from 2c0f:f248::/32;
+          real_ip_header CF-Connecting-IP;
+          real_ip_recursive on;
+
+          add_header Strict-Transport-Security "max-age=15552000; includeSubDomains" always;
+
+          client_max_body_size 110M;
+
+          location = /sw.js {
+              proxy_pass http://127.0.0.1:8000/sw.js;
+              proxy_set_header Host $host;
+              add_header Cache-Control "no-cache, no-store";
+              add_header Strict-Transport-Security "max-age=15552000; includeSubDomains" always;
+          }
+
+          # Marca da instalação (QUION_MARCA_DIR, app/main.py): os 5 arquivos passam pelo app, que entrega
+          # a pasta do cliente ou os oficiais. A regex vence o prefixo /static/ abaixo; o add_header daqui
+          # anula o do server, por isso o HSTS se repete.
+          location ~ ^/static/img/marca/(icone|logo|favicon|icon-192|icon-512)\.png$ {
+              proxy_pass http://127.0.0.1:8000;
+              proxy_set_header Host              $host;
+              proxy_set_header X-Forwarded-Proto $scheme;
+              access_log off;
+              add_header Cache-Control "public, max-age=3600";
+              add_header Strict-Transport-Security "max-age=15552000; includeSubDomains" always;
+          }
+
+          location /static/ {
+              alias /opt/qion/app/static/;
+              access_log off;
+              add_header Cache-Control "public, max-age=31536000, immutable";
+              add_header Strict-Transport-Security "max-age=15552000; includeSubDomains" always;
+              # Item 24.120: o add_header daqui anula os do app; os de app/main.py e app/csp.py se repetem
+              add_header X-Content-Type-Options "nosniff" always;
+              add_header Referrer-Policy "same-origin" always;
+              add_header Permissions-Policy "geolocation=(), microphone=(), payment=(), usb=()" always;
+              add_header X-Frame-Options "SAMEORIGIN" always;
+              add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://viacep.com.br; media-src 'self' blob:; frame-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; report-uri /csp-relatorio" always;
+          }
+
+          location / {
+              proxy_pass http://127.0.0.1:8000;
+              proxy_set_header Host              $host;
+              proxy_set_header X-Real-IP         $remote_addr;
+              proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+              proxy_read_timeout    120s;
+              proxy_connect_timeout  10s;
+              proxy_send_timeout    120s;
+          }
+      }
+
+runcmd:
+  # 0. Base (Python 3.12, nginx, dependências do WeasyPrint, usuário qion, diretórios /var/qion/*,
+  #    venv) — idempotente: sai cedo se a instância já veio de um snapshot com a base pronta.
+  - 'bash /opt/qion-bootstrap/preparar-base-cliente.sh || { echo "QION: base falhou"; exit 1; }'
+
+  # 1. Código da release: clone da tag do repositório qion com a deploy key desta instância.
+  #    /opt é do root, então /opt/qion-src é criado antes para o qion. core.sshCommand fica no
+  #    .git/config, e o git fetch do deploy-multicliente.yml usa a mesma chave. Falha passageira do
+  #    GitHub: até 5 tentativas, 30 s entre elas, cada uma numa pasta vazia. O .git é preservado em
+  #    /opt/qion; sem ele o boot para aqui (runcmd não usa set -e).
+  - 'for t in 1 2 3 4 5; do rm -rf /opt/qion-src && install -d -o qion -g qion /opt/qion-src && sudo -u qion git clone -c core.sshCommand="ssh -i /opt/qion-ssh/id_ed25519 -o IdentitiesOnly=yes -o UserKnownHostsFile=/opt/qion-ssh/known_hosts -o StrictHostKeyChecking=yes" --branch __RELEASE_TAG__ __REPO_GIT_URL__ /opt/qion-src && break; [ "$t" = 5 ] && { echo "QION: clone falhou"; exit 1; }; echo "QION: nova tentativa do clone ($t de 5) em 30 s"; sleep 30; done'
+  - rsync -a /opt/qion-src/ /opt/qion/ && rm -rf /opt/qion-src
+  - 'test -d /opt/qion/.git || { echo "QION: clone falhou"; exit 1; }'
+  - chown -R qion:qion /opt/qion
+
+  # 2. Dependências de código (rápido — dependências de sistema já vieram da base, script ou snapshot).
+  #    O pip já repete erro de conexão sozinho (5 vezes, em segundos); o laço cobre uma queda mais
+  #    longa. Sem as dependências o boot para aqui, antes do nginx e do serviço.
+  - 'for t in 1 2 3; do sudo -u qion /opt/qion/venv/bin/pip install -r /opt/qion/requirements.txt && break; [ "$t" = 3 ] && { echo "QION: dependências falharam"; exit 1; }; echo "QION: nova tentativa do pip ($t de 3) em 30 s"; sleep 30; done'
+
+  # Contexto http compartilhado do nginx (log_format qion_timing + gzip) — normalmente já vem do
+  # snapshot, mas copiado aqui também para funcionar sem snapshot.
+  - cp /opt/qion/deploy/nginx-http.conf /etc/nginx/conf.d/qion.conf
+
+  # Firewall: entrada negada, SSH aberto e 443 só das faixas da Cloudflare (as mesmas do
+  # nginx-http.conf). A Vultr entrega o ufw ativo só com a 22; sem isto a Cloudflare dá 522.
+  - 'bash /opt/qion/deploy/configurar-firewall-cliente.sh /opt/qion/deploy/nginx-http.conf || { echo "QION: firewall falhou"; exit 1; }'
+
+  # SSH só por chave (item 24.130 do Backlog QiON): confere a configuração com o 01-qion-sem-senha.conf
+  # do write_files e recarrega o sshd, que já estava no ar antes dele (sshd -t exige o /run/sshd).
+  # Configuração inválida para o boot aqui, sem marcador de conclusão.
+  - 'install -d -m 0755 /run/sshd && sshd -t && systemctl try-reload-or-restart ssh || { echo "QION: sshd falhou"; exit 1; }'
+
+  # 3. Ativar o site nginx deste cliente
+  - ln -sf /etc/nginx/sites-available/qion /etc/nginx/sites-enabled/qion
+  - rm -f /etc/nginx/sites-enabled/default
+  - nginx -t && systemctl reload nginx
+
+  # 4. Migrations (run_migrations() roda no startup do próprio QiON — só
+  #    garantir que o serviço sobe corretamente)
+  - cp /opt/qion/deploy/qion.service /etc/systemd/system/qion.service
+  - systemctl daemon-reload
+  - systemctl enable --now qion
+
+  # 5. Bundle ICP-Brasil + agendamento de refresh mensal. A URL é a mesma de QUION_ICP_CHAIN_URL no
+  #    .env acima (o icp_bundle.py não lê o .env); a falha de qualquer um dos dois para o boot, sem marcador de conclusão.
+  - 'sudo -u qion /opt/qion/venv/bin/python /opt/qion/scripts/icp_bundle.py deploy --url https://acraiz.icpbrasil.gov.br/credenciadas/CertificadosAC-ICP-Brasil/ACcompactado.zip --out /var/qion/data/icp_brasil_bundle.pem || { echo "QION: bundle ICP falhou"; exit 1; }'
+  - 'sudo -u qion /opt/qion/venv/bin/python /opt/qion/scripts/icp_schedule.py install || { echo "QION: agendamento ICP falhou"; exit 1; }'
+
+  # 6. Backup diário e manutenção do SQLite, sempre no crontab de qion (como root, os arquivos
+  #    -wal/-shm do banco poderiam nascer com dono root). /var/log é do root: os logs do cron são
+  #    criados aqui com dono qion, senão o redirecionamento falha e o script nunca roda.
+  #    Horários no fuso do servidor (timezone: America/Sao_Paulo): 03:00, 04:00 e 04:30. /etc/qion guarda o
+  #    rclone.conf do backup externo, fora de /opt/qion (Fase 7.1 de docs/runbook_deploy_producao_beta.md).
+  - install -d -o qion -g qion -m 0700 /etc/qion
+  - 'for f in /var/log/qion-backup.log /var/log/qion-manutencao.log; do touch "$f" && chown qion:qion "$f" && chmod 0640 "$f" || { echo "QION: logs do cron falharam"; exit 1; }; done'
+  - test -f /opt/qion/deploy/backup.sh && chmod +x /opt/qion/deploy/backup.sh
+  - (crontab -u qion -l 2>/dev/null; echo "0 3 * * * /opt/qion/deploy/backup.sh >> /var/log/qion-backup.log 2>&1") | crontab -u qion -
+  - (crontab -u qion -l 2>/dev/null; echo "0 4 * * 0 /bin/bash /opt/qion/deploy/manutencao-sqlite.sh semanal >> /var/log/qion-manutencao.log 2>&1") | crontab -u qion -
+  - (crontab -u qion -l 2>/dev/null; echo "30 4 1 * * /bin/bash /opt/qion/deploy/manutencao-sqlite.sh mensal >> /var/log/qion-manutencao.log 2>&1") | crontab -u qion -
+  # O cron lê o fuso só ao iniciar: reinicia para usar America/Sao_Paulo no crontab acima.
+  - systemctl restart cron
+  # Limite de 500 MB para o journal (item 24.100 do Backlog QiON; sem ele, até 10% do disco, no máximo 4 GB).
+  # Falha aqui não para o boot: o servidor funciona com o limite padrão.
+  - 'install -D -m 0644 /opt/qion/deploy/journald-qion.conf /etc/systemd/journald.conf.d/qion.conf && systemctl restart systemd-journald || echo "QION: limite do journal falhou"'
+  # Rotação semanal dos logs do backup e da manutenção, 8 cópias (item 24.110 do Backlog QiON).
+  # Falha aqui não para o boot: sem a regra, os dois logs só crescem.
+  - 'install -D -m 0644 /opt/qion/deploy/logrotate-qion.conf /etc/logrotate.d/qion || echo "QION: rotação dos logs falhou"'
+
+  # 7. Marcador de conclusão — a prova (deploy/prova_provisionamento_vultr.py) espera por ele
+  - 'install -d -m 0755 /var/lib/qion && date -u +%Y-%m-%dT%H:%M:%SZ > /var/lib/qion/provisionamento-concluido'

@@ -1,0 +1,30 @@
+{
+  "extends": [
+    "development"
+  ],
+  "hints": {
+    "meta-viewport": "off",
+    "compat-api/html": [
+      "warning",
+      {
+        "ignore": [
+          "meta[name=theme-color]"
+        ]
+      }
+    ],
+    "axe/structure": "off",
+    "compat-api/css": [
+      "default",
+      {
+        "ignore": [
+          "scrollbar-width",
+          "scrollbar-width: thin",
+          "scrollbar-color",
+          "border: 1px solid color-mix(in srgb, var(--color-confirmado) 60%, transparent)",
+          "border: 1px solid color-mix(in srgb, var(--color-faltou) 60%, transparent)",
+          "border-color: color-mix(in srgb, var(--color-agendado) 30%, transparent)"
+        ]
+      }
+    ]
+  }
+}

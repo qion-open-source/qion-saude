@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{% if mensagem and mensagem.id %}Editar Mensagem{% else %}Nova Mensagem{% endif %}{% endblock %}
+
+{% block content %}
+{% call ui.page_header(("Editar Mensagem #" ~ mensagem.id) if (mensagem and mensagem.id) else "Nova Mensagem") %}
+    {% if mensagem and mensagem.id %}
+    <a href="{{ cancel_url }}" class="btn btn-ghost">← Voltar</a>
+    {% else %}
+    <a href="{{ cancel_url }}" class="btn btn-ghost">← Voltar</a>{# noqa: L4 -- modo criação, ainda não há mensagem/id para ancorar #}
+    {% endif %}
+{% endcall %}
+
+<div class="card">
+    {% if erro %}
+    <div class="alert alert-error">{{ erro }}</div>
+    {% endif %}
+
+    {% if mensagem and mensagem.id %}
+    <p class="text-muted text-sm mb-4">
+        <strong>{% if mensagem.pessoa_nome %}{{ mensagem.pessoa_nome }} — {% endif %}{{ mensagem.numero_destino or '—' }}</strong>
+        · {{ mensagem.finalidade | finalidade_label if mensagem.finalidade else mensagem.tipo }} · {{ status_labels.get(mensagem.status, mensagem.status) }}
+    </p>
+    <p class="text-muted text-sm mb-4">
+        Profissional: <strong>{{ mensagem.profissional_nome | nome_curto }}{% if mensagem.profissional_identidade %} — {{ mensagem.profissional_identidade }}{% endif %}</strong>
+    </p>
+    {% if mensagem_preview %}
+    <p class="text-muted text-sm whitespace-pre mb-4">{{ mensagem_preview }}</p>
+    {% endif %}
+    {% endif %}
+
+    {% if mensagem and mensagem.id %}
+    <form id="form-msg" method="post" action="/mensageria/fila/{{ mensagem.id }}/editar">
+    {% else %}
+    <form id="form-msg" method="post" action="/mensageria/fila/nova">
+    {% endif %}
+
+        {% if not (mensagem and mensagem.id) %}
+        {% include 'partials/profissional/busca_responsavel_campo.html' %}
+        <div class="form-group relative">
+            <label for="pessoa-busca">Pessoa</label>
+            <div class="field-clear-wrap">
+                <input type="text" id="pessoa-busca" name="q" autocomplete="off"
+                       placeholder="Buscar por nome ou CPF" value="{{ busca_pessoa | default('') }}"
+                       hx-post="/pessoas/buscar-pessoa" hx-params="q"
+                       hx-trigger="input changed delay:300ms"
+                       hx-target="#pessoa-resultados"
+                       hx-include="this">
+                <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                        data-clear="#pessoa-busca, #pessoa-id" aria-label="Limpar pessoa">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+            </div>
+            <input type="hidden" name="pessoa_id" id="pessoa-id">
+            <div id="pessoa-resultados" class="dropdown-results"></div>
+            <span class="form-hint">
+                Digite para buscar ou
+                <button type="button" id="btn-nova-pessoa" class="btn-link">Cadastrar nova pessoa</button>
+            </span>
+            <div id="erro-pessoa" class="text-danger text-sm hidden"></div>
+        </div>
+
+        <div id="optin-status"></div>
+
+        <div id="campo-numero-destino" class="form-group hidden">
+            <label for="numero_destino">Número de destino</label>
+            <input type="text" id="numero_destino" name="numero_destino"
+                placeholder="+5511999999999" readonly
+                value="{{ mensagem.numero_destino if mensagem else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Finalidade</label>
+            <p class="text-base"><strong>{{ finalidade | finalidade_label }}</strong></p>
+            <input type="hidden" name="finalidade" value="{{ finalidade }}">
+        </div>
+
+        {% if not template_configurado %}
+        <div class="alert alert-warning">
+            Nenhum modelo aprovado vinculado à finalidade "{{ finalidade | finalidade_label }}".
+            Vincule um modelo em <a href="/mensageria/templates/">Mensagens → Modelos</a> antes de enviar.
+        </div>
+        {% endif %}
+
+        <div class="form-group" id="campo-corpo">
+            <label for="corpo">{% if finalidade == 'mensagem_resposta' %}Corpo da mensagem{% else %}Conteúdo{% endif %}</label>
+            <textarea id="corpo" name="corpo" rows="4" required>{{ mensagem.corpo if mensagem else '' }}</textarea>
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+            <div class="checkbox-group">
+                <input type="checkbox" id="checkbox-agendar" data-ao-mudar="toggleAgendar">
+                <label for="checkbox-agendar">Programar envio</label>
+            </div>
+        </div>
+        <div id="campo-agendado-para" class="form-group hidden">
+            <label for="agendado_para">Data e hora do envio</label>
+            <input type="datetime-local" id="agendado_para" name="agendado_para"
+                data-initial-value="{{ mensagem.agendado_para[:16] if mensagem and mensagem.agendado_para else '' }}">
+            <span class="form-hint">Deixe sem programação para envio imediato.</span>
+        </div>
+
+        <input type="hidden" name="ret_page" value="{{ ret_page | default(0) }}">
+        <input type="hidden" name="ret_q" value="{{ ret_q | default('') }}">
+        <input type="hidden" name="ret_q_profissional" value="{{ ret_q_profissional | default('') }}">
+        {% for s in ret_status | default([]) %}
+        <input type="hidden" name="ret_status" value="{{ s }}">
+        {% endfor %}
+        <input type="hidden" name="ret_status_tocado" value="{{ '1' if ret_status_tocado else '0' }}">
+        <input type="hidden" name="ret_data_inicio" value="{{ ret_data_inicio | default('') }}">
+        <input type="hidden" name="ret_data_fim" value="{{ ret_data_fim | default('') }}">
+        <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+        <input type="hidden" name="ret_source" value="{{ ret_source | default('') }}">
+
+        <div class="form-actions">
+            <a href="{{ cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary"
+                {% if not (mensagem and mensagem.id) and not template_configurado %}disabled{% endif %}>
+                {% if mensagem and mensagem.id %}Salvar{% else %}Criar mensagem{% endif %}
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{% if not (mensagem and mensagem.id) %}
+{% include "partials/modal_nova_pessoa.html" %}
+{% endif %}
+
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/mensageria-fila-form.js?v={{ _sv }}"></script>
+{% if not (mensagem and mensagem.id) and (prefill_numero or prefill_pessoa) %}
+<script type="application/json" id="dados-mensageria-fila-prefill">{{ {"pessoa_id": (prefill_pessoa.id | string) if prefill_pessoa else '', "pessoa_nome": prefill_pessoa.nome_completo if prefill_pessoa else '', "pessoa_telefone": (prefill_pessoa.telefone or '') if prefill_pessoa else '', "numero": prefill_numero or ''} | tojson }}</script>
+<script src="/static/js/pages/mensageria-fila-prefill.js?v={{ _sv }}"></script>
+{% endif %}
+{% endblock %}

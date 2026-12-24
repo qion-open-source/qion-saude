@@ -1,0 +1,22 @@
+{% if profissionais is defined and papel is defined and papel != 'profissional' %}
+<div class="form-group relative">
+    <label class="required" for="profissional-busca">Profissional responsável</label>
+    <div class="field-clear-wrap">
+        <input type="text" id="profissional-busca" data-escolha-id="#usuario_id_responsavel" name="q_profissional" autocomplete="off"
+               placeholder="Buscar por nome ou registro"
+               value="{{ profissional_nome_inicial | default('') }}"
+               hx-get="/profissional/buscar-responsavel"
+               hx-trigger="input changed delay:300ms"
+               hx-target="#profissional-resultados"
+               hx-include="this">
+        <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                data-clear="#profissional-busca, #usuario_id_responsavel" aria-label="Limpar profissional responsável">
+            <i class="fa-solid fa-eraser"></i>
+        </button>
+    </div>
+    <input type="hidden" name="usuario_id_responsavel" id="usuario_id_responsavel"
+           value="{{ usuario_id_responsavel_padrao | default('') }}">
+    <div id="profissional-resultados" class="dropdown-results"></div>
+    <span class="error-msg" id="erro-profissional-responsavel" role="alert"></span>
+</div>
+{% endif %}

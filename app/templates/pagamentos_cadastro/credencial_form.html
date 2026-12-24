@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{% if credencial %}Trocar chave da credencial{% else %}Nova credencial de pagamento{% endif %}{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Trocar chave da credencial" if credencial else "Nova credencial de pagamento") %}
+    <a href="{{ cancel_url }}" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% call ui.form_shell(action_url=action_url, erro=erro) %}
+        {% if credencial %}
+        <div class="section-title">{{ credencial.empresa_nome }} — {{ titulares.get(credencial.titular_tipo) }} — {{ credencial.titular_nome }}</div>
+        <p class="text-muted mb-4">
+            Só a chave de API muda. O ambiente ({{ ambientes.get(credencial.ambiente) }}) e o endereço dos avisos de
+            pagamento continuam os mesmos; para outra conta ou outro ambiente, cadastre outra credencial.
+        </p>
+        {% else %}
+        <div class="section-title">Conta no provedor</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="empresa_id">Empresa de pagamento</label>
+                <select id="empresa_id" name="empresa_id" required>
+                    <option value="">Selecione</option>
+                    {% for empresa in empresas %}
+                    <option value="{{ empresa.id }}" {% if dados.empresa_id == empresa.id %}selected{% endif %}>{{ empresa.nome }}</option>
+                    {% endfor %}
+                </select>
+                <span class="form-hint">Só as empresas de pagamento ativas.</span>
+            </div>
+            <div class="form-group">
+                <label class="required" for="ambiente">Ambiente</label>
+                <select id="ambiente" name="ambiente" required>
+                    {% for chave, rotulo in ambientes.items() %}
+                    <option value="{{ chave }}" {% if dados.ambiente == chave %}selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+                <span class="form-hint">A chave de teste só funciona no ambiente de teste, e a de produção só na produção.</span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="titular_tipo">Titular da conta</label>
+                <select id="titular_tipo" name="titular_tipo" required>
+                    <option value="">Selecione</option>
+                    {% for chave, rotulo in titulares.items() %}
+                    <option value="{{ chave }}" {% if dados.titular_tipo == chave %}selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="pessoa_juridica_id">Empresa titular (só para pessoa jurídica)</label>
+                <select id="pessoa_juridica_id" name="pessoa_juridica_id">
+                    <option value="">Nenhuma (conta de pessoa física)</option>
+                    {% for pj in pjs %}
+                    <option value="{{ pj.id }}" {% if dados.pessoa_juridica_id == pj.id %}selected{% endif %}>{{ pj.nome_fantasia }}</option>
+                    {% endfor %}
+                </select>
+                <span class="form-hint">Só as suas empresas ativas, cadastradas em Empresas.</span>
+            </div>
+        </div>
+        {% endif %}
+        <div class="form-group">
+            <label class="required" for="api_key">Chave de API</label>
+            <input type="password" id="api_key" name="api_key" autocomplete="new-password" required>
+            <span class="form-hint">Fica guardada cifrada e nunca volta para a tela.</span>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">{% if credencial %}Salvar chave nova{% else %}Salvar credencial{% endif %}</button>
+        </div>
+{% endcall %}
+{% endblock %}

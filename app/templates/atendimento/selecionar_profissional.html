@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% set mobile_ready = True %}
+{% block title %}Selecionar Agenda Profissional{% endblock %}
+{% block content %}
+
+{{ ui.page_header("Selecionar Agenda Profissional") }}
+
+{% if profissionais %}
+<div class="grid-stats">
+    {% for p in profissionais %}
+    <a href="/atendimento/?usuario_id_agenda={{ p.usuario_id }}" class="card selecionar-profissional-card">
+        <span class="avatar-iniciais">{{ (p.nome_formatado.split(' ') | map('first') | join('')) | upper }}</span>
+        <span class="selecionar-profissional-nome">{{ p.nome_completo }}</span>
+        {% if p.especialidade %}<span class="text-muted">{{ p.especialidade }}</span>{% endif %}
+        {% if p.identidade %}<span class="text-muted">{{ p.identidade }}</span>{% endif %}
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">Nenhum profissional elegível para agendamento. É necessário possuir dados profissionais e ao menos um horário de atendimento cadastrados.</div>
+{% endif %}
+
+{% endblock %}

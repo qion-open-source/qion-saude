@@ -1,0 +1,18 @@
+{% if not ocorrencias %}
+<div class="empty-state">{{ mensagem_vazia | default("Nenhuma ocorrência encontrada — pacote validado sem erros ou avisos.") }}</div>
+{% else %}
+<ul>
+    {% for oc in ocorrencias %}
+    <li>
+        {% if oc.severidade == "erro" %}
+        <span class="badge badge-danger">erro</span>
+        {% elif oc.severidade == "aviso" %}
+        <span class="badge badge-warning">aviso</span>
+        {% else %}
+        <span class="badge badge-info">info</span>
+        {% endif %}
+        {{ oc.entidade }}{% if oc.linha %} (linha {{ oc.linha }}){% endif %}: {{ oc.mensagem }}
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}

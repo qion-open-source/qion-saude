@@ -1,0 +1,43 @@
+{% import "partials/_macros/ui.html" as ui %}
+<div class="card mt-4">
+    <form id="form-filtros-arquivos-pc" class="filter-bar">
+        <div class="filter-bar-group">
+            <label class="filter-label" for="busca-arquivos-pc">Buscar</label>
+            <input type="text" id="busca-arquivos-pc" name="busca" value="{{ busca | default('') }}"
+                placeholder="Buscar por profissional..."
+                aria-label="Buscar em arquivos"
+                hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/arquivos/buscar"
+                hx-trigger="input changed delay:300ms"
+                hx-target="#arquivos-conteudo"
+                hx-include="#form-filtros-arquivos-pc, [name='page_size']"
+                hx-indicator="#busca-indicador-arquivos-pc"
+                hx-vals='{"page": 1}'>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="data-inicio-arquivos-pc">Data inicial</label>
+            <input type="date" id="data-inicio-arquivos-pc" name="data_inicio" value="{{ data_inicio | default('') }}"
+                hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/arquivos/buscar"
+                hx-trigger="change"
+                hx-target="#arquivos-conteudo"
+                hx-include="#form-filtros-arquivos-pc, [name='page_size']"
+                hx-indicator="#busca-indicador-arquivos-pc"
+                hx-vals='{"page": 1}'>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="data-fim-arquivos-pc">Data final</label>
+            <input type="date" id="data-fim-arquivos-pc" name="data_fim" value="{{ data_fim | default('') }}"
+                hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/arquivos/buscar"
+                hx-trigger="change"
+                hx-target="#arquivos-conteudo"
+                hx-include="#form-filtros-arquivos-pc, [name='page_size']"
+                hx-indicator="#busca-indicador-arquivos-pc"
+                hx-vals='{"page": 1}'>
+        </div>
+        <button type="button" class="btn btn-ghost self-end" data-clear="#data-inicio-arquivos-pc, #data-fim-arquivos-pc, #busca-arquivos-pc" aria-label="Limpar filtros">Limpar</button>
+        <span id="busca-indicador-arquivos-pc" class="htmx-indicator" aria-hidden="true"></span>
+    </form>
+    <p class="hint-text">Exibindo apenas arquivos de atendimentos concluídos.</p>
+    <div id="arquivos-conteudo" aria-live="polite">
+        {% include "partials/pacientes/perfil_clinico/arquivos_lista.html" %}
+    </div>
+</div>

@@ -1,0 +1,29 @@
+{% from "partials/_macros/ui.html" import ativo_badge %}
+<tr id="empresa-pag-row-{{ empresa.id }}">
+    <td><strong>{{ empresa.nome }}</strong></td>
+    <td>{{ provedores.get(empresa.provedor, empresa.provedor) }}</td>
+    <td>{{ (empresa.cnpj | fmt_cnpj) if empresa.cnpj else '—' }}</td>
+    <td>{{ ativo_badge(empresa.ativo, "Ativa", "Inativa") }}</td>
+    <td>
+        <div class="table-actions">
+            <a href="/identity/pagamentos/empresas/{{ empresa.id }}/editar{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Editar</a>
+            {% if empresa.ativo %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/identity/pagamentos/empresas/{{ empresa.id }}/desativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-empresa-pag-{{ empresa.id }}">Desativar</button>
+            <span id="ind-empresa-pag-{{ empresa.id }}" class="htmx-indicator text-xs text-muted">Desativando…</span>
+            {% else %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/identity/pagamentos/empresas/{{ empresa.id }}/ativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-empresa-pag-{{ empresa.id }}">Ativar</button>
+            <span id="ind-empresa-pag-{{ empresa.id }}" class="htmx-indicator text-xs text-muted">Ativando…</span>
+            {% endif %}
+        </div>
+    </td>
+</tr>

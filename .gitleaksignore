@@ -1,0 +1,18 @@
+# Falsos positivos conferidos em 07/10/2026 (painel Gestao de Certificados, itens 5.8 e 5.11); nenhum e credencial.
+
+# snapshot (gitleaks dir)
+# cada entrada abaixo tem o trecho da linha marcada conferido em tests/test_gitleaksignore.py
+tests/deploy/test_deploy_key_github.py:private-key:30
+tests/deploy/test_provisionamento_comum.py:private-key:16
+tests/routers/test_email_config.py:generic-api-key:89
+tests/routers/test_whatsapp_config.py:generic-api-key:82
+
+# historico (gitleaks git)
+68996cb2a6166393f40cfbfbca77c2954b391a67:tests/deploy/test_provisionamento_comum.py:private-key:16
+98748fe4243b4e97945b24502f052641bbaed9a2:tests/deploy/test_deploy_key_github.py:private-key:30
+1beeb8c39e07d6cb0d7e2b3d609d551160db55a1:docs/prompt_provisionamento_comum_verificar_cloudflare_retry_vultr.md:private-key:860
+1beeb8c39e07d6cb0d7e2b3d609d551160db55a1:docs/prompt_provisionamento_comum_verificar_cloudflare_retry_vultr.md:private-key:1125
+1beeb8c39e07d6cb0d7e2b3d609d551160db55a1:docs/prompt_provisionamento_comum_verificar_cloudflare_retry_vultr.md:private-key:1363
+db8f9f5c83a8aad575d0b8a1e720de2fcb872818:tests/routers/test_email_config.py:generic-api-key:81
+7aaf961623bea23260f2417880f8245fb6cf1293:app/static/vendor/quill/quill.min.js:generic-api-key:7
+7b91f702e2f25fa2602c3c697a711855a892e5d8:tests/routers/test_whatsapp_config.py:generic-api-key:85

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Modelos WhatsApp{% endblock %}
+{% block content %}
+{% call ui.page_header("Modelos WhatsApp") %}
+    <a href="/mensageria/fila/" class="btn btn-ghost">← Voltar</a>
+    <a href="/mensageria/chat" class="btn btn-ghost">Chat</a>
+    <button class="btn btn-ghost"
+        hx-post="/whatsapp/templates/sincronizar"
+        hx-swap="none"
+        hx-disabled-elt="this"
+        hx-indicator="#ind-sincronizar-templates"
+        data-acao="showToast" data-acao-args='["Sincronização iniciada", "info"]'>
+        Sincronizar
+    </button>
+    <span id="ind-sincronizar-templates" class="htmx-indicator text-xs text-muted">Sincronizando…</span>
+{% endcall %}
+
+<div class="card">
+    <p class="text-muted text-sm mb-4">
+        Modelos são criados e gerenciados no Meta Business Manager. Use o botão Sincronizar para atualizar a lista.
+    </p>
+    <div id="templates-alertas" aria-live="polite"></div>
+    <div id="templates-lista"
+        hx-get="/mensageria/templates/buscar"
+        hx-trigger="load, templatesSincronizados from:body"
+        hx-swap="innerHTML">
+        <div class="empty-state">Carregando...</div>
+    </div>
+</div>
+
+<div id="modal-excluir-template" class="modal-overlay"
+     data-modal-close="modal-excluir-template">
+    <div class="modal-box">
+        <h3>Excluir modelo</h3>
+        <p>Excluir <strong id="excluir-template-nome"></strong> na Meta e no {{ nome_sistema() }}?
+           Esta ação não pode ser desfeita. Se o modelo estava aprovado, a Meta não deixa criar outro com o
+           mesmo nome por 30 dias.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" type="button"
+                    data-modal-close="modal-excluir-template">Cancelar</button>
+            <button data-action="confirmar-excluir-template" class="btn btn-danger" type="button">
+                Excluir
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/mensageria-templates.js?v={{ _sv }}"></script>
+{% endblock %}

@@ -1,0 +1,323 @@
+/* Design tokens — fonte única de verdade para variáveis CSS.
+   Carregado globalmente no <head> de base.html antes de todos os outros arquivos CSS. */
+:root {
+    /* ── Cores base ──────────────────────────────────────────────────────────── */
+    --color-bg:           #f0f2f5;
+    --color-surface:      #ffffff;
+    --color-primary:      #2563eb;
+    --color-success:      #16a34a;
+    --color-warning:      #d97706;
+    --color-danger:       #dc2626;
+    --color-nav-bg:       #1A1A1A; /* era #0f172a; escurecido para WCAG AA em todos os backgrounds */
+    --color-text:         #1e293b;
+    --color-muted:        #5f6f86; /* era #64748b; escurecido para WCAG AA em todos os backgrounds */
+    --color-border:       #e2e8f0;
+    --color-secondary:    #f1f5f9;
+    --color-secondary-fg: #1e293b;
+
+    /* ── Forma ───────────────────────────────────────────────────────────────── */
+    --radius: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08);
+    --shadow-focus-ring: 0 0 0 3px rgba(37, 99, 235, .1);
+
+    /* ── Cores primárias com opacidade (backgrounds suaves) ─────────────────── */
+    --color-primary-04: color-mix(in srgb, var(--color-primary) 4%, transparent);
+    --color-primary-08: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    --color-primary-10: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    --color-primary-18: color-mix(in srgb, var(--color-primary) 18%, transparent);
+
+    /* ── Cores de animação de drag-highlight ─────────────────────────────────── */
+    --color-flash-ring: rgba(59, 130, 246, .9);
+    --color-flash-glow: rgba(59, 130, 246, .25);
+    --font:   -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* ── Sidebar ─────────────────────────────────────────────────────────────── */
+    --sb-w:     240px;
+    --sb-w-col: 64px;
+
+    /* ── Espaçamento (base 4 px) ─────────────────────────────────────────────── */
+    --space-1:  0.25rem;   /*  4px */
+    --space-2:  0.5rem;    /*  8px */
+    --space-3:  0.75rem;   /* 12px */
+    --space-4:  1rem;      /* 16px */
+    --space-5:  1.25rem;   /* 20px */
+    --space-6:  1.5rem;    /* 24px */
+    --space-8:  2rem;      /* 32px */
+    --space-10: 2.5rem;    /* 40px */
+    --space-12: 3rem;      /* 48px */
+
+    /* ── Tipografia ──────────────────────────────────────────────────────────── */
+    --text-xs:   0.7rem;    /* ~11px — legendas, mini-cal */
+    --text-sm:   0.75rem;   /*  12px — badges, hints, cabeçalhos de tabela */
+    --text-base: 0.875rem;  /*  14px — body, botões, inputs, labels */
+    --text-md:   1rem;      /*  16px — títulos de seção */
+    --text-lg:   1.1rem;    /* ~18px — modais, logo */
+    --text-xl:   1.4rem;    /* ~22px — page-header h1 */
+    --text-2xl:  1.8rem;    /* ~29px — stat-value */
+    --text-3xl:  2.5rem;    /*  40px — ícones de resultado/destaque */
+
+    --fw-normal:   400;
+    --fw-medium:   500;
+    --fw-semibold: 600;
+    --fw-bold:     700;
+
+    /* ── Altura de controle (inputs e botões compartilham a mesma métrica) ────── */
+    --control-h-sm: 1.75rem;   /* 28px — btn-sm */
+    --control-h-md: 2.25rem;   /* 36px — btn padrão */
+    --control-h-lg: 2.75rem;   /* 44px — btn-lg, toque mobile */
+
+    /* ── Status dos agendamentos ─────────────────────────────────────────────── */
+    --color-agendado:             rgb(59, 130, 246);   /* Azul — Atendimento agendado */
+    --color-compromisso-agendado: rgb(29, 65, 123);    /* Azul escuro — Compromisso agendado */
+    --color-confirmado:           rgb(34, 197, 94);    /* Verde */
+    --color-em-espera:            rgb(234, 179, 8);    /* Amarelo */
+    --color-em-atendimento:       rgb(249, 115, 22);   /* Laranja */
+    --color-concluido:            rgb(166, 124, 0);    /* Oliva/Ouro Escuro */
+    --color-faltou:               rgb(239, 68, 68);    /* Vermelho */
+    --color-remarcado:            rgb(168, 85, 247);   /* Roxo */
+    --color-desmarcado:           rgb(28, 25, 23);     /* Grafite */
+    --color-cancelado:            rgb(120, 113, 108);  /* Cinza */
+
+    /* ── Status de documentos (pares bg/texto independentes) ─────────────────── */
+    --color-rascunho-bg:   #fef3c7;
+    --color-rascunho:      #92400e;
+    --color-finalizado-bg: #dbeafe;  /* finalização interna (hash SHA-256) */
+    --color-finalizado:    #1e40af;
+    --color-assinado-bg:   #dcfce7;  /* assinatura digital ICP-Brasil */
+    --color-assinado:      #166534;
+
+    /* ── Mensageria — status da fila ─────────────────────────────────────────── */
+    --color-fila-pendente-bg:    #eff6ff;
+    --color-fila-pendente:       #1d4ed8;
+    --color-fila-processando-bg: #fef9c3;
+    --color-fila-processando:    #a16207;
+    --color-fila-enviado-bg:     #dcfce7;
+    --color-fila-enviado:        #166534;
+    --color-fila-falhou-bg:      #fee2e2;
+    --color-fila-falhou:         #b91c1c;
+    --color-fila-cancelado-bg:   #f1f5f9;
+    --color-fila-cancelado:      #64748b;
+    --color-fila-entregue-bg:    #ccfbf1;
+    --color-fila-entregue:       #115e59;
+    --color-fila-lido-bg:        #dbeafe;
+    --color-fila-lido:           #1e40af;
+
+    /* ── Auth — caixa de resultado (recuperar senha) ────────────────────────── */
+    /* Tons mais claros que os semânticos padrão (--color-success-*/-warning-*);
+       preservados 1:1 do auth.css para não alterar a aparência da tela. */
+    --color-result-ok-bg:      #f0fdf4;
+    --color-result-ok-border:  #bbf7d0;
+    --color-result-warn-border: #fde68a;
+
+    /* ── Mensageria — situação opt-in ────────────────────────────────────────── */
+    --color-optin-ativo-bg:    #dcfce7;
+    --color-optin-ativo:       #166534;
+    --color-optin-revogado-bg: #fef9c3;
+    --color-optin-revogado:    #a16207;
+
+    /* ── Mensageria — chat estilo WhatsApp Web ───────────────────────────────── */
+    --chat-sidebar-w:      320px;  /* largura fixa da coluna de contatos */
+    --chat-avatar-size:    2.5rem; /* avatar circular (contato e cabeçalho da conversa) */
+    --chat-midia-audio-w:  280px;  /* largura máxima do tocador de áudio na bolha */
+    --chat-midia-max-h:    320px;  /* altura máxima de imagem e vídeo na bolha */
+    --color-bubble-out-bg: #dcf8c6; /* bolha enviada (saida) */
+    --color-bubble-out-fg: #1e293b;
+    --color-bubble-in-bg:  #ffffff; /* bolha recebida (entrada) */
+    --color-bubble-in-fg:  #1e293b;
+
+    /* ── Estado semântico (alertas, badges) ──────────────────────────────────── */
+    --color-success-bg:     #dcfce7;
+    --color-success-fg:     #166534;
+    --color-success-border: #86efac;
+    --color-warning-bg:     #fef3c7;
+    --color-warning-fg:     #92400e;
+    --color-warning-border: #fcd34d;
+    --color-warning-accent: #f59e0b;
+    --color-danger-bg:      #fee2e2;
+    --color-danger-fg:      #991b1b;
+    --color-danger-border:  #fca5a5;
+    --color-info-bg:        #dbeafe;
+    --color-info-fg:        #1e40af;
+    --color-info-border:    #93c5fd;
+
+    /* ── Interação (hover/active de btn-primary) ─────────────────────────────── */
+    --color-primary-hover:  #1d4ed8;
+    --color-primary-active: #1e40af;
+
+    /* ── Superfície / estado ──────────────────────────────────────────────────── */
+    --color-white:         #fff;
+    --color-surface-hover: #f8fafc;
+    --color-row-highlight: #fef9c3;
+    --color-disabled-bg:   #cbd5e1;
+    --color-disabled-fg:   #94a3b8;
+
+    /* ── Skeleton / shimmer de carregamento (padrão de UI genérico) ──────────── */
+    --color-skeleton-base:      #e2e8f0;
+    --color-skeleton-highlight: #f1f5f9;
+    --color-overlay:       rgba(0,0,0,.5);
+    --color-viewer-bg:     #14181f;  /* fundo do visualizador de imagens em tela cheia (Galeria) */
+
+    /* ── Sidebar nav (overlays sobre --color-nav-bg escuro) ──────────────────── */
+    --color-nav-text:              #f1f5f9;
+    --color-nav-text-muted:        #94a3b8;
+    --color-nav-icon-muted:        #475569;
+    --color-nav-label:             rgba(255,255,255,.65);
+    --color-nav-label-muted:       rgba(255,255,255,.35);
+    --color-nav-label-faint:       rgba(255,255,255,.5);
+    --color-nav-item-hover-bg:     rgba(255,255,255,.06);
+    --color-nav-toggle-hover-bg:   rgba(255,255,255,.08);
+    --color-nav-divider:           rgba(255,255,255,.07);
+    --color-nav-focus:             rgba(255,255,255,.9);
+    --color-nav-scroll:            rgba(255,255,255,.1);
+    --color-nav-danger:            rgba(220,38,38,.8);
+    --color-nav-danger-hover-text: #f87171;
+    --color-nav-danger-hover-bg:   rgba(220,38,38,.1);
+    --color-nav-item-active:       rgba(0,0,0);
+
+    /* ── Sombras ──────────────────────────────────────────────────────────────── */
+    --shadow-md:       0 2px 12px rgba(0,0,0,.1);
+    --shadow-dropdown: 0 4px 12px rgba(0,0,0,.12);
+    --shadow-toast:    0 4px 12px rgba(0,0,0,.25);
+    --shadow-modal:  0 8px 32px rgba(0,0,0,.2);
+
+    /* ── Raio de borda ───────────────────────────────────────────────────────── */
+    --radius-xs:   2px;    /* indicadores, foco sutil */
+    --radius-pill: 999px;  /* badges e status-badges em forma de pílula */
+
+    /* ── Tipografia complementar ─────────────────────────────────────────────── */
+    --text-label: .85rem;  /* labels de formulário e itens de nav */
+    --text-hint:  .78rem;  /* hints, error-msg, legendas */
+    --text-nav:   .95rem;  /* título de seção da sidebar */
+
+    /* ── Botões — dimensões fixas ─────────────────────────────────────────────── */
+    --btn-min-w:    96px;  /* btn base */
+    --btn-sm-min-w: 72px;  /* btn-sm */
+    --btn-lg-min-w: 120px; /* btn-lg */
+    --touch-target: 44px;  /* alvo mínimo WCAG 2.5.8 */
+
+    /* ── Modais ───────────────────────────────────────────────────────────────── */
+    --modal-box-w:    420px;  /* .modal-box */
+    --modal-box-lg-w: 540px;  /* .modal-box-lg */
+    --modal-w-sm:     460px;  /* .modal-card-sm */
+    --modal-w-md:     480px;  /* .modal-card-md */
+    --modal-w-lg:     550px;  /* .modal-card-lg */
+
+    /* ── Dropdowns / autocomplete ─────────────────────────────────────────────── */
+    --dropdown-max-h:    200px;  /* painel de resultado de busca */
+    --suggestions-max-h: 220px;  /* lista de sugestões de autocomplete */
+    --badge-px:          .55rem; /* padding horizontal de badge/status-badge */
+
+    /* ── Formulários ──────────────────────────────────────────────────────────── */
+    --textarea-min-h: 80px;   /* textarea mínima */
+    --label-gap:      .35rem; /* margin-bottom de labels */
+    --radio-gap:      .4rem;  /* gap interno de .radio-label */
+    --form-narrow-w:  420px;  /* .form-narrow — formulário de coluna única; mesmo valor de --modal-box-w */
+    --auth-card-w:    480px;  /* .auth-card-container — largura do bloco Header+Alertas+Card em telas de auth internas */
+    --campo-senha-botao-w: 5rem; /* .campo-senha — largura do botão Mostrar/Ocultar e reserva à direita do input */
+
+    /* ── Tabelas ──────────────────────────────────────────────────────────────── */
+    --table-cell-py:     .65rem;  /* padding vertical de th/td */
+    --table-actions-gap: .35rem;  /* gap em .table-actions */
+    --search-bar-max-w:  320px;   /* max-width do input na search-bar */
+    --truncate-max-w:    300px;   /* .text-truncate */
+    --pag-btn-size:      2.5rem;  /* largura/altura de .btn-pag */
+    --pag-nav-gap:       .3rem;   /* gap em .pag-nav */
+
+    /* ── Layout ───────────────────────────────────────────────────────────────── */
+    --alert-max-h:        200px;  /* .alert max-height (animação de dismiss) */
+    --filter-group-min-w: 180px;  /* .filter-bar-group */
+    --detalhes-label-w:   140px;  /* coluna de label em .detalhes-table */
+    --logo-preview-max-h: 80px;   /* imagem de logomarca no perfil */
+    --hr-label-top:       -9px;   /* posição vertical do .hr-label-text */
+    --close-btn-px:       .2rem;  /* padding h de botão de fechar */
+
+    /* ── Componentes específicos ─────────────────────────────────────────────── */
+    --editor-min-h:       400px;  /* Quill rich-text editor — documento/prontuário */
+    --editor-min-h-sm:    260px;  /* Quill rich-text editor — modelos compactos */
+    --editor-fonte-arial:      Arial, 'Liberation Sans', sans-serif;         /* fontes do editor de texto (tela) */
+    --editor-fonte-times:      'Times New Roman', 'Liberation Serif', serif;
+    --editor-fonte-courier:    'Courier New', 'Liberation Mono', monospace;
+    --editor-tam-pequeno:      0.75em;  /* tamanhos do editor: mesma proporção do Quill e do PDF */
+    --editor-tam-grande:       1.5em;
+    --editor-tam-muito-grande: 2.5em;
+    --editor-recuo:            3em;     /* um nível de recuo (ql-indent-N) */
+    --editor-seletor-tam-w:    120px;   /* seletor de tamanho da barra (cabe "Muito grande") */
+    --notification-min-w: 280px;  /* Largura mínima de notificações flash */
+    --toast-max-w:        320px;  /* Largura máxima do aviso de QiON.UI.showToast */
+
+    /* ── Visualizador de imagens da Galeria (Perfil Clínico) ─────────────────── */
+    --galeria-viewer-btn-size:      40px;  /* alvo de clique dos botões-ícone do viewer */
+    --galeria-filmstrip-thumb-size: 64px;  /* miniatura do filmstrip inferior */
+    --galeria-filmstrip-h:          84px;  /* altura da faixa do filmstrip */
+    --galeria-viewer-slider-w:      120px; /* largura dos sliders de brilho/contraste */
+
+    /* ── Utilitários de dimensão (mapeados 1:1 das classes em utilities.css) ──── */
+    --u-w-80:    80px;
+    --u-w-90:    90px;
+    --u-w-100:   100px;
+    --u-w-110:   110px;
+    --u-w-120:   120px;
+    --u-w-140:   140px;
+    --u-w-180:   180px;
+    --u-min-w-160: 160px;
+    --u-min-w-180: 180px;
+    --u-max-w-200: 200px;
+    --u-max-w-220: 220px;
+    --u-max-w-280: 280px;
+    --u-max-w-640: 640px;
+
+    /* ── Calendário (overrides FullCalendar — valores ajustados ao layout) ──────── */
+    --cal-font-xs:      .68rem;  /* labels mínimas (dia, miniCal header) */
+    --cal-font-sm:      .72rem;  /* números de dia, slot label */
+    --cal-font-md:      .78rem;  /* miniCal toolbar, horário card */
+    --cal-font-base:    .85rem;  /* texto base do calendário */
+    --cal-font-title:   1.1rem;  /* título do toolbar principal */
+    --cal-font-nav:     .95rem;  /* não usado ainda — reservado */
+    --cal-item-py:      .6rem;   /* padding vertical do cabeçalho de controles */
+    --cal-item-py-sm:   .45rem;  /* padding compacto de item de nav */
+    --cal-toolbar-py:   .75rem;  /* padding vertical do calendário toolbar */
+    --cal-toolbar-gap:  .75rem;  /* gap entre elementos do toolbar */
+    --cal-cell-gap:     .25rem;  /* gap em cells compactas */
+    --cal-chip-px:      .35rem;  /* padding h de chips de calendário */
+    --cal-chip-py:      .12rem;  /* padding v de chips de calendário */
+    --cal-chip-px-lg:   .75rem;  /* padding h de chips médios */
+    --cal-control-min:  160px;   /* min-width do seletor de calendário */
+    --cal-sidebar-w:    210px;   /* largura da área mini-cal */
+    --cal-mini-h:       32px;    /* altura das células do mini-cal */
+    --cal-icon-sm:      16px;    /* ícones pequenos do calendário */
+    --cal-scrollbar-w:  5px;     /* largura do scrollbar do calendário */
+    --cal-scrollbar-r:  3px;     /* border-radius do thumb do scrollbar */
+    --cal-slot-min-h:   48px;    /* altura mínima de slot no timegrid */
+    --cal-day-col-w:    64px;    /* largura da coluna de horários */
+    --cal-event-radius: 4px;     /* border-radius de eventos */
+    --cal-event-pad-v:  1px;     /* padding vertical interno de evento curto */
+    --cal-event-pad-h:  3px;     /* padding horizontal interno de evento curto */
+    --cal-mini-pad:     .4rem;   /* padding do mini-cal wrapper */
+    --cal-pad-v:        1rem;    /* padding vertical de seções do cal */
+    --cal-pad-btn:      .1rem;   /* padding vertical de btn no mini-cal */
+    --cal-pad-btn-h:    .35rem;  /* padding horizontal de btn no mini-cal */
+
+    /* ── Layout global ────────────────────────────────────────────────────────── */
+    --content-max-w: 1200px;
+    --sb-header-h:   54px;
+
+    /* ── Shell mobile (drawer + top bar) ─────────────────────────────────────── */
+    --mob-topbar-h:  52px;
+    --z-mob-topbar:  300;
+    --z-mob-overlay: 400;
+    --z-mob-sidebar: 500;
+
+    /* ── Painel flutuante global do WhatsApp (drawer) ────────────────────────── */
+    --wapp-drawer-w: 720px;  /* largura do painel — cabe o chat-shell de duas colunas */
+    --wapp-drawer-w-min:     480px;  /* piso de redimensionamento manual — sincronizado com WAPP_DRAWER_W_MIN em app/jinja_filters.py */
+    --wapp-drawer-w-max-abs: 800px;  /* teto absoluto de redimensionamento (combinado com 80vw via min()) — sincronizado com WAPP_DRAWER_W_MAX_ABS em app/jinja_filters.py */
+    --wapp-drawer-resizer-w: 8px;    /* largura da faixa de clique/arraste do handle */
+    --z-wapp-drawer: 900;    /* acima do drawer mobile (500), abaixo de --shadow-modal (1000) */
+    --z-wapp-drawer-overlay: 890; /* atrás do painel (900), acima do drawer mobile (500) */
+    --z-wapp-drawer-resizer: 901;    /* acima do drawer (900), garante hit-area sempre clicável na borda */
+
+    /* Estimativa da altura de .agenda-sticky-header em mobile (título + fileira de
+       ações do page-header) — altura real varia com o nº de linhas dos botões;
+       ajustar se a quebra em 2 linhas for o caso comum em dispositivo real. */
+    --cal-sticky-header-h-mobile: 108px;
+}

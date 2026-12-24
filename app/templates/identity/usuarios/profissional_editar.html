@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Dados profissionais — {{ usuario.nome_completo }}{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Dados Profissionais", subtitulo=usuario.nome_completo) %}
+    <a href="/identity/usuarios/" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Dados salvos com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <form method="post" action="/identity/usuarios/{{ usuario.id }}/profissional">
+        {% call ui.profissional_identificacao(profissional) %}
+            <div class="form-group">
+                {% if papel == 'administrador' %}
+                <label class="required" for="percentual_comissao">Percentual de comissão (%)</label>
+                <input type="number" id="percentual_comissao" name="percentual_comissao" step="0.01" min="0" max="100" required
+                    value="{{ profissional.percentual_comissao if profissional and profissional.percentual_comissao is not none else 0 }}">
+                <span class="form-hint">Usado no cálculo automático de comissões no módulo Financeiro.</span>
+                <span class="error-msg"></span>
+                {% else %}
+                <label for="percentual_comissao">Percentual de comissão (%)</label>
+                <input type="text" id="percentual_comissao" value="{{ profissional.percentual_comissao if profissional and profissional.percentual_comissao is not none else 0 }}%" disabled>
+                <span class="form-hint">Somente o administrador pode alterar este valor.</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endcall %}
+        <div class="form-actions">
+            <a href="/identity/usuarios/" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

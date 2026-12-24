@@ -1,0 +1,157 @@
+modulo: IDN
+onda: 0
+casos:
+  - id: IDN-01
+    titulo: Cinco senhas erradas fecham a entrada daquele endereço
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/identity.py
+    pre_condicoes:
+      - Um usuário ativo.
+    passos:
+      - Na tela de entrada, erre a senha cinco vezes seguidas.
+      - Tente entrar com a senha certa.
+      - Tente entrar com um e-mail que não existe.
+    esperado:
+      - Cada erro mostra "E-mail ou senha incorretos." e devolve o e-mail digitado.
+      - Depois do quinto, a senha certa também é recusada, com o tempo que falta (até 15 minutos).
+      - O e-mail que não existe recebe a mesma mensagem de erro.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: IDN-02
+    titulo: Lista de usuários por papel
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - Um usuário de cada papel.
+    passos:
+      - Abra Usuários pelo menu ou pelo endereço /identity/usuarios/.
+      - Abra o detalhe de um profissional.
+    esperado:
+      - Profissional não vê o item no menu e recebe acesso recusado pelo endereço.
+      - Administrador e colaborador abrem a lista e o detalhe.
+      - Só o administrador vê Tornar Colaborador e Tornar Administrador.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: IDN-03
+    titulo: Convite repetido e convite revogado
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - Um e-mail fictício sem usuário.
+    passos:
+      - Em Convites, envie um convite para o e-mail.
+      - Envie outro para o mesmo e-mail.
+      - Revogue o primeiro e abra o endereço dele numa janela anônima.
+    esperado:
+      - O segundo convite é recusado.
+      - O endereço do convite revogado não abre o formulário de cadastro.
+    criticidade: alta
+    automatizavel: true
+
+  - id: IDN-04
+    titulo: Código de verificação para outro usuário
+    papeis: [administrador, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - WhatsApp ou e-mail de recuperação configurado.
+      - Um profissional com telefone ou e-mail de teste.
+    passos:
+      - No detalhe do profissional, use Enviar código de verificação e confirme.
+      - Faça o mesmo no detalhe do administrador.
+    esperado:
+      - O código chega ao profissional e não aparece na tela.
+      - Para o administrador, o envio é recusado, com a orientação de trocar a senha na própria conta.
+    criticidade: bloqueante
+    automatizavel: false
+
+  - id: IDN-05
+    titulo: Trocar a senha encerra as outras sessões
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/identity.py
+    pre_condicoes:
+      - O mesmo usuário com sessão aberta em dois navegadores.
+    passos:
+      - No primeiro navegador, troque a senha em Alterar Senha.
+      - No segundo, abra qualquer tela.
+    esperado:
+      - O primeiro continua dentro do sistema.
+      - O segundo volta para a tela de entrada.
+    criticidade: alta
+    automatizavel: true
+
+  - id: IDN-06
+    titulo: Desativar usuário
+    papeis: [administrador, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/identity_usuarios.py
+    pre_condicoes:
+      - Um profissional ativo com sessão aberta em outro navegador.
+    passos:
+      - Desative o profissional pela lista.
+      - No outro navegador, abra qualquer tela com a sessão dele.
+      - Tente desativar o administrador e a sua própria conta.
+    esperado:
+      - O profissional perde o acesso na hora.
+      - O administrador e a própria conta não podem ser desativados.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: IDN-07
+    titulo: O bloqueio da entrada vale só para o endereço
+    papeis: [profissional]
+    ambiente: servidor
+    viewport: computador
+    regra:
+      - app/services/identity.py
+    pre_condicoes:
+      - O usuário do IDN-01 com a entrada fechada num computador.
+    passos:
+      - Num celular fora da mesma rede (sem Wi-Fi), entre com o mesmo usuário e a senha certa.
+      - No computador, tente de novo antes de acabar o tempo.
+    esperado:
+      - O celular entra normalmente.
+      - O computador continua recusado até o fim do tempo.
+    criticidade: alta
+    automatizavel: false
+
+  - id: IDN-08
+    titulo: Recuperar a senha
+    papeis: [sem-login]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/identity.py
+    pre_condicoes:
+      - WhatsApp ou e-mail de recuperação configurado.
+      - Um usuário com telefone ou e-mail de teste.
+    passos:
+      - Em "Esqueceu a senha?", peça o código para um e-mail que não existe.
+      - Peça o código para o e-mail do usuário quatro vezes na mesma hora.
+      - Use o segundo código que chegou.
+      - Use o terceiro.
+    esperado:
+      - O e-mail que não existe recebe a mesma tela do que existe.
+      - Chegam três códigos; o quarto pedido mostra a mesma tela e não manda código.
+      - O segundo código é recusado, porque o terceiro o substituiu.
+      - O terceiro troca a senha e entra no sistema.
+    criticidade: bloqueante
+    automatizavel: false

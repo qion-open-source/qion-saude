@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}POPs{% endblock %}
+
+{% block content %}
+{% set _papel = papel_atual(request) %}
+{% call ui.page_header("POPs") %}
+    {% if _papel == 'administrador' %}
+    <a href="/pops/categorias/" class="btn btn-ghost">Categorias de POP</a>
+    <a href="/pops/importar" class="btn btn-ghost">Importar CSV</a>
+    {{ ui.link_novo("link-novo-pop", "/pops/novo", "+ Novo Modelo", paginacao, q=q, categoria_id=categoria_id, orgao_regulador=orgao_regulador) }}
+    {% endif %}
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Operação realizada com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <form id="form-filtros-pops" class="filter-bar">
+        <div class="filter-bar-group">
+            <label class="filter-label" for="busca">Código ou título</label>
+            <input type="search" id="busca" placeholder="Buscar por código ou título..."
+                aria-label="Buscar POP"
+                hx-get="/pops/buscar"
+                hx-trigger="input changed delay:350ms"
+                hx-target="#tabela-pops"
+                hx-include="#busca, #filtro-categoria-id, #filtro-orgao-id, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'
+                name="q"
+                value="{{ q | default('') }}">
+        </div>
+
+        <div class="filter-bar-group relative">
+            <label class="filter-label" for="filtro-categoria-busca">Categoria</label>
+            <div class="field-clear-wrap">
+                <input type="text" id="filtro-categoria-busca" autocomplete="off"
+                    {# noqa: CR6 -- busca de sugestões (target #filtro-categoria-resultados), não afeta a lista paginada; quem rebusca os POPs é #filtro-categoria-id (hx-trigger=change, já com page_size no hx-include) #}
+                    aria-label="Filtrar por categoria"
+                    placeholder="Todas as categorias (digite para buscar)"
+                    value="{{ categoria_nome_atual | default('') }}"
+                    hx-get="/pops/categorias/buscar-filtro"
+                    hx-trigger="input changed delay:300ms"
+                    hx-target="#filtro-categoria-resultados"
+                    hx-include="this"
+                    name="q">
+                <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                        data-clear="#filtro-categoria-busca, #filtro-categoria-id" aria-label="Limpar filtro de categoria">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+            </div>
+            <input type="hidden" name="categoria_id" id="filtro-categoria-id" value="{{ categoria_id or '' }}"
+                hx-get="/pops/buscar"
+                hx-trigger="change"
+                hx-target="#tabela-pops"
+                hx-include="#busca, #filtro-categoria-id, #filtro-orgao-id, [name='page_size']"
+                hx-vals='{"page": 1}'>
+            <div id="filtro-categoria-resultados" class="dropdown-results"></div>
+        </div>
+
+        <div class="filter-bar-group relative">
+            <label class="filter-label" for="filtro-orgao-busca">Órgão regulador</label>
+            <div class="field-clear-wrap">
+                <input type="text" id="filtro-orgao-busca" autocomplete="off"
+                    {# noqa: CR6 -- busca de sugestões (target #filtro-orgao-resultados), não afeta a lista paginada; quem rebusca os POPs é #filtro-orgao-id (hx-trigger=change, já com page_size no hx-include) #}
+                    aria-label="Filtrar por órgão regulador"
+                    placeholder="Todos os órgãos (digite para buscar)"
+                    value="{{ orgao_regulador | default('') }}"
+                    hx-get="/pops/orgaos/buscar-filtro"
+                    hx-trigger="input changed delay:300ms"
+                    hx-target="#filtro-orgao-resultados"
+                    hx-include="this"
+                    name="q">
+                <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                        data-clear="#filtro-orgao-busca, #filtro-orgao-id" aria-label="Limpar filtro de órgão regulador">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+            </div>
+            <input type="hidden" name="orgao_regulador" id="filtro-orgao-id" value="{{ orgao_regulador or '' }}"
+                hx-get="/pops/buscar"
+                hx-trigger="change"
+                hx-target="#tabela-pops"
+                hx-include="#busca, #filtro-categoria-id, #filtro-orgao-id, [name='page_size']"
+                hx-vals='{"page": 1}'>
+            <div id="filtro-orgao-resultados" class="dropdown-results"></div>
+        </div>
+
+        <button type="button" class="btn btn-ghost self-end" data-clear="#filtro-categoria-busca, #filtro-categoria-id, #filtro-orgao-busca, #filtro-orgao-id, #busca" aria-label="Limpar filtros">Limpar</button>
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+    </form>
+
+    <form method="post" action="/pops/caderno" target="_blank" id="form-caderno">
+        <div id="tabela-pops" aria-live="polite">
+            {% include "partials/pops/lista.html" %}
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-secondary">Imprimir selecionados (Caderno)</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

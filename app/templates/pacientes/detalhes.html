@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{{ paciente.nome_completo }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/galeria-viewer.css?v={{ _sv }}">
+{% endblock %}
+
+{% block content %}
+{% if ret_page %}
+{% set _back_url = "/pacientes/?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&q=" ~ (ret_q | urlencode) if ret_q else "") ~ "&_anchor=pac-row-" ~ paciente.id %}
+{% else %}
+{% set _back_url = "/pacientes" %}
+{% endif %}
+{% call ui.page_header(paciente.nome_completo or 'Paciente', quebra=true) %}
+    <a href="{{ _back_url }}" class="btn btn-ghost">← Voltar</a>
+    <a href="/pacientes/{{ paciente.id }}/editar?ret_source=paciente" class="btn btn-ghost">Editar</a>
+    <a href="/pessoas/{{ paciente.pessoa_id }}?ret_source=paciente" class="btn btn-ghost">Pessoa</a>
+    {% if papel_atual(request) == 'administrador' %}
+    <a href="/pessoas/{{ paciente.pessoa_id }}/mesclar" class="btn btn-ghost">Mesclar com outro cadastro</a>
+    {% endif %}
+    <a href="/pacientes/{{ paciente.id }}/perfil-clinico?ret_source=paciente" class="btn btn-ghost">Perfil Clínico</a>
+    <a href="/documentos/pessoa/{{ paciente.pessoa_id }}?ret_source=paciente&ret_id={{ paciente.id }}" class="btn btn-ghost">Documentos</a>
+    <a href="/atendimento/novo?paciente_id={{ paciente.id }}" class="btn btn-ghost">+ Agendar</a>
+    {% if paciente.ativo %}
+    <button type="button" class="btn btn-danger" data-modal-open="modal-desativar">Desativar</button>
+    {% else %}
+    <button type="button" class="btn btn-ghost" data-modal-open="modal-reativar">Reativar</button>
+    {% endif %}    
+{% endcall %}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-user-clock"></i> Dados do Paciente</div>
+        <table class="table detalhes-table">
+            <tbody>
+                <tr><td>CPF</td><td>{{ paciente.cpf | fmt_cpf or '—' }}</td></tr>
+                <tr><td>Nascimento</td><td>{{ paciente.data_nascimento | fmt_data or '—' }}</td></tr>
+                <tr><td>Sexo</td><td>{{ {'M':'Masculino','F':'Feminino','X':'Outro'}.get(paciente.sexo, '—') }}</td></tr>
+                <tr><td>Telefone</td><td>{{ paciente.telefone | fmt_tel or '—' }}
+                    {{ ui.aviso_numero_compartilhado(outras_pessoas_numero) }}</td></tr>
+                <tr><td>E-mail</td><td>{{ paciente.email or '—' }}</td></tr>
+                <tr><td>Código</td><td>{{ paciente.codigo or '—' }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-address-book"></i> Endereço</div>
+        <table class="table detalhes-table">
+            <tbody>
+                <tr><td>Logradouro</td><td>{{ paciente.logradouro or '—' }}{% if paciente.numero %}, {{ paciente.numero }}{% endif %}</td></tr>
+                <tr><td>Complemento</td><td>{{ paciente.complemento or '—' }}</td></tr>
+                <tr><td>Bairro</td><td>{{ paciente.bairro or '—' }}</td></tr>
+                <tr><td>Cidade/UF</td><td>{{ paciente.cidade or '—' }}{% if paciente.estado %} — {{ paciente.estado }}{% endif %}</td></tr>
+                <tr><td>CEP</td><td>{{ paciente.cep or '—' }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="section-title mb-3"><i class="fa-solid fa-user-shield"></i> Responsáveis</div>
+    <div id="responsaveis-lista">
+        {% include "partials/pacientes/responsaveis.html" %}
+    </div>
+</div>
+
+{% include "partials/pacientes/anexos_paciente.html" %}
+{% set visualizador_titulo = paciente.nome_completo %}
+{% include "partials/visualizador_arquivos.html" %}
+
+{% if paciente.observacoes %}
+<div class="card mt-4">
+    <div class="section-title">Observações</div>
+    <p class="content-viewer">{{ paciente.observacoes }}</p>
+</div>
+{% endif %}
+
+{% if paciente.ativo %}
+<div id="modal-desativar" class="modal-overlay" data-modal-close="modal-desativar">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-user-slash text-danger mr-2"></i>Desativar paciente</h3>
+        <p>Desativar <strong>{{ paciente.nome_completo }}</strong>? O paciente não aparecerá nas buscas padrão.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-desativar">Cancelar</button>
+            <form method="post" action="/pacientes/{{ paciente.id }}/desativar">
+                <button type="submit" class="btn btn-danger">Desativar</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% else %}
+<div id="modal-reativar" class="modal-overlay" data-modal-close="modal-reativar">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-user-check text-muted mr-2"></i>Reativar paciente</h3>
+        <p>Reativar <strong>{{ paciente.nome_completo }}</strong>?</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-reativar">Cancelar</button>
+            <form method="post" action="/pacientes/{{ paciente.id }}/reativar">
+                <button type="submit" class="btn btn-primary">Reativar</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/responsaveis.js?v={{ _sv }}"></script>
+<script src="/static/js/pages/paciente-anexos.js?v={{ _sv }}"></script>
+<script src="/static/js/pages/perfil-clinico-galeria.js?v={{ _sv }}"></script>
+{% endblock %}

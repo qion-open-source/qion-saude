@@ -1,0 +1,119 @@
+modulo: DOC
+onda: 3
+casos:
+  - id: DOC-01
+    titulo: Botões do documento de outro profissional
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_modulo_documentos_filtrado.md §5
+    pre_condicoes:
+      - Um rascunho e um documento finalizado de outro profissional, de um paciente que o profissional do teste não atende.
+    passos:
+      - Abra os dois documentos pela lista ou pelo endereço.
+      - Anote os botões.
+    esperado:
+      - Colaborador edita o rascunho, e não vê Finalizar, Remover, Reabrir nem Cancelar.
+      - Administrador também remove o rascunho, reabre e cancela.
+      - Profissional recebe acesso recusado.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: DOC-02
+    titulo: Finalizar e assinar com ICP-Brasil
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/papelaria_documentos.md
+    pre_condicoes:
+      - Certificado A1 de teste instalado na conta.
+      - Um rascunho próprio.
+    passos:
+      - Procure Assinar com ICP-Brasil no rascunho.
+      - Finalize o documento.
+      - Use Assinar com ICP-Brasil e confirme.
+      - Abra o PDF assinado.
+    esperado:
+      - A assinatura com ICP-Brasil só aparece depois de finalizar.
+      - O documento fica assinado e deixa de oferecer Reabrir e Assinar.
+      - O PDF assinado abre e mostra o QR Code.
+    criticidade: bloqueante
+    automatizavel: false
+
+  - id: DOC-03
+    titulo: Impressão
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/papelaria_documentos.md
+    pre_condicoes:
+      - Um documento próprio finalizado, com texto de mais de uma página, tabela e imagem.
+    passos:
+      - Use Imprimir.
+      - Confira cabeçalho, rodapé, quebras de página, tabela e imagem.
+      - Abra o endereço de impressão de um rascunho.
+    esperado:
+      - O PDF abre em outra aba, sem corte de texto, de tabela ou de imagem.
+      - O rascunho não gera PDF.
+    criticidade: alta
+    automatizavel: false
+
+  - id: DOC-04
+    titulo: Cancelar documento
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/documentos.py
+    pre_condicoes:
+      - Um documento próprio assinado com ICP-Brasil, com o endereço de verificação copiado.
+    passos:
+      - Abra o endereço de verificação numa janela anônima.
+      - Cancele o documento e confirme.
+      - Abra o endereço de verificação de novo na janela anônima.
+      - Tente abrir o PDF assinado.
+    esperado:
+      - Antes do cancelamento, a página pública confirma o documento; depois, responde não encontrado.
+      - O documento cancelado não volta a outra situação.
+      - O PDF assinado deixa de abrir.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: DOC-05
+    titulo: Documento a partir de um modelo
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/documentos.py
+    pre_condicoes:
+      - Um modelo ativo que usa os campos automáticos do paciente e do profissional.
+    passos:
+      - Crie um documento, escolha a pessoa e aplique o modelo.
+      - Salve e abra o documento.
+    esperado:
+      - O nome e os dados saem preenchidos, sem chaves nem a palavra None.
+      - O título vem do tipo do modelo.
+    criticidade: alta
+    automatizavel: true
+
+  - id: DOC-06
+    titulo: Documento trazido de outro sistema
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/documentos.py
+    pre_condicoes:
+      - Um documento importado.
+    passos:
+      - Abra o documento pela lista.
+      - Procure Editar, Finalizar e Remover.
+    esperado:
+      - Ele aparece com o selo de importado e a data original.
+      - Nenhum dos três botões aparece.
+    criticidade: media
+    automatizavel: true

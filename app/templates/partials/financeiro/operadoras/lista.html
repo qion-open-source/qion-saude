@@ -1,0 +1,26 @@
+{% if operadoras %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Nome</th><th>Situação</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for o in operadoras %}
+            {% include "partials/financeiro/operadoras/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/financeiro/operadoras/buscar" %}
+{% set _pag_target = "#tabela-operadoras" %}
+{% set _pag_include = "#busca" %}
+{% set _pag_base_url = "/financeiro/operadoras/" %}
+{% set _pag_q = q | default('') %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma operadora encontrada.</div>
+{% endif %}
+{% if request.headers.get("HX-Request") %}
+{% import "partials/_macros/ui.html" as ui %}
+{{ ui.link_novo("link-novo-operadora", "/financeiro/operadoras/nova", "+ Nova operadora", paginacao, oob=true, q=q) }}
+{% endif %}

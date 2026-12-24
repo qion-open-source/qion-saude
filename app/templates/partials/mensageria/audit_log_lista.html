@@ -1,0 +1,54 @@
+{% if registros %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data/hora</th>
+                <th>Ação</th>
+                <th>Pessoa</th>
+                <th>Mensagem ID</th>
+                <th>HTTP</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in registros %}
+            <tr>
+                <td class="text-muted">{{ r.criado_em | utc_local | fmt_dt }}</td>
+                <td><code>{{ r.acao }}</code></td>
+                <td>
+                    {% if r.pessoa_nome %}
+                    {{ r.pessoa_nome }}
+                    {% elif r.pessoa_id %}
+                    #{{ r.pessoa_id }}
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td class="text-muted">
+                    {% if r.mensagem_fila_id %}
+                    <a href="/mensageria/fila/{{ r.mensagem_fila_id }}/ver">#{{ r.mensagem_fila_id }}</a>{# noqa: L5 -- consulta técnica; o detalhe da fila volta à Fila (decisão de Augusto, item 17.42) #}
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+                <td>
+                    {% if r.http_status %}
+                    <span class="badge {% if r.http_status == 200 %}badge-success{% else %}badge-danger{% endif %}">
+                        {{ r.http_status }}
+                    </span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/mensageria/audit-log/buscar" %}
+{% set _pag_target = "#audit-log-lista" %}
+{% set _pag_include = "#form-filtros-audit" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum registro de auditoria encontrado.</div>
+{% endif %}

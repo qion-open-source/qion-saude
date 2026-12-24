@@ -1,0 +1,292 @@
+/* Interface de chat estilo WhatsApp Web (mensageria/chat) — layout de duas
+   colunas (sidebar de contatos + painel de conversa) e bolhas de mensagem.
+   Carregado globalmente em base.html (não via extra_head) — o painel
+   flutuante do WhatsApp reaproveita estas classes e pode abrir em qualquer
+   página. */
+
+/* ── Layout de duas colunas ──────────────────────────────────────────────── */
+.chat-shell {
+    display: flex;
+    height: 75vh;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.chat-sidebar {
+    width: var(--chat-sidebar-w);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--color-border);
+    min-width: 0;
+}
+
+.chat-sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.chat-sidebar-header input[type="search"] {
+    flex: 1;
+    min-width: 0;
+}
+
+#chat-lista-contatos {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.chat-lista {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Item de contato/conversa ─────────────────────────────────────────────── */
+.chat-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    cursor: pointer;
+}
+
+.chat-item:hover {
+    background: var(--color-surface-hover);
+}
+
+.chat-item-ativo {
+    background: var(--color-primary-08);
+}
+
+.chat-item:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: -3px;
+}
+
+.chat-item-avatar {
+    flex-shrink: 0;
+    width: var(--chat-avatar-size);
+    height: var(--chat-avatar-size);
+    border-radius: var(--radius-pill);
+    background: var(--color-secondary);
+    color: var(--color-secondary-fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--fw-semibold);
+}
+
+.chat-item-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.chat-item-nome {
+    font-weight: var(--fw-medium);
+}
+
+.chat-item-nao-lida .chat-item-nome {
+    font-weight: var(--fw-bold);
+}
+
+.chat-item-hora {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* ── Painel de conversa ───────────────────────────────────────────────────── */
+#chat-painel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.chat-painel-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.chat-painel-nome {
+    font-size: var(--text-md);
+}
+
+.chat-empty-state {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-8);
+    color: var(--color-muted);
+}
+
+/* ── Thread e bolhas de mensagem ──────────────────────────────────────────── */
+.chat-thread {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--color-bg);
+}
+
+.chat-bubble {
+    max-width: 75%;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+}
+
+.chat-bubble-out {
+    align-self: flex-end;
+    background: var(--color-bubble-out-bg);
+    color: var(--color-bubble-out-fg);
+}
+
+.chat-bubble-in {
+    align-self: flex-start;
+    background: var(--color-bubble-in-bg);
+    color: var(--color-bubble-in-fg);
+    border: 1px solid var(--color-border);
+}
+
+.chat-bubble-falhou {
+    background: var(--color-fila-falhou-bg);
+    color: var(--color-fila-falhou);
+    border: 1px solid var(--color-fila-falhou);
+}
+
+.chat-bubble-texto {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+.chat-midia {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+}
+
+.chat-midia-audio {
+    width: min(var(--chat-midia-audio-w), 100%);
+}
+
+.chat-midia-visual {
+    display: block;
+    max-width: 100%;
+    max-height: var(--chat-midia-max-h);
+}
+
+.chat-midia-arquivo {
+    overflow-wrap: anywhere;
+}
+
+.chat-midia-aviso {
+    margin: var(--space-1) 0 0;
+    opacity: .8;
+}
+
+.chat-bubble-meta {
+    display: block;
+    text-align: right;
+    margin-top: var(--space-1);
+    opacity: .7;
+}
+
+/* ── Rodapé (resposta) ────────────────────────────────────────────────────── */
+.chat-rodape {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+.chat-rodape textarea {
+    flex: 1;
+    resize: none;
+}
+
+.chat-rodape-fechado {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.chat-rodape-fechado textarea:disabled {
+    background: var(--color-secondary);
+    cursor: not-allowed;
+}
+
+/* ── Paginação compacta da lista de conversas ─────────────────────────────── */
+.chat-paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+/* ── Drawer global (cabeçalho compacto — ver Lote 7) ─────────────────────── */
+.chat-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    font-weight: var(--fw-semibold);
+}
+
+/* ── Mobile (≤768px): navegação de duas telas estilo WhatsApp — lista de
+   conversas na tela inicial, conversa aberta em tela cheia com botão de
+   voltar. Escopado a .chat-shell-page (só a página /mensageria/chat) para
+   nunca afetar o painel flutuante global (#global-drawer já é
+   display:none em mobile — wapp-drawer.css), mesmo compartilhando as
+   mesmas classes .chat-*. Ver docs/design_system.md § Responsividade. */
+.chat-painel-voltar {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .chat-shell-page {
+        height: calc(100dvh - var(--mob-topbar-h) - var(--space-8));
+    }
+
+    .chat-shell-page .chat-sidebar {
+        width: 100%;
+    }
+
+    .chat-shell-page #chat-painel {
+        display: none;
+    }
+
+    .chat-shell-page.chat-mobile-conversa-aberta .chat-sidebar {
+        display: none;
+    }
+
+    .chat-shell-page.chat-mobile-conversa-aberta #chat-painel {
+        display: flex;
+    }
+
+    .chat-painel-voltar {
+        display: inline-flex;
+    }
+
+    .chat-fila-link {
+        display: none;
+    }
+}

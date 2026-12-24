@@ -1,0 +1,18 @@
+{% from "partials/_macros/ui.html" import status_badge %}
+<tr id="transacao-row-{{ t.id }}">
+    <td class="text-truncate" title="{{ t.descricao }}">{{ t.descricao }}</td>
+    <td>{{ t.categoria_nome }}</td>
+    <td>{{ t.data_vencimento | fmt_data }}</td>
+    <td class="{{ 'text-success' if t.tipo == 'receita' else 'text-danger' }}">
+        {{ '+' if t.tipo == 'receita' else '-' }} R$ {{ t.valor | fmt_brl }}
+    </td>
+    <td>
+        {{ status_badge(t.status, 'financeiro') }}
+        {% if t.gateway_cobranca_id %}<div class="text-xs text-muted">Cobrança: {{ t.gateway_status_bruto or 'aguardando pagamento' }}</div>{% endif %}
+    </td>
+    <td>
+        <div class="table-actions">
+            <a href="/financeiro/transacoes/{{ t.id }}{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_tipo={{ tipo | default('') | urlencode }}&ret_status={{ status | default('') | urlencode }}&ret_categoria_id={{ categoria_id | default('') | urlencode }}&ret_data_inicio={{ data_inicio | default('') | urlencode }}&ret_data_fim={{ data_fim | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Ver</a>
+        </div>
+    </td>
+</tr>

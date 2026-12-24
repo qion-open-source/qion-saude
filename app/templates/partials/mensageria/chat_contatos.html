@@ -1,0 +1,17 @@
+{# Variáveis esperadas: conversas, paginacao, q, chave_ativa (opcional) #}
+{% if conversas %}
+<div class="chat-lista">
+    {% for c in conversas %}
+    {% set ativo = chave_ativa is defined and chave_ativa == c.chave %}
+    {% include "partials/mensageria/chat_item.html" %}
+    {% endfor %}
+</div>
+{% set _pag_url = "/mensageria/chat/buscar" %}
+{% set _pag_target = "#chat-lista-contatos" %}
+{% set _pag_include = "#chat-contato-busca" %}
+{% set _pag_base_url = "/mensageria/chat" %}
+{% set _pag_q = q | default('') %}
+{% include "partials/mensageria/chat_paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma conversa encontrada.</div>
+{% endif %}

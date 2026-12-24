@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Configuração WhatsApp Business{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>WhatsApp Business</h1>
+    <div class="page-actions">
+        <a href="/identity/configuracoes" class="btn btn-ghost">← Voltar</a>
+    </div>
+</div>
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Credenciais salvas.</div>
+{% endif %}
+
+<div class="card">
+    <div class="section-title">Status</div>
+    <p>
+        {% if token_ilegivel %}
+        <span class="badge badge-warning">Token cadastrado, mas não pôde ser lido</span>
+        A chave de criptografia deste servidor (QUION_WAPP_FERNET_KEY) não abre o token salvo.
+        Nenhuma mensagem sai pelo WhatsApp até você cadastrar o token de acesso de novo e salvar.
+        {% elif wapp_configurado %}
+        <span class="badge badge-success">Módulo ativo</span>
+        O dispatcher está configurado e enviará mensagens pendentes.
+        {% else %}
+        <span class="badge badge-muted">Módulo inativo</span>
+        Preencha o Token e o Phone ID abaixo para ativar o módulo.
+        {% endif %}
+    </p>
+</div>
+
+<div class="card mt-4">
+    <div class="section-title mb-3">Credenciais Meta Cloud API</div>
+    <p class="text-muted mb-4">
+        Obtenha estas informações em
+        <strong>Meta for Developers → Seu App → WhatsApp → Configuração da API</strong>.
+    </p>
+    <form method="post" action="/identity/configuracoes/whatsapp">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="wapp_token">Token de acesso</label>
+                <input type="password" id="wapp_token" name="wapp_token"
+                       placeholder="EAAxxxxx... (deixe em branco para manter o atual)"
+                       autocomplete="new-password">
+                <span class="form-hint">
+                    Token permanente gerado via System Users no Meta Business Manager.
+                    Deixe em branco para manter o token atual.
+                </span>
+            </div>
+            <div class="form-group">
+                <label class="required" for="wapp_phone_id">Phone ID</label>
+                <input type="text" id="wapp_phone_id" name="wapp_phone_id"
+                       value="{{ wapp_phone_id }}"
+                       placeholder="Ex: 123456789012345">
+                <span class="form-hint">
+                    ID numérico do número de telefone registrado. Localização:
+                    WhatsApp → Configuração da API → "ID do número de telefone".
+                </span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="wapp_waba_id">WABA ID</label>
+                <input type="text" id="wapp_waba_id" name="wapp_waba_id"
+                       value="{{ wapp_waba_id }}"
+                       placeholder="Ex: 123456789012345">
+                <span class="form-hint">
+                    ID da Conta WhatsApp Business. Necessário para sincronizar os modelos.
+                </span>
+            </div>
+            <div class="form-group">
+                <label for="wapp_verify_token">Verify Token (webhook)</label>
+                <input type="text" id="wapp_verify_token" name="wapp_verify_token"
+                       value="{{ wapp_verify_token }}"
+                       placeholder="Token livre para validação do webhook">
+                <span class="form-hint">
+                    Você escolhe este valor. Necessário apenas para ativar recebimento via webhook.
+                </span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="wapp_webhook_secret">Webhook Secret</label>
+                <input type="password" id="wapp_webhook_secret" name="wapp_webhook_secret"
+                       placeholder="App Secret do Meta (deixe em branco para manter o atual)"
+                       autocomplete="new-password">
+                <span class="form-hint">
+                    App Secret usado para validar assinatura HMAC dos eventos recebidos.
+                    Localização: Meta for Developers → Configurações → Básico → "Segredo do aplicativo".
+                </span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="/identity/configuracoes" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar credenciais</button>
+        </div>
+    </form>
+</div>
+
+<div class="card mt-4">
+    <div class="section-title">Chave de criptografia (LGPD)</div>
+    <p class="text-muted">
+        A chave Fernet usada para cifrar payloads recebidos via webhook é gerada e gerenciada
+        automaticamente pelo sistema. Não é necessária nenhuma ação.
+    </p>
+</div>
+{% endblock %}

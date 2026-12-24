@@ -1,0 +1,378 @@
+/* ── Card ─────────────────────────────────────────────────────────────────── */
+.card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: var(--space-6);
+}
+
+/* ── Container de card auth (Header + Alertas + Card centralizados) ─────────── */
+.auth-card-container {
+    max-width: var(--auth-card-w);
+    margin: 0 auto;
+    width: 100%;
+}
+
+.auth-card-container .card-narrow {
+    width: 100%;
+}
+
+.auth-card-container .form-narrow {
+    max-width: 100%;
+}
+
+/* ── Card de seleção de profissional (/atendimento/selecionar-profissional) ── */
+.selecionar-profissional-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+    text-decoration: none;
+    color: var(--color-text);
+}
+.selecionar-profissional-card:hover { filter: brightness(.97); }
+.selecionar-profissional-nome { font-weight: var(--fw-semibold); }
+
+.avatar-iniciais {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-weight: var(--fw-semibold);
+}
+
+/* ── Botões ───────────────────────────────────────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--control-h-md);
+    min-width: var(--btn-min-w);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    font-size: var(--text-base);
+    font-family: var(--font);
+    font-weight: var(--fw-medium);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    box-sizing: border-box;
+    vertical-align: middle;
+    transition: filter .15s, background .15s;
+}
+.btn:hover  { filter: brightness(.92); }
+.btn:active { filter: brightness(.84); }
+.btn:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+    opacity: .5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Variantes canônicas */
+.btn-primary   { background: var(--color-primary); color: var(--color-white); }
+.btn-success   { background: var(--color-success); color: var(--color-white); }
+.btn-danger    { background: var(--color-danger);  color: var(--color-white); }
+.btn-secondary { background: var(--color-secondary); color: var(--color-secondary-fg); }
+.btn-ghost {
+    background: transparent;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+.btn-ghost:hover {
+    background: var(--color-secondary);
+    filter: none;
+}
+
+/* Tamanhos */
+.btn-sm {
+    height: var(--control-h-sm);
+    font-size: var(--text-sm);
+    min-width: var(--btn-sm-min-w);
+    padding: 0 var(--space-2);
+}
+.btn-lg {
+    height: var(--control-h-lg);
+    font-size: var(--text-md);
+    min-width: var(--btn-lg-min-w);
+    padding: 0 var(--space-4);
+}
+
+/* Largura total — para botões em formulários auth standalone */
+.btn-block { width: 100%; min-width: 0; }
+
+/* ── Alvos de toque mínimos (WCAG 2.5.8 / Apple HIG) ────────────────────── */
+@media (pointer: coarse) {
+    .btn    { min-height: var(--touch-target); }
+    .btn-sm { min-height: var(--touch-target); padding: 0 var(--space-3); }
+    .btn-lg { min-height: var(--touch-target); }
+}
+
+/* ── Movimento reduzido ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .btn, .dropzone { transition: none; }
+}
+
+/* ── Modal ────────────────────────────────────────────────────────────────── */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--color-overlay);
+    display: none;  /* opened via abrirModal() which sets display:flex */
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.modal-card-sm { width: var(--modal-w-sm); max-width: 95vw; }
+.modal-card-md { width: var(--modal-w-md); max-width: 95vw; }
+.modal-card-lg { width: var(--modal-w-lg); max-width: 95vw; }
+
+/* ── Botão-link (aparência de link inline, sem fundo/borda) ──────────────── */
+.btn-link {
+    background: none;
+    border: none;
+    color: var(--color-primary);
+    cursor: pointer;
+    padding: 0;
+    font-size: inherit;
+    text-decoration: underline;
+    font-family: inherit;
+}
+.modal-box {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-modal);
+    padding: var(--space-6);
+    max-width: var(--modal-box-w);
+    width: 90%;
+}
+/* Depois de .modal-box: mesmo peso, então a ordem decide o max-width da variante larga. */
+.modal-box-lg  { max-width: var(--modal-box-lg-w); }
+.modal-box h3 { margin-bottom: var(--space-3); font-size: var(--text-lg); }
+.modal-box p  {
+    color: var(--color-muted);
+    font-size: var(--text-base);
+    margin-bottom: var(--space-5);
+    line-height: 1.6;
+}
+.modal-actions { display: flex; gap: var(--space-3); justify-content: flex-end; }
+
+/* ── Variante: modal-box com scroll vertical (conteúdo longo) ──────────────── */
+.modal-scrollable {
+    max-height: calc(90vh - var(--space-12));
+    overflow-y: auto;
+}
+
+/* ── Painel de resultado de busca (container absoluto + painel estilizado) ── */
+.dropdown-results {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0; right: 0;
+    z-index: 100;
+}
+.dropdown-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-dropdown);
+    max-height: var(--dropdown-max-h);
+    overflow-y: auto;
+}
+.dropdown-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: var(--space-2) var(--space-3);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: var(--text-base);
+    color: var(--color-text);
+}
+.dropdown-item + .dropdown-item { border-top: 1px solid var(--color-border); }
+.dropdown-item:hover { background: var(--color-bg); }
+.dropdown-item .item-meta { color: var(--color-muted); margin-left: var(--space-2); font-size: var(--text-sm); }
+
+/* ── Autocomplete / suggestion dropdown ─────────────────────────────────── */
+.suggestions {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0; right: 0;
+    z-index: 100;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    margin: 0; padding: 0;
+    list-style: none;
+    box-shadow: var(--shadow);
+    max-height: var(--suggestions-max-h);
+    overflow-y: auto;
+}
+.suggestions li {
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+    font-size: var(--text-base);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.suggestions li:hover,
+.suggestions li.active { background: var(--color-surface-hover); }
+
+/* ── Botão de limpar embutido em campo de busca/autocomplete de seleção única ──
+   Padrão canônico (docs/design_system.md § "Campo de busca/autocomplete de
+   seleção única"): todo campo de busca com hidden companion representando uma
+   seleção persistida tem um botão de limpar embutido à direita do input,
+   ícone fa-eraser, via o hook data-clear já existente (forms.js). ── */
+.field-clear-wrap {
+    position: relative;
+}
+.field-clear-wrap input[type="text"] {
+    padding-right: var(--space-8);
+}
+.field-clear-wrap .field-clear-btn {
+    position: absolute;
+    top: 50%;
+    right: var(--space-2);
+    transform: translateY(-50%);
+    min-width: auto;
+    padding: 0 var(--space-2);
+}
+
+/* ── Área de upload por drag-and-drop ────────────────────────────────────── */
+.dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-8);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+}
+.dropzone:hover { border-color: var(--color-primary); background: var(--color-secondary); }
+.dropzone-icon  { font-size: var(--text-2xl); color: var(--color-muted); }
+.dropzone-label { font-size: var(--text-base); color: var(--color-muted); }
+.dropzone.drag-over { border-color: var(--color-primary); background: var(--color-secondary); }
+.envio-progresso { display: flex; flex-direction: column; gap: var(--radio-gap); margin-top: var(--space-2); }
+.envio-progresso progress { width: 100%; height: var(--space-2); accent-color: var(--color-primary); }
+.dropzone-hint  { font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--radio-gap); pointer-events: none; }
+.dropzone-nome  { font-size: var(--text-label); color: var(--color-primary); margin-top: var(--radio-gap); font-weight: var(--fw-medium); pointer-events: none; }
+
+/* ── Inline error message (HTMX responses) ───────────────────────────────── */
+.inline-error {
+    background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+    color: var(--color-danger);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-base);
+    margin-bottom: var(--space-3);
+}
+
+/* ── Card com tema de status ──────────────────────────────────────────────── */
+.card-success { background: var(--color-success-bg); border: 1px solid var(--color-success-border); }
+.card-warning { background: var(--color-warning-bg); border: 1px solid var(--color-warning-border); }
+.card-danger  { background: var(--color-danger-bg);  border: 1px solid var(--color-danger-border); }
+
+/* ── Stat card com borda colorida lateral ────────────────────────────────── */
+.stat-card-success { border-left: 4px solid var(--color-success); }
+.stat-card-warning { border-left: 4px solid var(--color-warning-accent); }
+.stat-card-danger  { border-left: 4px solid var(--color-danger); }
+.stat-card-muted   { border-left: 4px solid var(--color-muted); }
+.stat-value-warning { font-size: var(--text-2xl); font-weight: var(--fw-bold); color: var(--color-warning); }
+
+/* ── Número compartilhado (macro ui.aviso_numero_compartilhado) ──────────── */
+.numero-compartilhado { margin-top: var(--space-1); }
+.numero-compartilhado > summary { cursor: pointer; list-style: none; }
+.numero-compartilhado > summary::-webkit-details-marker { display: none; }
+.numero-compartilhado-lista {
+    list-style: none;
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    font-size: var(--text-sm);
+}
+.numero-compartilhado-lista li { white-space: nowrap; }
+
+/* ── Envio de foto pela câmera (só ≤768px) ───────────────────────────────── */
+.anexo-camera { display: none; }
+
+/* ── Modais e câmera em telas pequenas (≤768px) ──────────────────────────── */
+@media (max-width: 768px) {
+    .modal-box,
+    .modal-card-sm,
+    .modal-card-md,
+    .modal-card-lg {
+        max-height: calc(100dvh - var(--space-8));
+        overflow-y: auto;
+    }
+    .anexo-camera { display: inline-flex; margin-top: var(--space-2); }
+}
+
+/* ── Tela "Identidade do sistema" (itens 18.33 e 18.34) ──────────────────── */
+.identidade-imagens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--u-max-w-280), 1fr));
+    gap: var(--space-4);
+}
+.identidade-imagem { display: flex; flex-direction: column; gap: var(--space-2); }
+.identidade-imagem-titulo { font-size: var(--text-label); font-weight: var(--fw-semibold); color: var(--color-text); }
+.identidade-imagem-atual {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+.identidade-imagem-atual img { display: block; flex-shrink: 0; object-fit: contain; }
+.identidade-imagem-logo { width: auto; max-width: 50%; }
+.identidade-imagem-arquivo { font-size: var(--text-sm); color: var(--color-muted); overflow-wrap: anywhere; }
+.identidade-previa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--u-max-w-220), 1fr));
+    gap: var(--space-4);
+}
+.identidade-previa-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.identidade-previa-rotulo { font-size: var(--text-xs); font-weight: var(--fw-semibold); color: var(--color-muted); text-transform: uppercase; }
+.identidade-previa-escura,
+.identidade-previa-clara {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-h-lg);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-xs);
+    font-size: var(--text-sm);
+}
+.identidade-previa-escura { background: var(--color-nav-bg); color: var(--color-nav-text); font-weight: var(--fw-semibold); }
+.identidade-previa-clara { background: var(--color-bg); border: 1px solid var(--color-border); color: var(--color-text); }
+.identidade-previa-acesso { justify-content: center; padding: var(--space-4); background: var(--color-surface); }
+.identidade-previa-aba { border-bottom-color: transparent; border-radius: var(--radius) var(--radius) 0 0; }
+.identidade-previa-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.identidade-previa-pdf { font-size: var(--text-xs); color: var(--color-muted); background: var(--color-surface); }
+.identidade-previa-logo { display: block; height: var(--space-10); width: auto; max-width: 100%; object-fit: contain; }

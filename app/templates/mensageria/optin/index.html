@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Consentimentos WhatsApp{% endblock %}
+{% block content %}
+{% call ui.page_header("Consentimentos WhatsApp") %}<a href="/mensageria/fila" class="btn btn-ghost">← Voltar</a> <a href="/mensageria/chat" class="btn btn-ghost">Chat</a>{% endcall %}
+
+<div class="card">
+    <form id="form-filtros-optin" class="filter-bar">
+        <input type="hidden" name="page" id="pag-atual" value="{{ paginacao.pagina }}">
+
+        <div class="filter-bar-group">
+            <label class="filter-label">Busca</label>
+            <input type="text" name="q" id="busca-q" value="{{ q }}"
+                placeholder="Buscar por nome ou telefone..."
+                hx-get="/mensageria/optin/buscar"
+                hx-trigger="input changed delay:350ms"
+                hx-target="#lista-optin"
+                hx-include="#form-filtros-optin, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <input type="hidden" name="situacao_tocado" id="situacao-tocado" value="{{ '1' if situacao_tocado else '0' }}">
+
+        <button type="button" class="btn btn-ghost self-end" data-clear="#pag-atual, #busca-q" data-clear-chips="#form-filtros-optin" aria-label="Limpar filtros">
+            Limpar
+        </button>
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+
+        <div class="chips-section">
+            <div class="chips-label">Situação</div>
+            <div class="chips-list">
+                {% set _todas_situacoes = [("ativo", "Ativo"), ("revogado", "Revogado")] %}
+                {% for val, label in _todas_situacoes %}
+                <label class="situacao-filtro-chip chip-label">
+                    <input type="checkbox" name="situacao" value="{{ val }}"
+                        {% if val in situacao_selecionadas %}checked{% endif %}
+                        hx-get="/mensageria/optin/buscar"
+                        hx-trigger="change"
+                        hx-target="#lista-optin"
+                        hx-include="#form-filtros-optin, [name='page_size']"
+                        hx-indicator="#busca-indicador"
+                        hx-vals='{"page": 1}'
+                        class="d-none">
+                    <span class="status-badge situacao-{{ val }}{% if (situacao_selecionadas or situacao_tocado) and val not in situacao_selecionadas %} is-dimmed{% endif %}">
+                        {{ label }}
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+    </form>
+
+    <div id="lista-optin"
+         aria-live="polite" aria-atomic="false"
+         hx-get="/mensageria/optin/buscar"
+         hx-trigger="pollVisivel" data-poll-visivel="30s"
+         hx-include="#form-filtros-optin, [name='page_size']"
+         hx-target="#lista-optin"
+         hx-swap="innerHTML">
+        {% include "partials/mensageria/optin_lista.html" %}
+    </div>
+</div>
+
+<div id="modal-revogar-optin" class="modal-overlay"
+     data-modal-close="modal-revogar-optin">
+    <div class="modal-box">
+        <h3>Revogar consentimento</h3>
+        <p>O envio de mensagens WhatsApp para <strong id="revogar-nome"></strong> será suspenso.</p>
+        <div class="form-group mt-3">
+            <label for="revogar-motivo" class="text-sm">Motivo (opcional)</label>
+            <input type="text" id="revogar-motivo" placeholder="Ex: solicitação do titular"
+                   class="mt-1 w-full">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" type="button"
+                    data-modal-close="modal-revogar-optin">Cancelar</button>
+            <button id="btn-confirmar-revogar" class="btn btn-danger" type="button">
+                Revogar
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/mensageria-optin.js?v={{ _sv }}"></script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% if agendamentos %}
+{% set _ret_qs = "ret_source=relatorio&ret_page=" ~ paginacao.pagina ~ "&ret_page_size=" ~ paginacao.por_pagina ~ ("&ret_q=" ~ (q | urlencode) if q else "") ~ ("&ret_data_inicio=" ~ (data_inicio | urlencode) if data_inicio else "") ~ ("&ret_data_fim=" ~ (data_fim | urlencode) if data_fim else "") %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Data/Hora</th><th>Paciente</th><th>Duração</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for ag in agendamentos %}
+            <tr id="relatorio-row-{{ ag.id }}">
+                <td class="text-nowrap">{{ ag.data_hora_inicio | fmt_dt }}</td>
+                <td>{{ ag.paciente_nome }}</td>
+                <td class="text-nowrap">{{ (ag.data_hora_inicio or '')[11:16] or '—' }} — {{ (ag.data_hora_fim or '')[11:16] or '—' }}</td>
+                <td>
+                    <a href="/atendimento/{{ ag.id }}?{{ _ret_qs }}" class="btn btn-ghost btn-sm">Ver</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/atendimento/relatorio/buscar" %}
+{% set _pag_target = "#tabela-relatorio" %}
+{% set _pag_include = "#form-filtros-relatorio" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum atendimento concluído no período selecionado.</div>
+{% endif %}

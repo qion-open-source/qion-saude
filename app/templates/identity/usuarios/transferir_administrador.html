@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Transferir administrador{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Transferir papel de administrador") %}
+    <a href="/identity/usuarios/" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+<div class="card">
+    <p>
+        Você está prestes a transferir o papel de <strong>administrador</strong> para
+        <strong>{{ alvo.nome_completo }}</strong> ({{ alvo.email }}).
+    </p>
+    <p class="text-muted">
+        Sua conta passará a ter o papel de <strong>colaborador</strong>. Só pode haver um
+        administrador por instância — esta operação é imediata e não pode ser desfeita
+        automaticamente (seria necessária uma nova transferência).
+    </p>
+    <form method="post" action="/identity/usuarios/{{ alvo.id }}/transferir-administrador">
+        <div class="form-actions">
+            <a href="/identity/usuarios/" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-danger">Confirmar transferência</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

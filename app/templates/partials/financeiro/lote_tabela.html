@@ -1,0 +1,16 @@
+{% if not operadora_id %}
+<div class="empty-state">Selecione uma operadora para listar os atendimentos elegíveis.</div>
+{% elif elegiveis %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th></th><th>Data</th><th>Paciente</th><th>Profissional</th><th>Valor dos serviços</th></tr>
+        </thead>
+        <tbody id="linhas-lote">
+            {% include "partials/financeiro/lote_linhas.html" %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">Nenhum agendamento elegível para o período informado.</div>
+{% endif %}

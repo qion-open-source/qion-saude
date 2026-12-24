@@ -1,0 +1,31 @@
+{% import "partials/_macros/ui.html" as ui %}
+<div class="card mt-4">
+    {{ ui.filter_bar(
+        form_id="form-filtros-documentos-pc",
+        hx_get="/pacientes/" ~ paciente_id ~ "/perfil-clinico/documentos/buscar",
+        hx_target="#documentos-conteudo",
+        indicator_id="busca-indicador-documentos-pc",
+        clear="#data-inicio-documentos-pc, #data-fim-documentos-pc, #busca-documentos-pc",
+        text_fields=[
+            {"name": "busca", "id": "busca-documentos-pc", "label": "Buscar",
+             "placeholder": "Buscar por título, número ou tipo...", "value": busca | default(''),
+             "aria_label": "Buscar em documentos", "label_for": True},
+        ],
+        status_chips=[("finalizado", "Finalizado"), ("assinado", "Assinado"), ("importado", "Importado")],
+        status_selecionados=status_selecionados,
+        status_tocado=status_tocado,
+        data_inicio=data_inicio | default(''),
+        data_fim=data_fim | default(''),
+        date_inicio_id="data-inicio-documentos-pc",
+        date_fim_id="data-fim-documentos-pc",
+        date_inicio_label="De",
+        date_fim_label="Até",
+        dates_grouped=True,
+        text_trigger="input changed delay:300ms",
+        status_tocado_id="status-tocado-documentos-pc",
+    ) }}
+
+    <div id="documentos-conteudo" aria-live="polite">
+        {% include "partials/pacientes/perfil_clinico/documentos_lista.html" %}
+    </div>
+</div>

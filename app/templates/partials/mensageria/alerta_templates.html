@@ -1,0 +1,6 @@
+{# Variáveis esperadas: mensagem (str -- vazio/ausente limpa o alerta), variante (default 'error') #}
+<div id="templates-alertas" hx-swap-oob="innerHTML">
+    {% if mensagem %}
+    <div class="alert alert-{{ variante | default('error') }}">{{ mensagem }}</div>
+    {% endif %}
+</div>

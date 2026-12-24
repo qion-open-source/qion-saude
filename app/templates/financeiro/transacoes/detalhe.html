@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% from "partials/_macros/ui.html" import status_badge %}
+{% block title %}{{ transacao.descricao }}{% endblock %}
+
+{% block content %}
+{% call ui.page_header(transacao.descricao) %}
+    <a href="{{ voltar_url }}" class="btn btn-ghost">← Voltar</a>
+    {% if transacao.status == 'pendente' %}
+    <a href="{{ editar_url }}" class="btn btn-ghost">Editar</a>
+    {% if not cobranca_em_aberto %}
+    <button class="btn btn-danger" data-modal-open="modal-cancelar">Cancelar</button>
+    {% endif %}
+    {% endif %}
+    {% if transacao.status == 'pago' and papel == 'administrador' %}
+    <button class="btn btn-danger" data-modal-open="modal-estorno">Estornar</button>
+    {% endif %}
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+{% if request.query_params.get('ok') == 'baixa_auto' %}
+<div class="alert alert-success">A cobrança já havia sido paga — o lançamento foi baixado automaticamente.</div>
+{% elif request.query_params.get('ok') == 'cobranca' %}
+<div class="alert alert-success">Cobrança gerada. Veja abaixo o envio por canal.</div>
+{% elif request.query_params.get('ok') %}
+<div class="alert alert-success">Operação realizada com sucesso.</div>
+{% endif %}
+{% if request.query_params.get('erro') == 'nao_editavel' %}
+<div class="alert alert-error">Apenas lançamentos pendentes podem ser editados.</div>
+{% endif %}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="section-title">Dados do Lançamento</div>
+        <table class="table detalhes-table">
+            <tbody>
+                <tr><td>Tipo</td><td>{{ 'Receita' if transacao.tipo == 'receita' else 'Despesa' }}</td></tr>
+                <tr><td>Categoria</td><td>{{ transacao.categoria_nome }}</td></tr>
+                <tr><td>Operadora</td><td>{{ transacao.operadora_nome or '—' }}</td></tr>
+                <tr><td>Pessoa</td><td>{{ transacao.pessoa_nome or '—' }}</td></tr>
+                <tr><td>Valor</td><td>R$ {{ transacao.valor | fmt_brl }}</td></tr>
+                <tr><td>Vencimento</td><td>{{ transacao.data_vencimento | fmt_data }}</td></tr>
+                <tr><td>Pagamento</td><td>{{ transacao.data_pagamento | fmt_data if transacao.data_pagamento else '—' }}</td></tr>
+                <tr><td>Forma de pagamento</td><td>{{ transacao.forma_pagamento or '—' }}</td></tr>
+                <tr><td>Parcela</td><td>{{ transacao.parcela_numero ~ '/' ~ transacao.parcela_total if transacao.parcela_numero else '—' }}</td></tr>
+                <tr><td>Status</td><td>{{ status_badge(transacao.status, 'financeiro') }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    {% if transacao.status == 'pendente' %}
+    <div class="card">
+        <div class="section-title">Dar Baixa</div>
+        {% if cobranca_em_aberto %}
+        <div class="alert alert-warning">Este lançamento tem uma cobrança em aberto no Asaas. Para dar baixa à mão, cancelar ou mudar o valor, o vencimento ou o pagador, use antes "Limpar cobrança".</div>
+        {% else %}
+        <form method="post" action="/financeiro/transacoes/{{ transacao.id }}/baixa">
+            <div class="form-group">
+                <label for="data_pagamento">Data do pagamento</label>
+                <input type="date" id="data_pagamento" name="data_pagamento" value="{{ dados.data_pagamento if dados is defined else '' }}">
+                <span class="form-hint">Em branco, usa a data de hoje.</span>
+            </div>
+            <div class="form-group">
+                <label for="forma_pagamento_baixa">Forma de pagamento</label>
+                {# fonte: _FORMAS_VALIDAS em app/services/financeiro.py -- enum fixo, não é consulta ao banco #}
+                <select id="forma_pagamento_baixa" name="forma_pagamento">
+                    <option value="">{{ transacao.forma_pagamento or 'Selecione' }}</option>
+                    {% for val, label in [('dinheiro','Dinheiro'), ('pix','PIX'), ('boleto','Boleto'), ('debito','Débito'), ('credito','Crédito'), ('convenio','Convênio'), ('outros','Outros')] %}
+                    <option value="{{ val }}" {% if dados is defined and dados.forma_pagamento == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirmar Baixa</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if cobranca %}
+    <div class="card">
+        <div class="section-title">Cobrança por link de pagamento</div>
+        {% if transacao.gateway_cobranca_id %}
+        <p class="form-hint">Cobrança atual: {{ transacao.gateway_nome }}{% if cobranca.emissor_atual %} ({{ cobranca.emissor_atual }}){% endif %} — status: {{ transacao.gateway_status_bruto or 'aguardando pagamento' }}</p>
+        {% if cobranca.envios %}
+        <table class="table detalhes-table">
+            <tbody>
+                {% for envio in cobranca.envios %}
+                <tr><td>{{ envio.canal }}</td><td>{{ envio.situacao }}{% if envio.detalhe %}: {{ envio.detalhe }}{% endif %}</td><td>{{ envio.momento | utc_local | fmt_dt }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+        <form method="post" action="/financeiro/transacoes/{{ transacao.id }}/limpar-cobranca">
+            <div class="form-actions">
+                <button type="submit" class="btn btn-ghost">Limpar cobrança</button>
+            </div>
+        </form>
+        {% elif not cobranca.emissores %}
+        {% if papel == 'administrador' %}
+        <div class="alert alert-warning">Nenhuma credencial de pagamento ativa e em condições de uso. Ative a credencial em <a href="/identity/pagamentos/credenciais/">Configurações → Cobrança por link de pagamento</a>.</div>
+        {% else %}
+        <div class="alert alert-warning">Nenhuma credencial de pagamento ativa e em condições de uso. O administrador ativa a credencial em Configurações → Cobrança por link de pagamento.</div>
+        {% endif %}
+        {% elif not cobranca.tem_canal %}
+        <div class="alert alert-warning">Não há canal para enviar a cobrança: {% for canal in cobranca.canais %}{{ canal.motivo }}{% if not loop.last %} e {% endif %}{% endfor %}.</div>
+        {% else %}
+        <p class="form-hint">Gera um link de pagamento no Asaas e envia ao pagador pelos canais disponíveis.</p>
+        <form method="post" action="/financeiro/transacoes/{{ transacao.id }}/cobranca-whatsapp">
+            {% if cobranca.emissores | length > 1 %}
+            <div class="form-group">
+                <label for="emissor_tipo">Emissor da cobrança</label>
+                {# fonte: credenciais ativas do administrador (no máximo uma de pessoa física e uma de pessoa jurídica) -- lista fixa, não é busca #}
+                <select id="emissor_tipo" name="emissor_tipo" required>
+                    <option value="">Selecione</option>
+                    {% for emissor in cobranca.emissores %}
+                    <option value="{{ emissor.tipo }}" {% if dados is defined and dados.emissor_tipo == emissor.tipo %}selected{% endif %}>{{ emissor.nome }} ({{ emissor.rotulo }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% else %}
+            <p class="form-hint">Emissor: {{ cobranca.emissores[0].nome }} ({{ cobranca.emissores[0].rotulo }}).</p>
+            {% endif %}
+            {% for canal in cobranca.canais %}
+            <p class="form-hint">{{ canal.nome }}: {% if canal.motivo %}não será usado ({{ canal.motivo }}){% else %}disponível{% endif %}.</p>
+            {% endfor %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-secondary">Enviar cobrança</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if transacao.tipo == 'receita' and comissoes %}
+    <div class="card">
+        <div class="section-title">Comissões derivadas</div>
+        <table class="table detalhes-table">
+            <tbody>
+                {% for c in comissoes %}
+                <tr><td>{{ c.descricao }}</td><td>R$ {{ c.valor | fmt_brl }}</td><td>{{ status_badge(c.status, 'financeiro') }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if transacao.status == 'pendente' and not cobranca_em_aberto %}
+<div id="modal-cancelar" class="modal-overlay hidden" data-modal-close="modal-cancelar">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-triangle-exclamation modal-icon-danger"></i>Cancelar Lançamento</h3>
+        <p>Esta ação cancelará <strong>{{ transacao.descricao }}</strong> e não poderá ser desfeita.</p>
+        <form method="post" action="/financeiro/transacoes/{{ transacao.id }}/cancelar">
+            {% if transacao.grupo_parcela %}
+            <div class="form-group">
+                <label class="form-check">
+                    <input type="checkbox" name="cancelar_futuras" value="1">
+                    Cancelar também as parcelas futuras deste grupo
+                </label>
+            </div>
+            {% endif %}
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost" data-modal-close="modal-cancelar">Voltar</button>
+                <button type="submit" class="btn btn-danger">Confirmar cancelamento</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% if transacao.status == 'pago' and papel == 'administrador' %}
+<div id="modal-estorno" class="modal-overlay hidden" data-modal-close="modal-estorno">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-triangle-exclamation modal-icon-danger"></i>Estornar Baixa</h3>
+        <p>Esta ação retorna <strong>{{ transacao.descricao }}</strong> para pendente. Comissões derivadas pendentes serão canceladas.</p>
+        <form method="post" action="/financeiro/transacoes/{{ transacao.id }}/estorno">
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost" data-modal-close="modal-estorno">Voltar</button>
+                <button type="submit" class="btn btn-danger">Confirmar estorno</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Perfil Clínico — {{ paciente.nome_completo }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/galeria-viewer.css?v={{ _sv }}">
+{% endblock %}
+
+{% block content %}
+{% set _sexo_label = {'M': 'Masculino', 'F': 'Feminino', 'X': 'Outro'} %}
+{% if ret_source == 'atendimento' and ag_id %}
+{% set _voltar_url = "/atendimento/" ~ ag_id %}
+{% else %}
+{% set _voltar_url = "/pacientes/" ~ paciente_id %}
+{% endif %}
+{% call ui.page_header("Perfil Clínico") %}
+    <a href="{{ _voltar_url }}" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+<div class="card mb-4">
+    <div class="flex items-center gap-4 flex-wrap">
+        <div>
+            <div class="fw-semibold text-md">{{ paciente.nome_completo }}</div>
+            <div class="text-muted text-sm">
+                {{ _sexo_label.get(paciente.sexo, '—') }}
+                {% if paciente.data_nascimento %}
+                · {{ paciente.data_nascimento | fmt_data }}
+                {% if paciente.idade is not none %}
+                · {{ paciente.idade }} anos
+                {% endif %}
+                {% endif %}
+                {% if paciente.telefone %}· {{ paciente.telefone | fmt_tel }}{% endif %}
+                {% if paciente.email %}· {{ paciente.email }}{% endif %}
+                {% if paciente.codigo %}· Código: {{ paciente.codigo }}{% endif %}
+            </div>
+            {{ ui.aviso_numero_compartilhado(outras_pessoas_numero) }}
+        </div>
+    </div>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Seções do perfil clínico">
+    <button class="tab-link active" role="tab" aria-selected="true"
+            hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/evolucao"
+            hx-target="#perfil-clinico-conteudo"
+            hx-swap="innerHTML">Evolução</button>
+    <button class="tab-link" role="tab" aria-selected="false"
+            hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/agendamentos"
+            hx-target="#perfil-clinico-conteudo"
+            hx-swap="innerHTML">Agendamentos</button>
+    <button class="tab-link" role="tab" aria-selected="false"
+            hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/documentos"
+            hx-target="#perfil-clinico-conteudo"
+            hx-swap="innerHTML">Documentos</button>
+    <button class="tab-link" role="tab" aria-selected="false"
+            hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/mensagens"
+            hx-target="#perfil-clinico-conteudo"
+            hx-swap="innerHTML">Mensagens</button>
+    <button class="tab-link" role="tab" aria-selected="false"
+            hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/arquivos"
+            hx-target="#perfil-clinico-conteudo"
+            hx-swap="innerHTML">Arquivos</button>
+    <button class="tab-link" role="tab" aria-selected="false"
+            hx-get="/pacientes/{{ paciente_id }}/perfil-clinico/galeria"
+            hx-target="#perfil-clinico-conteudo"
+            hx-swap="innerHTML">Galeria</button>
+</nav>
+
+<div id="perfil-clinico-conteudo" aria-live="polite">
+    {% include "partials/pacientes/perfil_clinico/evolucao.html" %}
+</div>
+
+{% set visualizador_titulo = paciente.nome_completo %}
+{% include "partials/visualizador_arquivos.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/pages/perfil-clinico.js?v={{ _sv }}"></script>
+<script src="/static/js/pages/perfil-clinico-galeria.js?v={{ _sv }}"></script>
+{% endblock %}

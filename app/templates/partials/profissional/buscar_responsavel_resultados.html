@@ -1,0 +1,15 @@
+{% if profissionais %}
+<div class="dropdown-panel">
+    {% for p in profissionais %}
+    <button type="button"
+            class="dropdown-item"
+            data-id="{{ p.usuario_id }}"
+            data-nome="{{ p.nome_completo | nome_curto }}"
+            data-identidade="{{ p.identidade or '' }}"
+            data-acao="selecionarProfissionalResponsavel" data-acao-com-elemento>
+        <strong>{{ p.nome_completo | nome_curto }}</strong>
+        {% if p.identidade %}<span class="item-meta">{{ p.identidade }}</span>{% endif %}
+    </button>
+    {% endfor %}
+</div>
+{% endif %}

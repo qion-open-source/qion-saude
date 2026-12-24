@@ -1,0 +1,19 @@
+    <button class="btn-pag" title="Página anterior" aria-label="Página anterior"
+        hx-get="{{ _pag_url }}"
+        hx-target="{{ _pag_target }}"
+        hx-include="{{ _pag_include }}"
+        hx-vals='{"page": {{ paginacao.pagina - 1 }}, "page_size": {{ paginacao.por_pagina }}}'
+        {% if _push %}hx-push-url="{{ _pag_base_url }}?page={{ paginacao.pagina - 1 }}{{ _qs }}"{% endif %}
+        {% if paginacao.pagina <= 1 %}disabled aria-disabled="true"{% endif %}>
+        <i class="fa-solid fa-angle-left"></i>
+    </button>
+    <span class="pag-current" aria-live="polite">{{ paginacao.pagina }} / {{ paginacao.total_paginas }}</span>
+    <button class="btn-pag" title="Próxima página" aria-label="Próxima página"
+        hx-get="{{ _pag_url }}"
+        hx-target="{{ _pag_target }}"
+        hx-include="{{ _pag_include }}"
+        hx-vals='{"page": {{ paginacao.pagina + 1 }}, "page_size": {{ paginacao.por_pagina }}}'
+        {% if _push %}hx-push-url="{{ _pag_base_url }}?page={{ paginacao.pagina + 1 }}{{ _qs }}"{% endif %}
+        {% if paginacao.pagina >= paginacao.total_paginas %}disabled aria-disabled="true"{% endif %}>
+        <i class="fa-solid fa-angle-right"></i>
+    </button>

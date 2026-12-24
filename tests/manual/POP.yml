@@ -1,0 +1,58 @@
+modulo: POP
+onda: 6
+casos:
+  - id: POP-01
+    titulo: POPs por papel
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_impressao_pops.md
+    pre_condicoes:
+      - Um POP ativo.
+    passos:
+      - Abra POPs pelo menu ou pelo endereço /pops/.
+      - Procure novo POP, Categorias de POP, Importar CSV e Editar.
+    esperado:
+      - Profissional não vê o item e recebe acesso recusado.
+      - Colaborador lista e imprime, sem os botões de cadastro.
+      - Administrador faz tudo.
+    criticidade: alta
+    automatizavel: true
+
+  - id: POP-02
+    titulo: POP inativo
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_impressao_pops.md
+    pre_condicoes:
+      - Um POP ativo, com o endereço de impressão copiado.
+    passos:
+      - Desative o POP.
+      - Procure Imprimir na linha dele.
+      - Abra o endereço copiado.
+    esperado:
+      - A linha perde Imprimir e a caixa de seleção.
+      - O endereço responde não encontrado.
+    criticidade: media
+    automatizavel: true
+
+  - id: POP-03
+    titulo: Caderno com vários POPs
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_impressao_pops.md
+    pre_condicoes:
+      - Três POPs ativos, com imagem e tabela.
+    passos:
+      - Marque os três e use Imprimir selecionados (Caderno).
+      - Confira o índice e as páginas.
+    esperado:
+      - Sai um PDF só, com índice.
+      - As páginas do índice batem com o conteúdo, sem corte de imagem ou tabela.
+    criticidade: media
+    automatizavel: false

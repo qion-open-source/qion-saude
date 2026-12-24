@@ -1,0 +1,13 @@
+{% if categorias %}
+<div class="dropdown-panel">
+    {% for c in categorias %}
+    <button type="button"
+            class="dropdown-item"
+            data-id="{{ c.id }}"
+            data-nome="{{ c.nome }}"
+            data-acao="selecionarCategoriaFiltroPops" data-acao-com-elemento>
+        <strong>{{ c.nome }}</strong>
+    </button>
+    {% endfor %}
+</div>
+{% endif %}

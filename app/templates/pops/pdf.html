@@ -1,0 +1,50 @@
+{% include 'partials/pdf/cabecalho.html' %}
+
+{% if sumario %}
+<div id="rodape-pdf">
+  <div class="rod-linha"></div>
+  <div class="rod-conteudo">
+    <span class="rod-texto">
+      {%- if cabecalho_endereco %}{{ cabecalho_endereco | e | replace('\n', '<br>'|safe) | safe }}{%- endif -%}
+    </span>
+    <span class="rod-direito">
+      <span class="rod-pagina"></span>
+    </span>
+  </div>
+</div>
+<section>
+  <h1 class="doc-titulo">Caderno de POPs</h1>
+  <div class="pop-sumario">
+    {% for categoria, itens in sumario.items() %}
+    <h2 class="pop-sumario-categoria">{{ categoria }}</h2>
+    <ul class="pop-sumario-lista">
+      {% for item in itens %}
+      <li><a class="pop-sumario-link" href="#{{ item.id_secao }}">{{ item.codigo_pop }} — {{ item.titulo }} (v{{ item.versao }})</a><span class="pop-sumario-pagina" href="#{{ item.id_secao }}"></span></li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% for secao in secoes %}
+<section id="{{ secao.id_secao }}" class="{% if sumario or not loop.first %}pop-secao{% else %}pop-secao-inicial{% endif %}">
+  <div id="rodape-pdf">{# noqa: H23 -- rodapé por seção: running element do WeasyPrint (pdf.css) #}
+    <div class="rod-linha"></div>
+    <div class="rod-conteudo">
+      <span class="rod-texto">
+        {%- if secao.cabecalho_endereco %}{{ secao.cabecalho_endereco | e | replace('\n', '<br>'|safe) | safe }}{%- endif -%}
+      </span>
+      <span class="rod-direito">
+        <span class="rod-docnum">{{ secao.codigo_pop }} - v{{ secao.versao_pop }}</span>
+        <span class="rod-pagina"></span>
+      </span>
+    </div>
+  </div>
+  <h1 class="doc-titulo">{{ secao.titulo_pop }}</h1>
+  <div class="doc-conteudo">{{ secao.conteudo_pop | safe }}</div>
+</section>
+{% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<div class="section-title mb-3">Adicionar Serviço</div>
+{% if erro %}
+<div class="alert-danger-soft">{{ erro }}</div>
+{% endif %}
+<form id="form-sv-novo"
+      hx-post="/atendimento/{{ agendamento_id }}/servicos"
+      hx-target="#modal-servico-corpo"
+      hx-swap="innerHTML"
+      hx-indicator="#ind-servico-novo"
+      hx-disabled-elt="find button[type='submit']"
+      data-particular="{{ '1' if eh_particular else '0' }}">
+    <div class="form-group">
+        <label class="required" for="sv-novo-busca">Serviço</label>
+        <div class="field-clear-wrap">
+            <input type="text" id="sv-novo-busca" placeholder="Buscar por código ou descrição…"
+                   value="{{ servico_label | default('') }}" autocomplete="off">
+            <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                    data-clear="#sv-novo-busca, #sv-novo-id" aria-label="Limpar serviço">
+                <i class="fa-solid fa-eraser"></i>
+            </button>
+        </div>
+        <input type="hidden" name="servico_id" id="sv-novo-id" value="{{ servico_id | default('') }}">
+        <div id="sv-novo-sugestoes" class="relative"></div>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label class="required" for="sv-novo-qtd">Quantidade</label>
+            <input type="number" id="sv-novo-qtd" name="quantidade" value="{{ quantidade | default('1') }}" min="1" required>
+        </div>
+        <div class="form-group">
+            <label for="sv-novo-valor">Valor unit. (R$)</label>
+            <input type="text" id="sv-novo-valor" name="valor_unitario"
+                   value="{{ valor_unitario | default('0,00') }}" inputmode="decimal" placeholder="0,00">
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="button" class="btn btn-ghost" data-modal-close="modal-servico">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Adicionar</button>
+        <span id="ind-servico-novo" class="htmx-indicator text-xs text-muted">Adicionando…</span>
+    </div>
+</form>

@@ -1,0 +1,30 @@
+{% from "partials/_macros/ui.html" import ativo_badge %}
+<tr id="categoria-row-{{ c.id }}">
+    <td>{{ c.nome }}{% if c.sistema %} <span class="badge badge-info">Sistema</span>{% endif %}</td>
+    <td>{{ c.tipo | capitalize }}</td>
+    <td>{{ ativo_badge(c.ativo) }}</td>
+    <td>
+        <div class="table-actions">
+            {% if not c.sistema %}
+            <a href="/financeiro/categorias/{{ c.id }}/editar{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Editar</a>
+            {% if c.ativo %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/financeiro/categorias/{{ c.id }}/desativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-fin-cat-toggle-{{ c.id }}">Desativar</button>
+            <span id="ind-fin-cat-toggle-{{ c.id }}" class="htmx-indicator text-xs text-muted">Desativando…</span>
+            {% else %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/financeiro/categorias/{{ c.id }}/ativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-fin-cat-toggle-{{ c.id }}">Ativar</button>
+            <span id="ind-fin-cat-toggle-{{ c.id }}" class="htmx-indicator text-xs text-muted">Ativando…</span>
+            {% endif %}
+            {% endif %}
+        </div>
+    </td>
+</tr>

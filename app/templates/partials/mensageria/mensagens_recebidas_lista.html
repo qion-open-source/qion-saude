@@ -1,0 +1,63 @@
+{% set _ret_qs = "ret_source=recebidas&ret_page=" ~ paginacao.pagina ~ "&ret_page_size=" ~ paginacao.por_pagina ~ ("&ret_data_inicio=" ~ (data_inicio | urlencode) if data_inicio else "") ~ ("&ret_data_fim=" ~ (data_fim | urlencode) if data_fim else "") %}
+{% if mensagens %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data/hora</th>
+                <th>Remetente</th>
+                <th>Pessoa</th>
+                <th>Tipo</th>
+                <th>Conteúdo</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in mensagens %}
+            <tr>
+                <td class="text-muted">{{ m.criado_em | utc_local | fmt_dt }}</td>
+                <td>{% if m.de_numero %}{{ m.de_numero | fmt_tel }}{% else %}<span class="text-muted">{{ ('~' ~ m.perfil_nome ~ ' · ') if m.perfil_nome else '' }}Sem número</span>{% endif %}</td>
+                <td>
+                    {% if m.pessoa_nome %}
+                    {{ m.pessoa_nome }}
+                    {% else %}
+                    <span class="text-muted">Não cadastrado</span>
+                    {% if m.de_numero %}
+                    <a href="/pacientes/novo?mensagem_recebida_id={{ m.id }}&{{ _ret_qs }}" class="btn btn-ghost btn-sm">Cadastrar paciente</a>
+                    {% endif %}
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="badge badge-info">{{ m.tipo_mensagem }}</span>
+                </td>
+                <td class="text-muted">
+                    {% if m.conteudo %}
+                    {{ m.conteudo | truncate(80) }}
+                    {% else %}
+                    <em>sem texto</em>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if m.tipo_mensagem == 'system' %}
+                    <span class="text-muted text-sm" title="Aviso do WhatsApp: não é mensagem da pessoa e não abre a resposta">—</span>
+                    {% elif m.dentro_da_janela and m.de_numero %}
+                    <a href="/mensageria/fila/nova?mensagem_recebida_id={{ m.id }}{% if m.pessoa_id %}&pessoa_id={{ m.pessoa_id }}{% endif %}&{{ _ret_qs }}"
+                       class="btn btn-ghost btn-sm">Responder</a>
+                    {% elif m.dentro_da_janela %}
+                    <a href="/mensageria/chat" class="btn btn-ghost btn-sm" title="Sem número: a resposta é pela conversa no Chat">Abrir o Chat</a>
+                    {% else %}
+                    <span class="text-muted text-sm" title="Fora da janela de 24 horas da Meta">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/mensageria/mensagens-recebidas/buscar" %}
+{% set _pag_target = "#mensagens-recebidas-lista" %}
+{% set _pag_include = "#form-filtros-recebidas" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma mensagem recebida.</div>
+{% endif %}

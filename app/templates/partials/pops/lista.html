@@ -1,0 +1,35 @@
+{% if modelos %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Código</th>
+                <th>Título</th>
+                <th>Categoria</th>
+                <th>Órgão regulador</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for obj in modelos %}
+            {% include "partials/pops/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url      = "/pops/buscar" %}
+{% set _pag_target   = "#tabela-pops" %}
+{% set _pag_include  = "#busca, #filtro-categoria-id, #filtro-orgao-id" %}
+{% set _pag_base_url = "/pops/" %}
+{% set _pag_q        = q | default('') %}
+{% set _pag_extra_qs = "&categoria_id=" ~ (categoria_id | default('')) ~ "&orgao_regulador=" ~ (orgao_regulador | default('') | urlencode) %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum POP encontrado.</div>
+{% endif %}
+{% if request.headers.get("HX-Request") and papel_atual(request) == "administrador" %}
+{% import "partials/_macros/ui.html" as ui %}
+{{ ui.link_novo("link-novo-pop", "/pops/novo", "+ Novo Modelo", paginacao, oob=true, q=q, categoria_id=categoria_id, orgao_regulador=orgao_regulador) }}
+{% endif %}

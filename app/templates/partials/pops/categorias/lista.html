@@ -1,0 +1,26 @@
+{% if categorias %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Nome</th><th>Descrição</th><th>Situação</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for obj in categorias %}
+            {% include "partials/pops/categorias/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url      = "/pops/categorias/buscar" %}
+{% set _pag_target   = "#tabela-pop-categoria" %}
+{% set _pag_include  = "#busca" %}
+{% set _pag_base_url = "/pops/categorias/" %}
+{% set _pag_q        = q | default('') %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma categoria encontrada.</div>
+{% endif %}
+{% if request.headers.get("HX-Request") %}
+{% import "partials/_macros/ui.html" as ui %}
+{{ ui.link_novo("link-novo-categoria", "/pops/categorias/novo", "+ Nova categoria", paginacao, oob=true, q=q) }}
+{% endif %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{% if empresa %}Editar empresa de pagamento{% else %}Nova empresa de pagamento{% endif %}{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Editar empresa de pagamento" if empresa else "Nova empresa de pagamento") %}
+    <a href="{{ cancel_url }}" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% call ui.form_shell(action_url=action_url, erro=erro, ret_page=ret_page, ret_q=ret_q, ret_page_size=ret_page_size) %}
+        <div class="section-title">Dados da empresa de pagamento</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="nome">Nome</label>
+                <input type="text" id="nome" name="nome" maxlength="120"
+                    value="{{ dados.nome if dados else (empresa.nome if empresa else '') }}" required>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label class="required" for="provedor">Provedor</label>
+                {% set provedor_atual = empresa.provedor if empresa else (dados.provedor if dados else 'asaas') %}
+                <select id="provedor" name="provedor" {% if empresa %}disabled{% else %}required{% endif %}>
+                    {% for chave, rotulo in provedores.items() %}
+                    <option value="{{ chave }}" {% if provedor_atual == chave %}selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+                <span class="form-hint">Só aparecem os provedores que o sistema já sabe usar. Não muda depois de salvo.</span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cnpj">CNPJ da empresa de pagamento</label>
+                <input type="text" id="cnpj" name="cnpj" data-mask-cnpj
+                    placeholder="00.000.000/0000-00"
+                    value="{{ dados.cnpj or '' if dados else (empresa.cnpj | fmt_cnpj if empresa and empresa.cnpj else '') }}">
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label for="site">Site</label>
+                <input type="text" id="site" name="site" maxlength="200"
+                    value="{{ dados.site or '' if dados else (empresa.site or '' if empresa else '') }}">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="observacoes">Observações</label>
+            <textarea id="observacoes" name="observacoes" rows="3">{{ dados.observacoes or '' if dados else (empresa.observacoes or '' if empresa else '') }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar empresa de pagamento</button>
+        </div>
+{% endcall %}
+{% endblock %}

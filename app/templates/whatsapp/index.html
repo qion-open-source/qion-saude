@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}WhatsApp Business{% endblock %}
+{% block content %}
+{% call ui.page_header("WhatsApp Business") %}
+    <a href="/mensageria/fila" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% if not wapp_configurado %}
+<div class="alert alert-error">
+    Módulo WhatsApp inativo. Configure as credenciais em Configurações → WhatsApp Business.
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="section-header">
+        <div class="section-title">Status do Módulo</div>
+    </div>
+    <div class="flex gap-4 flex-wrap">
+        <div>
+            <span class="filter-label">Estado</span>
+            <p>
+                {% if wapp_configurado %}
+                <span class="badge badge-success">Ativo</span>
+                {% else %}
+                <span class="badge badge-muted">Inativo</span>
+                {% endif %}
+            </p>
+        </div>
+        {% if wapp_phone_id %}
+        <div>
+            <span class="filter-label">Phone ID</span>
+            <p class="fw-semibold">{{ wapp_phone_id }}</p>
+        </div>
+        {% endif %}
+        {% if wapp_waba_id %}
+        <div>
+            <span class="filter-label">WABA ID</span>
+            <p class="fw-semibold">{{ wapp_waba_id }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="section-header">
+        <div class="section-title">Modelos</div>
+        <a href="/mensageria/templates/" class="btn btn-ghost">Ver modelos</a>
+    </div>
+    <div class="flex gap-4 items-center">
+        <div>
+            <span class="filter-label">Sincronizados</span>
+            <p class="fw-semibold" id="whatsapp-total-templates"
+                hx-get="/whatsapp/templates/total"
+                hx-trigger="templatesSincronizados from:body"
+                hx-swap="innerHTML">{{ total_templates }}</p>
+        </div>
+        <div class="self-end">
+            <button class="btn btn-secondary"
+                hx-post="/whatsapp/templates/sincronizar"
+                hx-swap="none"
+                hx-disabled-elt="this"
+                hx-indicator="#sincronizar-templates-indicador"
+                data-acao="showToast" data-acao-args='["Sincronização iniciada", "info"]'>
+                Sincronizar modelos
+            </button>
+            <span id="sincronizar-templates-indicador" class="htmx-indicator text-xs text-muted">Sincronizando…</span>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="section-header">
+        <div class="section-title">Fila de Mensagens</div>
+        <a href="/mensageria/fila" class="btn btn-ghost">Ver Mensagens</a>
+    </div>
+    {% set _status_labels = {
+        "pendente": "Pendente",
+        "processando": "Processando",
+        "enviado": "Enviado",
+        "falhou": "Falhou",
+        "cancelado": "Cancelado"
+    } %}
+    {% if fila %}
+    <div class="flex gap-4 flex-wrap">
+        {% for status, label in _status_labels.items() %}
+        {% if fila.get(status) %}
+        <div>
+            <span class="filter-label">{{ label }}</span>
+            <p><span class="badge {% if status == 'enviado' %}badge-success{% elif status == 'falhou' %}badge-danger{% elif status == 'cancelado' %}badge-muted{% else %}badge-info{% endif %}">{{ fila[status] }}</span></p>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted">Nenhuma mensagem na fila.</p>
+    {% endif %}
+</div>
+
+{% endblock %}
+{% block extra_scripts %}{% endblock %}

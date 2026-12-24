@@ -1,0 +1,28 @@
+{% if transacoes %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Descrição</th><th>Categoria</th><th>Vencimento</th><th>Valor</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for t in transacoes %}
+            {% include "partials/financeiro/transacoes/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/financeiro/transacoes/buscar" %}
+{% set _pag_target = "#tabela-transacoes" %}
+{% set _pag_include = "#tipo, #status, #categoria_id, #data_inicio, #data_fim, #busca" %}
+{% set _pag_base_url = "/financeiro/transacoes/" %}
+{% set _pag_q = q | default('') %}
+{% set _pag_extra_qs = "&tipo=" ~ (tipo | default('')) ~ "&status=" ~ (status | default('')) ~ "&categoria_id=" ~ (categoria_id | default('')) ~ "&data_inicio=" ~ (data_inicio | default('')) ~ "&data_fim=" ~ (data_fim | default('')) %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma transação encontrada.</div>
+{% endif %}
+{% if request.headers.get("HX-Request") %}
+{% import "partials/_macros/ui.html" as ui %}
+{{ ui.link_novo("link-nova-despesa", "/financeiro/transacoes/nova?tipo=despesa", "+ Despesa", paginacao, oob=true, classe="btn-secondary", q=q, tipo=tipo, status=status, categoria_id=categoria_id, data_inicio=data_inicio, data_fim=data_fim) }}
+{{ ui.link_novo("link-nova-receita", "/financeiro/transacoes/nova?tipo=receita", "+ Receita", paginacao, oob=true, q=q, tipo=tipo, status=status, categoria_id=categoria_id, data_inicio=data_inicio, data_fim=data_fim) }}
+{% endif %}

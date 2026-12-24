@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/importacao.css?v={{ _sv }}">
+{% endblock %}
+{% block content %}
+{% call ui.page_header(titulo) %}<a href="{{ voltar_url }}" class="btn btn-ghost">← Voltar</a>{% endcall %}
+
+<div id="import-container">
+    <div class="card">
+        <div id="dropzone" class="dropzone"
+             data-url-analisar="{{ url_analisar }}"
+             data-url-confirmar="{{ url_confirmar }}">
+            <i class="fa-solid fa-file-arrow-up dropzone-icon"></i>
+            <p class="dropzone-titulo">Arraste o arquivo aqui</p>
+            <p class="dropzone-ou">ou</p>
+            <label class="btn btn-ghost cursor-pointer">
+                Selecionar arquivo
+                <input type="file" id="arquivo-input" accept=".csv" class="hidden">
+            </label>
+            <p class="dropzone-hint">Formato aceito: .csv &middot; Máximo: {{ max_mb }}&nbsp;MB</p>
+            <p class="dropzone-hint">Colunas obrigatórias:
+                {% for c in colunas %}<code>{{ c }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+            </p>
+            {% if orientacao %}
+            <p class="dropzone-hint">{{ orientacao }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/importacao.js?v={{ _sv }}"></script>
+{% endblock %}

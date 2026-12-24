@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Comissões{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Comissões Pendentes") %}
+    <a href="/financeiro/" class="btn btn-ghost">Painel</a>
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Comissões pagas com sucesso.</div>
+{% endif %}
+
+{% if request.query_params.get('erro') %}
+<div class="alert alert-error">{{ request.query_params.get('erro') }}</div>
+{% endif %}
+
+<div class="card">
+    {% if grupos %}
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr><th>Profissional</th><th>Lançamentos</th><th>Total</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for g in grupos %}
+                <tr id="comissao-row-{{ g.usuario_id }}">
+                    <td>{{ g.profissional_nome }}</td>
+                    <td>{{ g.quantidade }}</td>
+                    <td>R$ {{ g.total | fmt_brl }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <form method="post" action="/financeiro/comissoes/{{ g.usuario_id }}/pagar">
+                                <button type="submit" class="btn btn-primary btn-sm">Pagar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">Nenhuma comissão pendente.</div>
+    {% endif %}
+</div>
+{% endblock %}

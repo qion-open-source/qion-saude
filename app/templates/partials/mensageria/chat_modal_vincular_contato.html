@@ -1,0 +1,56 @@
+{# Corpo do modal "Vincular a cadastro existente" (item 3.26), dentro de #modal-nova-mensagem-corpo.
+   Variáveis: numero (como veio da Meta), erro, confirmar (pessoa que já tem outro número no cadastro). #}
+<div class="flex items-center justify-between mb-4">
+    <strong class="text-md">Vincular a cadastro existente</strong>
+    <button type="button" class="btn btn-ghost btn-sm" data-modal-close="modal-nova-mensagem" aria-label="Fechar">✕</button>
+</div>
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+{% if confirmar %}
+<p>{{ confirmar.nome_completo }} já tem o número {{ confirmar.telefone | fmt_tel }} no cadastro. Trocar pelo número {{ numero | fmt_tel }} desta conversa?</p>
+<p class="text-muted text-sm">O número antigo sai do cadastro. O consentimento não é registrado: registre-o em “Nova mensagem” antes de enviar um modelo.</p>
+
+<form id="form-vincular-contato" hx-post="/mensageria/chat/vincular-contato" hx-target="#chat-painel" hx-include="[name='page_size']" hx-indicator="#ind-vincular-contato" hx-disabled-elt="find button[type='submit']">
+    <input type="hidden" name="numero" value="{{ numero }}">
+    <input type="hidden" name="pessoa_id" value="{{ confirmar.id }}">
+    <input type="hidden" name="substituir" value="1">
+
+    <div class="form-actions mt-4">
+        <span id="ind-vincular-contato" class="htmx-indicator text-xs text-muted">Salvando…</span>
+        <button type="button" class="btn btn-ghost" data-modal-close="modal-nova-mensagem">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Trocar o número</button>
+    </div>
+</form>
+{% else %}
+<div class="form-group relative">
+    <label for="vincular-busca">Pessoa</label>
+    <div class="field-clear-wrap">
+        <input type="text" id="vincular-busca" name="q" autocomplete="off"
+               placeholder="Buscar por nome ou CPF"
+               hx-post="/mensageria/chat/vincular-contato/buscar" hx-params="q,numero"
+               hx-vals='{{ {"numero": numero} | tojson }}'
+               hx-trigger="input changed delay:300ms"
+               hx-target="#vincular-resultados"
+               hx-include="this">
+        <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                data-clear="#vincular-busca" aria-label="Limpar pessoa">
+            <i class="fa-solid fa-eraser"></i>
+        </button>
+    </div>
+    <div id="vincular-resultados" class="dropdown-results"></div>
+</div>
+
+<div class="form-group">
+    <label for="vincular-telefone">Telefone da conversa</label>
+    <input type="text" id="vincular-telefone" value="{{ numero | fmt_tel }}" disabled>
+</div>
+
+<p class="text-muted text-sm">Escolha a pessoa para ligar a ela as mensagens deste número. Se ela já tiver outro número, o {{ nome_sistema() }} pergunta antes de trocar. O consentimento não é registrado aqui.</p>
+
+<div class="form-actions mt-4">
+    <button type="button" class="btn btn-ghost" data-modal-close="modal-nova-mensagem">Cancelar</button>
+</div>
+{% endif %}

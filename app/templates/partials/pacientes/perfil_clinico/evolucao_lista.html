@@ -1,0 +1,45 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% if itens_evolucao %}
+{% for ag in itens_evolucao %}
+<div class="card mt-3">
+    <div class="flex items-center gap-2 mb-2">
+        <span class="fw-semibold">{{ ag.data_hora_inicio | fmt_dt }}</span>
+        {{ ui.status_badge(ag.status, 'agendamento') }}
+    </div>
+    {% for pr in ag.prontuarios %}
+    <div class="mb-3">
+        {% if pr.conteudo and pr.conteudo.startswith('<') %}
+        <div class="rich-content text-base">{{ pr.conteudo | sanitize_html | safe }}</div>
+        {% else %}
+        <pre class="content-viewer">{{ pr.conteudo }}</pre>
+        {% endif %}
+        {% if pr.assinado %}
+        <span class="badge badge-success">Assinado em {{ pr.assinado_em | utc_local | fmt_data }}</span>
+        {% else %}
+        <span class="badge badge-warning">Não assinado</span>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% if ag.servicos or ag.profissional_nome %}
+    <div class="text-sm text-muted mt-2">
+        {% if ag.servicos %}
+        {{ ag.servicos | map(attribute='descricao') | join(', ') }}
+        {% endif %}
+    </div>
+    {% if ag.profissional_nome %}
+    <div class="text-sm text-muted mt-1">
+        {{ ag.profissional_nome }}{% if ag.especialidade %} — {{ ag.especialidade }}{% endif %}{% if ag.identidade %} ({{ ag.identidade }}){% endif %}
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endfor %}
+{% set _pag_url     = "/pacientes/" ~ paciente_id ~ "/perfil-clinico/evolucao/buscar" %}
+{% set _pag_target  = "#tabela-evolucao" %}
+{% set _pag_include = "#form-filtros-evolucao" %}
+{% set _pag_q = busca | default('') %}
+{% set paginacao = paginacao_evolucao %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma evolução registrada.</div>
+{% endif %}

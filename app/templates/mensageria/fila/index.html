@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Fila de Mensagens{% endblock %}
+{% block content %}
+{% set _ret_pairs = [("ret_page", paginacao.pagina), ("ret_page_size", paginacao.por_pagina)] %}
+{% if q %}{% set _ = _ret_pairs.append(("ret_q", q)) %}{% endif %}
+{% if q_profissional %}{% set _ = _ret_pairs.append(("ret_q_profissional", q_profissional)) %}{% endif %}
+{% for s in status_selecionados | default([]) %}{% set _ = _ret_pairs.append(("ret_status", s)) %}{% endfor %}
+{% if status_tocado %}{% set _ = _ret_pairs.append(("ret_status_tocado", "1")) %}{% endif %}
+{% if data_inicio %}{% set _ = _ret_pairs.append(("ret_data_inicio", data_inicio)) %}{% endif %}
+{% if data_fim %}{% set _ = _ret_pairs.append(("ret_data_fim", data_fim)) %}{% endif %}
+{% set _ret_qs = _ret_pairs | urlencode %}
+{% call ui.page_header("Mensagens") %}
+    <a href="/mensageria/chat" class="btn btn-ghost">Chat</a>
+    <a href="/whatsapp" class="btn btn-ghost"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+    <a href="/mensageria/templates/" class="btn btn-ghost">Modelos</a>
+    <a href="/mensageria/audit-log/" class="btn btn-ghost">Auditoria</a>
+    <a href="/mensageria/optin/" class="btn btn-ghost">Consentimentos</a>
+    <a href="/mensageria/mensagens-recebidas/" class="btn btn-ghost">Mensagens Recebidas</a>
+    <a href="/mensageria/fila/nova?{{ _ret_qs }}" class="btn btn-primary">+ Nova mensagem</a>
+{% endcall %}
+
+<div class="card">
+    {{ ui.filter_bar(
+        form_id="form-filtros",
+        hx_get="/mensageria/fila/buscar",
+        hx_target="#lista-fila",
+        indicator_id="busca-indicador",
+        clear="#pag-atual, #data-inicio, #data-fim, #busca-q-profissional, #busca-q",
+        extra_hidden_fields=[
+            {"name": "page", "id": "pag-atual", "value": paginacao.pagina},
+        ],
+        text_fields=[
+            {"name": "q", "id": "busca-q", "label": "Destinatário",
+             "placeholder": "Buscar por nome...", "value": q},
+            {"name": "q_profissional", "id": "busca-q-profissional", "label": "Profissional",
+             "placeholder": "Buscar por nome ou registro...", "value": q_profissional},
+        ],
+        status_chips=[
+            ("pendente", "Pendente"), ("processando", "Processando"), ("enviado", "Enviado"),
+            ("falhou", "Falhou"), ("cancelado", "Cancelado"),
+        ],
+        status_selecionados=status_selecionados,
+        status_tocado=status_tocado,
+        data_inicio=data_inicio,
+        data_fim=data_fim,
+        date_inicio_label="Data inicial",
+        date_fim_label="Data final",
+    ) }}
+
+    <div id="lista-fila"
+        aria-live="polite" aria-atomic="false"
+        hx-get="/mensageria/fila/buscar"
+        hx-trigger="pollVisivel" data-poll-visivel="30s"
+        hx-include="#form-filtros, [name='page_size']"
+        hx-target="#lista-fila"
+        hx-swap="innerHTML">
+        {% include "partials/mensageria/lista.html" %}
+    </div>
+</div>
+
+<div id="modal-cancelar-msg" class="modal-overlay"
+     data-modal-close="modal-cancelar-msg">
+    <div class="modal-box">
+        <h3>Cancelar mensagem</h3>
+        <p>A mensagem será marcada como cancelada e não será enviada. Esta ação não pode ser desfeita.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" type="button" data-modal-close="modal-cancelar-msg">Voltar</button>
+            <button id="btn-confirmar-cancelar-msg" class="btn btn-danger" type="button">Cancelar mensagem</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/mensageria-fila.js?v={{ _sv }}"></script>
+{% endblock %}

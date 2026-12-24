@@ -1,0 +1,50 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% import "partials/_macros/visualizador.html" as vis %}
+{% call ui.tabela_ou_vazio(anexos, "Nenhum anexo direto vinculado.") %}
+        <thead>
+            <tr>
+                <th>Data de Aquisição</th>
+                <th>Arquivo</th>
+                <th class="w-100">Tipo</th>
+                <th class="w-90 text-right">Tamanho</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in anexos %}
+            <tr>
+                <td>
+                    <form hx-post="/pacientes/{{ paciente_id }}/anexos/{{ a.id }}/editar-data"
+                          hx-target="#anexos-paciente-container"
+                          hx-swap="innerHTML"
+                          hx-indicator="#ind-anexo-data-{{ a.id }}"
+                          hx-disabled-elt="find button[type='submit']"
+                          class="flex gap-1 items-center m-0">
+                        <input type="date" name="data_aquisicao" value="{{ a.data_aquisicao }}"
+                               class="w-140" aria-label="Data de aquisição de {{ a.nome_arquivo_original | e }}">
+                        <button type="submit" class="btn btn-ghost btn-sm">Salvar</button>
+                        <span id="ind-anexo-data-{{ a.id }}" class="htmx-indicator text-xs text-muted">Salvando…</span>
+                    </form>
+                </td>
+                <td>{{ a.nome_arquivo_original | e }}</td>
+                <td><span class="badge badge-muted">{{ a.mime_type | fmt_mime }}</span></td>
+                <td class="text-right">{{ a.tamanho_bytes | fmt_bytes }}</td>
+                <td>
+                    <div class="table-actions">
+                        {% set _base = "/pacientes/" ~ paciente_id ~ "/anexos/" ~ a.id %}
+                        {{ vis.botao_visualizar(a.mime_type, _base ~ "/preview", _base ~ "/baixar", a.nome_arquivo_original, a.data_aquisicao | fmt_data) }}
+                        <a href="/pacientes/{{ paciente_id }}/anexos/{{ a.id }}/baixar"
+                           class="btn btn-ghost btn-sm"
+                           download>Baixar</a>
+                        <button class="btn btn-danger btn-sm"
+                                data-action="open-remover-anexo-pac"
+                                data-remove-url="/pacientes/{{ paciente_id }}/anexos/{{ a.id }}"
+                                data-nome="{{ a.nome_arquivo_original | e }}">
+                            Remover
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+{% endcall %}

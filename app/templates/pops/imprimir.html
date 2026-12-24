@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Imprimir POP{% endblock %}
+{% block extra_head %}
+<link href="/static/vendor/quill/quill.snow.min.css?v={{ _sv }}" rel="stylesheet">
+<link href="/static/vendor/quill-table-better/quill-table-better.css?v={{ _sv }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+{% call ui.page_header("Imprimir: " ~ modelo.titulo) %}<a href="{{ cancel_url }}" class="btn btn-ghost">← Voltar</a>{% endcall %}
+
+<div class="card">
+    <form id="form-modelo" method="post" action="/pops/{{ modelo.id }}/pdf" target="_blank">
+        <div class="form-group">
+            <label for="conteudo">Conteúdo (ajuste pontual antes de gerar o PDF — nada é salvo no catálogo)</label>
+            <div id="editor-quill" class="editor-quill-sm" data-contexto-imagem="pop_modelos" data-imagem-max-bytes="{{ LIMITES_ANEXOS.max_arquivo }}"></div>
+            <textarea id="conteudo" name="conteudo" class="hidden">{{ conteudo_interpolado | sanitize_html }}</textarea>
+        </div>
+        <div class="form-actions">
+            <a href="{{ cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Gerar PDF</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+{# noqa: H18 -- mesmos scripts do editor de texto de pops/form.html; partial não pode carregar script (H5) #}
+<script src="/static/vendor/quill/quill.min.js?v={{ _sv }}"></script>
+<script src="/static/vendor/quill-resize-module/quill-resize-module.min.js?v={{ _sv }}"></script>
+<script src="/static/vendor/quill-table-better/quill-table-better.js?v={{ _sv }}"></script>
+<script src="/static/js/pages/quill-editor.js?v={{ _sv }}"></script>
+{% endblock %}

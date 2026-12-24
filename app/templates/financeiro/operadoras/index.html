@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Operadoras{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Operadoras") %}
+    <a href="/financeiro/" class="btn btn-ghost">← Voltar</a>
+    {{ ui.link_novo("link-novo-operadora", "/financeiro/operadoras/nova", "+ Nova operadora", paginacao, q=q) }}
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Operadora salva com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar flex gap-2">
+        <label for="busca" class="sr-only">Buscar operadora</label>
+        <input type="search" id="busca" placeholder="Buscar por nome..."
+            aria-label="Buscar operadora"
+            hx-get="/financeiro/operadoras/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-operadoras"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}"
+            class="flex-1">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-operadoras" aria-live="polite">
+        {% include "partials/financeiro/operadoras/lista.html" %}
+    </div>
+</div>
+{% endblock %}

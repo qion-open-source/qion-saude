@@ -1,0 +1,22 @@
+{% if servicos %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Código</th><th>Descrição</th><th>Situação</th><th>Agenda</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for s in servicos %}
+            {% include "partials/servicos/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/servicos/buscar" %}
+{% set _pag_target = "#tabela-servicos" %}
+{% set _pag_include = "#busca" %}
+{% set _pag_base_url = "/servicos/" %}
+{% set _pag_q = q | default('') %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum serviço encontrado.</div>
+{% endif %}

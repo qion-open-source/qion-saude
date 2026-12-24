@@ -1,0 +1,12 @@
+{% if orgaos %}
+<div class="dropdown-panel">
+    {% for o in orgaos %}
+    <button type="button"
+            class="dropdown-item"
+            data-valor="{{ o }}"
+            data-acao="selecionarOrgaoFiltroPops" data-acao-com-elemento>
+        <strong>{{ o }}</strong>
+    </button>
+    {% endfor %}
+</div>
+{% endif %}

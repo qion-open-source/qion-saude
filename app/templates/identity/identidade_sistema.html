@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Identidade do sistema{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Identidade do sistema") %}<a href="/identity/configuracoes" class="btn btn-ghost">← Voltar</a>{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Alterações salvas com sucesso.</div>
+{% endif %}
+
+<div class="card" id="identidade-nome">
+    <div class="section-title">Nome do sistema</div>
+    <p class="text-muted">Aparece nas telas, nos e-mails, nas mensagens de WhatsApp, nos PDFs e no motivo da assinatura digital. Documentos já emitidos ficam com o nome antigo.</p>
+    <form method="post" action="/identity/configuracoes/identidade" class="mt-3">
+        {% if erro_nome %}
+        <div class="alert alert-error">{{ erro_nome }}</div>
+        {% endif %}
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="nome_sistema">Nome do sistema</label>
+                <input type="text" id="nome_sistema" name="nome" value="{{ nome_campo }}" maxlength="20" required>
+                <span class="form-hint">De 2 a 20 caracteres. Acima de 12, o nome aparece cortado no menu lateral e no ícone instalado no celular.</span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a href="/identity/configuracoes" class="btn btn-ghost">Cancelar</a>
+            {% if nome_tela %}
+            <button type="submit" name="acao" value="restaurar" class="btn btn-ghost" formnovalidate>Restaurar padrão ({{ nome_instalacao() }})</button>
+            {% endif %}
+            <button type="submit" name="acao" value="salvar" class="btn btn-primary">Salvar nome</button>
+        </div>
+    </form>
+</div>
+
+<div class="card mt-4" id="identidade-imagens">
+    <div class="section-title">Imagens da marca</div>
+    <p class="text-muted">O ícone aparece no menu lateral, na barra do celular, na aba do navegador e no sistema instalado; o logotipo, nas telas de acesso. No iPhone, quem já instalou o sistema na tela inicial só vê o ícone novo depois de remover e instalar de novo.</p>
+    <form method="post" action="/identity/configuracoes/identidade/imagens" enctype="multipart/form-data" class="mt-3">
+        {% if erro_imagens %}
+        <div class="alert alert-error">{{ erro_imagens }}</div>
+        {% endif %}
+        <div class="identidade-imagens">
+            <div class="identidade-imagem">
+                <div class="identidade-imagem-titulo">Ícone (quadrado)</div>
+                <div class="identidade-imagem-atual">
+                    <img src="/static/img/marca/icone.png?v={{ marca_v() }}" alt="Ícone atual" width="48" height="48">
+                    <span class="identidade-imagem-arquivo">{{ arquivos.icone or 'Imagem da instalação' }}</span>
+                </div>
+                <label for="marca_icone" id="dropzone-marca-icone" class="dropzone"
+                       data-dropzone-single data-dropzone-nome="dropzone-marca-icone-nome" data-dropzone-btn="btn-ver-previa"
+                       data-dropzone-max-bytes="{{ LIMITES_ARQUIVO_UNICO.imagem }}">
+                    <i class="fa-solid fa-image dropzone-icon"></i>
+                    <span class="dropzone-label">{{ 'Substituir ícone' if arquivos.icone else 'Enviar ícone' }}: arraste a imagem aqui ou clique para selecionar</span>
+                    <span class="dropzone-hint">PNG, JPEG ou WebP — máximo 2&nbsp;MB, com pelo menos 512 × 512 pixels</span>
+                    <span id="dropzone-marca-icone-nome" class="dropzone-nome d-none"></span>
+                </label>
+                <input type="file" id="marca_icone" name="icone" accept="image/png,image/jpeg,image/webp" class="d-none">
+            </div>
+            <div class="identidade-imagem">
+                <div class="identidade-imagem-titulo">Logotipo (horizontal)</div>
+                <div class="identidade-imagem-atual">
+                    <img src="/static/img/marca/logo.png?v={{ marca_v() }}" alt="Logotipo atual" class="identidade-imagem-logo" height="48">
+                    <span class="identidade-imagem-arquivo">{{ arquivos.logo or 'Imagem da instalação' }}</span>
+                </div>
+                <label for="marca_logo" id="dropzone-marca-logo" class="dropzone"
+                       data-dropzone-single data-dropzone-nome="dropzone-marca-logo-nome" data-dropzone-btn="btn-ver-previa"
+                       data-dropzone-max-bytes="{{ LIMITES_ARQUIVO_UNICO.imagem }}">
+                    <i class="fa-solid fa-image dropzone-icon"></i>
+                    <span class="dropzone-label">{{ 'Substituir logotipo' if arquivos.logo else 'Enviar logotipo' }}: arraste a imagem aqui ou clique para selecionar</span>
+                    <span class="dropzone-hint">PNG, JPEG ou WebP — máximo 2&nbsp;MB, com pelo menos 80 pixels de altura e de 2 a 5 vezes mais largo que alto</span>
+                    <span id="dropzone-marca-logo-nome" class="dropzone-nome d-none"></span>
+                </label>
+                <input type="file" id="marca_logo" name="logo" accept="image/png,image/jpeg,image/webp" class="d-none">
+            </div>
+        </div>
+        <div class="form-actions">
+            {% if imagens_tela %}
+            <button type="submit" name="acao" value="restaurar" class="btn btn-ghost" formnovalidate>Restaurar padrão (imagens da instalação)</button>
+            {% endif %}
+            <button type="submit" name="acao" value="enviar" class="btn btn-secondary" id="btn-ver-previa" disabled>Ver prévia</button>
+        </div>
+    </form>
+</div>
+
+{% if previa %}
+<div class="card mt-4" id="identidade-previa">
+    <div class="section-title">Prévia</div>
+    <p class="text-muted">Confira como as imagens ficam antes de aplicar. Ícone: {{ previa_arquivos.icone or 'sem mudança' }}. Logotipo: {{ previa_arquivos.logo or 'sem mudança' }}.</p>
+    <div class="identidade-previa">
+        <div class="identidade-previa-item">
+            <span class="identidade-previa-rotulo">Menu lateral</span>
+            <div class="identidade-previa-escura">
+                <img src="/identity/configuracoes/identidade/previa/icone.png" alt="" class="sb-logo-img" width="20" height="20">
+                <span>{{ nome_sistema() }}</span>
+            </div>
+        </div>
+        <div class="identidade-previa-item">
+            <span class="identidade-previa-rotulo">Tela de acesso</span>
+            <div class="identidade-previa-clara identidade-previa-acesso">
+                <img src="/identity/configuracoes/identidade/previa/logo.png" alt="" class="identidade-previa-logo" height="40">
+            </div>
+        </div>
+        <div class="identidade-previa-item">
+            <span class="identidade-previa-rotulo">Barra do celular</span>
+            <div class="identidade-previa-escura">
+                <img src="/identity/configuracoes/identidade/previa/icone.png" alt="" class="mob-topbar-logo-img" width="20" height="20">
+                <span>{{ nome_sistema() }}</span>
+            </div>
+        </div>
+        <div class="identidade-previa-item">
+            <span class="identidade-previa-rotulo">Aba do navegador</span>
+            <div class="identidade-previa-clara identidade-previa-aba">
+                <img src="/identity/configuracoes/identidade/previa/favicon.png" alt="" width="16" height="16">
+                <span class="identidade-previa-texto">{{ nome_sistema() }} — Gestão de Atendimentos</span>
+            </div>
+        </div>
+        <div class="identidade-previa-item">
+            <span class="identidade-previa-rotulo">Linha do PDF</span>
+            <div class="identidade-previa-clara identidade-previa-pdf">
+                <span>Documento gerado eletronicamente pelo Sistema {{ nome_sistema() }}.</span>
+            </div>
+        </div>
+    </div>
+    <form method="post" action="/identity/configuracoes/identidade/imagens" class="mt-4">
+        <div class="form-actions">
+            <button type="submit" name="acao" value="descartar" class="btn btn-ghost">Descartar</button>
+            <button type="submit" name="acao" value="aplicar" class="btn btn-primary">Aplicar</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

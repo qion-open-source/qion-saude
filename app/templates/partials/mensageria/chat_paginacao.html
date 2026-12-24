@@ -1,0 +1,26 @@
+{# Paginação compacta da lista de conversas (coluna de 320px) — versão dedicada
+   de partials/paginacao.html: só anterior/próxima + "X / Y", sem "Mostrando
+   X–Y de N registros" (não cabe na largura da sidebar). Variáveis esperadas:
+   paginacao, _pag_url, _pag_target, _pag_include, _pag_base_url (opcional),
+   _pag_q (opcional). #}
+{% if paginacao is defined and paginacao.total > 0 %}
+{% set _inicio = paginacao.offset + 1 %}
+{% set _push = _pag_base_url is defined %}
+{% if _push %}
+{% set _qs = ("&q=" ~ (_pag_q | urlencode)) if (_pag_q is defined and _pag_q) else "" %}
+{% set _qs = _qs ~ "&page_size=" ~ paginacao.por_pagina %}
+{% endif %}
+{% set _pag_tamanho_id = "pag-tamanho-" ~ (_pag_target | replace('#','')) %}
+<div class="chat-paginacao">
+    <select id="{{ _pag_tamanho_id }}" name="page_size" class="pag-tamanho pag-tamanho-compacta"
+        aria-label="Itens por página"
+        data-primeiro-visivel="{{ _inicio }}"
+        hx-get="{{ _pag_url }}" hx-target="{{ _pag_target }}" hx-include="{{ _pag_include }}"
+        hx-trigger="change">
+        {% for opcao in PAGE_SIZE_OPCOES %}
+        <option value="{{ opcao }}" {% if paginacao.por_pagina == opcao %}selected{% endif %}>{{ opcao }}</option>
+        {% endfor %}
+    </select>
+    {% include "partials/paginacao_prev_next.html" %}
+</div>
+{% endif %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Horários de Atendimento{% endblock %}
+
+{% block content %}
+{% if usuario_alvo %}
+{{ ui.page_header("Horários de Atendimento", subtitulo=usuario_alvo.nome_completo) }}
+{% else %}
+{{ ui.page_header("Horários de Atendimento") }}
+{% endif %}
+
+{% if pendencia == "agendamento" %}
+<div class="alert alert-error">Para utilizar a agenda é necessário cadastrar seus dados profissionais e ao menos um horário de atendimento.</div>
+{% endif %}
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Horários salvos com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <form method="post" action="/identity/horarios{% if usuario_alvo %}?alvo_usuario_id={{ alvo_usuario_id }}{% endif %}" data-validate="false">
+        {% if usuario_alvo %}
+        <input type="hidden" name="alvo_usuario_id" value="{{ alvo_usuario_id }}">
+        {% endif %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Ativo</th>
+                    <th>Dia</th>
+                    <th>Início</th>
+                    <th>Fim</th>
+                    <th>Duração padrão (min)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set dias = ['', 'Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'] %}
+                {% for dia_num in range(1, 8) %}
+                {% set h = horarios | selectattr('dia_semana', 'equalto', dia_num) | first | default(None) %}
+                {% set dia_ativo = (h.ativo if h is not none and h.ativo is defined else true) | int != 0 %}
+                <tr>
+                    <td class="text-center">
+                        <input type="hidden" name="ativo_{{ dia_num }}" value="0">
+                        <input type="checkbox" name="ativo_{{ dia_num }}" value="1"
+                            {% if dia_ativo %}checked{% endif %}
+                            data-ao-mudar="toggleCamposHorario" data-acao-com-elemento>
+                    </td>
+                    <td>{{ dias[dia_num] }}</td>
+                    <td>
+                        <input type="hidden" name="dia_semana" value="{{ dia_num }}">
+                        <input type="time" name="hora_inicio" value="{{ h.hora_inicio if h else '08:00' }}"
+                            {% if not dia_ativo %}disabled{% endif %} required class="w-120">
+                    </td>
+                    <td>
+                        <input type="time" name="hora_fim" value="{{ h.hora_fim if h else '18:00' }}"
+                            {% if not dia_ativo %}disabled{% endif %} required class="w-120">
+                    </td>
+                    <td>
+                        <input type="number" name="duracao_padrao_minutos"
+                            value="{{ h.duracao_padrao_minutos if h else 30 }}"
+                            {% if not dia_ativo %}disabled{% endif %}
+                            required min="10" max="240" class="w-80">
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="form-hint mt-2">
+            Dias desmarcados não geram slots de agendamento. Agendamentos já existentes nesses dias não são cancelados automaticamente.
+        </p>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Salvar horários</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/identity-horarios.js?v={{ _sv }}"></script>
+{% endblock %}

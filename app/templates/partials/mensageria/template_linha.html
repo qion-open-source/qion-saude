@@ -1,0 +1,66 @@
+{# Variável esperada: t (dict com id, nome, idioma, categoria, status, finalidade,
+   sincronizado_em, variaveis_count, opcoes_finalidade, tem_finalidade_compativel, pode_excluir —
+   montado por app/routers/mensageria.py:_linha_template_contexto) #}
+<tr id="template-row-{{ t.id }}">
+    <td><strong>{{ t.nome }}</strong></td>
+    <td>{{ t.idioma }}</td>
+    <td>{{ t.categoria | title }}</td>
+    <td>
+        {% if t.status == 'APPROVED' %}
+        <span class="badge badge-success">Aprovado</span>
+        {% elif t.status == 'PENDING' %}
+        <span class="badge badge-info">Pendente</span>
+        {% elif t.status == 'REJECTED' %}
+        <span class="badge badge-danger">Rejeitado</span>
+        {% elif t.status == 'PAUSED' %}
+        <span class="badge badge-warning">Pausado</span>
+        {% else %}
+        <span class="badge badge-muted">{{ t.status }}</span> {# noqa: H6b — status da API WhatsApp (APPROVED/PENDING/etc.), sem mapeamento no fmt_status #}
+        {% endif %}
+    </td>
+    <td>
+        {% if t.status == 'APPROVED' %}
+        {{ t.variaveis_count }}
+        {% else %}
+        <span class="text-muted">—</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if t.status == 'APPROVED' %}
+        <select
+            hx-post="/mensageria/templates/{{ t.id }}/finalidade"
+            hx-trigger="change"
+            hx-target="#templates-lista"
+            hx-swap="innerHTML"
+            hx-include="this"
+            hx-disabled-elt="this"
+            hx-indicator="#ind-template-finalidade-{{ t.id }}"
+            name="finalidade">
+            <option value="" {% if not t.finalidade %}selected{% endif %}>(nenhuma)</option>
+            {% for opc in t.opcoes_finalidade %}
+            <option value="{{ opc.chave }}"
+                {% if opc.selected %}selected{% endif %}
+                {% if opc.disabled %}disabled{% endif %}>
+                {{ opc.label }}
+            </option>
+            {% endfor %}
+        </select>
+        <span id="ind-template-finalidade-{{ t.id }}" class="htmx-indicator text-xs text-muted">Salvando…</span>
+        {% if not t.tem_finalidade_compativel %}
+        <p class="form-hint text-muted">Nenhuma finalidade compatível com {{ t.variaveis_count }} variável(is) no corpo — ajuste o modelo no Meta Business Manager.</p>
+        {% endif %}
+        {% else %}
+        <span class="text-muted text-sm">—</span>
+        {% endif %}
+    </td>
+    <td class="text-muted">{{ t.sincronizado_em | utc_local | fmt_dt }}</td>
+    <td>
+        {% if t.pode_excluir %}
+        <button type="button" class="btn btn-danger btn-sm"
+            data-action="open-excluir-template"
+            data-excluir-url="/mensageria/templates/{{ t.id }}/excluir"
+            data-alvo="#templates-lista"
+            data-nome="{{ t.nome }} ({{ t.idioma }})">Excluir</button>
+        {% endif %}
+    </td>
+</tr>

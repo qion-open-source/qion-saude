@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Mensagens Recebidas{% endblock %}
+{% block content %}
+{% call ui.page_header("Mensagens Recebidas") %}
+    <a href="/mensageria/fila" class="btn btn-ghost">← Voltar</a>
+    <a href="/mensageria/chat" class="btn btn-ghost">Chat</a>
+{% endcall %}
+
+<div class="card">
+    <p class="text-muted mb-4 text-sm">
+        O campo de conteúdo exibe apenas o texto extraído. O payload completo é cifrado e armazenado conforme a LGPD.
+    </p>
+    <form id="form-filtros-recebidas" class="filter-bar">
+        <input type="hidden" name="page" value="{{ paginacao.pagina }}">
+
+        <div>
+            <label class="filter-label" for="recebidas-data-inicio">Data inicial</label>
+            <input type="date" name="data_inicio" id="recebidas-data-inicio" value="{{ data_inicio }}"
+                hx-get="/mensageria/mensagens-recebidas/buscar"
+                hx-trigger="change"
+                hx-target="#mensagens-recebidas-lista"
+                hx-include="#form-filtros-recebidas, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <div>
+            <label class="filter-label" for="recebidas-data-fim">Data final</label>
+            <input type="date" name="data_fim" id="recebidas-data-fim" value="{{ data_fim }}"
+                hx-get="/mensageria/mensagens-recebidas/buscar"
+                hx-trigger="change"
+                hx-target="#mensagens-recebidas-lista"
+                hx-include="#form-filtros-recebidas, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <button type="button" class="btn btn-ghost self-end" data-clear="#recebidas-data-inicio, #recebidas-data-fim" aria-label="Limpar filtros">
+            Limpar
+        </button>
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+    </form>
+
+    <div id="mensagens-recebidas-lista" aria-live="polite">
+        {% include "partials/mensageria/mensagens_recebidas_lista.html" %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}{% endblock %}

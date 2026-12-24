@@ -1,0 +1,76 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% if grupos %}
+<p class="text-muted text-sm mb-2">
+    {{ paginacao.total }} {% if paginacao.total == 1 %}arquivo encontrado{% else %}arquivos encontrados{% endif %}
+</p>
+<div class="galeria-timeline">
+    {% for dia in grupos %}
+    {% for sub in dia.subgrupos %}
+    <div class="galeria-group">
+        <div class="galeria-group-header">
+            {% if sub.tipo == 'agendamento' %}
+            {% set _servicos_nomes = sub.servicos | map(attribute='descricao') | list %}
+            <span class="fw-semibold">{{ sub.data_referencia | fmt_dt }}</span>
+            {% if _servicos_nomes %}
+            <span class="text-muted text-sm">
+                {{ _servicos_nomes[:2] | join(', ') }}{% if _servicos_nomes | length > 2 %} +{{ _servicos_nomes | length - 2 }}{% endif %}
+            </span>
+            {% endif %}
+            {% else %}
+            <span class="fw-semibold">{{ dia.data | fmt_data }}</span>
+            <span class="badge badge-muted text-xs">Anexo direto</span>
+            <span class="text-muted text-sm">{{ sub.profissional_nome or '—' }}</span>
+            {% endif %}
+        </div>
+        <div class="galeria-grid">
+            {% for img in sub.imagens %}
+            {% if img.origem == 'agendamento' %}
+            {% set _src = "/atendimento/" ~ img.agendamento_id ~ "/anexos/" ~ img.id ~ "/preview" %}
+            {% set _download = "/atendimento/" ~ img.agendamento_id ~ "/anexos/" ~ img.id ~ "/baixar" %}
+            {% else %}
+            {% set _src = "/pacientes/" ~ paciente_id ~ "/anexos/" ~ img.id ~ "/preview" %}
+            {% set _download = "/pacientes/" ~ paciente_id ~ "/anexos/" ~ img.id ~ "/baixar" %}
+            {% endif %}
+            {% set _tipo = {'application/pdf': 'pdf', 'video/mp4': 'video'}.get(img.mime_type, 'imagem') %}
+            <button type="button" class="galeria-thumb" role="img"
+                    data-galeria-thumb
+                    data-galeria-tipo="{{ _tipo }}"
+                    data-galeria-src="{{ _src }}"
+                    data-galeria-download="{{ _download }}"
+                    data-galeria-nome="{{ img.nome_arquivo_original }}"
+                    data-galeria-data="{{ img.data_referencia | fmt_dt }}"
+                    {% if img.pode_abrir_agendamento %}data-galeria-agendamento="{{ img.agendamento_id }}"{% endif %}
+                    aria-label="Abrir {{ img.nome_arquivo_original }}">
+                {% if img.mime_type == 'application/pdf' %}
+                <span class="galeria-thumb-pdf">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+                    <span class="galeria-thumb-pdf-nome">{{ img.nome_arquivo_original }}</span>
+                </span>
+                {% elif img.mime_type == 'video/mp4' %}
+                <span class="galeria-thumb-pdf galeria-thumb-video">
+                    <i class="fa-solid fa-file-video" aria-hidden="true"></i>
+                    <span class="galeria-thumb-pdf-nome">{{ img.nome_arquivo_original }}</span>
+                </span>
+                {% else %}
+                <img src="{{ _src }}"
+                     alt="{{ img.nome_arquivo_original }}"
+                     loading="lazy"
+                     class="galeria-img">
+                {% endif %}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+</div>
+{% set _pag_url    = "/pacientes/" ~ paciente_id ~ "/perfil-clinico/galeria/buscar" %}
+{% set _pag_target = "#galeria-conteudo" %}
+{% set _pag_include = "#form-filtros-galeria" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">
+    Nenhum arquivo encontrado.
+    <p class="hint-text">Anexe fotos, exames de imagem, PDFs ou vídeos (.mp4) pela tela de atendimento ou pelo cadastro do paciente.</p>
+</div>
+{% endif %}

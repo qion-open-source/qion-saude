@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{% if evento %}Editar Evento{% else %}Novo Evento{% endif %}{% endblock %}
+
+{% block content %}
+{% if ret_page %}
+{% set _cancel_url = "/calendario/?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&q=" ~ (ret_q | urlencode) if ret_q else "") ~ (("&_anchor=cal-row-" ~ evento.id) if evento else "") %}
+{% else %}
+{% set _cancel_url = "/calendario/" %}
+{% endif %}
+{% call ui.page_header("Editar Evento" if evento else "Novo Evento") %}<a href="{{ _cancel_url }}" class="btn btn-ghost">← Voltar</a>{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+{% set _tipo = evento.tipo if evento else (tipo | default('PONTUAL')) %}
+{% set _padrao = evento.padrao if evento else (padrao | default('')) %}
+{% set _data = '' %}
+{% if evento and (erro or evento.tipo == 'PONTUAL') %}{% set _data = evento.data_programada %}{% elif not evento %}{% set _data = data_programada | default('') %}{% endif %}
+
+<div class="card">
+    <form method="post" action="{% if evento %}/calendario/{{ evento.id }}/editar{% else %}/calendario/novo{% endif %}">
+        <input type="hidden" name="ret_page" value="{{ ret_page | default(0) }}">
+        <input type="hidden" name="ret_q" value="{{ ret_q | default('') }}">
+        <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+        <div class="form-group">
+            <label class="required" for="titulo">Título</label>
+            <input type="text" id="titulo" name="titulo"
+                value="{{ evento.titulo if evento else titulo|default('') }}" required>
+            <span class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="required" for="tipo">Tipo</label>
+            <select id="tipo" name="tipo" data-ao-mudar="cal_atualizarCampos">
+                <option value="PONTUAL" {% if _tipo == 'PONTUAL' %}selected{% endif %}>Pontual — data específica</option>
+                <option value="FIXO" {% if _tipo == 'FIXO' %}selected{% endif %}>Fixo — repete todo ano (ex: Natal)</option>
+                <option value="MOVEL" {% if _tipo == 'MOVEL' %}selected{% endif %}>Móvel — baseado na Páscoa</option>
+            </select>
+        </div>
+
+        <div id="cal-group-data" class="form-group">
+            <label class="required" for="data_programada">Data</label>
+            <input type="date" id="data_programada" name="data_programada"
+                value="{{ _data }}" class="max-w-200">
+            <span class="error-msg"></span>
+        </div>
+
+        <div id="cal-group-padrao" class="form-group hidden">
+            <label class="required" id="cal-padrao-label" for="padrao">Padrão</label>
+            <input type="text" id="padrao" name="padrao"
+                value="{{ _padrao }}" class="max-w-220">
+            <small id="cal-padrao-hint" class="field-hint"></small>
+            <span class="error-msg"></span>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ _cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/calendario-form.js?v={{ _sv }}"></script>
+{% endblock %}

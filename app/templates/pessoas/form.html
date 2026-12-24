@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{% if pessoa %}Editar Pessoa{% else %}Nova Pessoa{% endif %}{% endblock %}
+
+{% block content %}
+{% if ret_page %}
+{% set _cancel_url = "/pessoas/?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&q=" ~ (ret_q | urlencode) if ret_q else "") ~ (("&_anchor=pessoa-row-" ~ pessoa.id) if pessoa else "") %}
+{% elif pessoa %}
+{% set _cancel_url = "/pessoas/" ~ pessoa.id %}
+{% else %}
+{% set _cancel_url = "/pessoas/" %}
+{% endif %}
+{% call ui.page_header("Editar Pessoa" if pessoa else "Nova Pessoa") %}
+    <a href="{{ _cancel_url }}" class="btn btn-ghost">← Voltar</a>
+    {% if pessoa %}
+    <button class="btn btn-ghost"
+            hx-get="/pessoas/{{ pessoa.id }}/optin-widget"
+            hx-target="#modal-optin-corpo"
+            hx-swap="innerHTML">
+        WhatsApp
+        {% if optin_status and optin_status.optin == 1 %}
+        <span class="badge badge-success ml-1 text-xs">ativo</span>
+        {% elif optin_status and optin_status.optin == 0 %}
+        <span class="badge badge-warning ml-1 text-xs">revogado</span>
+        {% endif %}
+    </button>
+    {% endif %}
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+<div class="card">
+    <form method="post" action="{% if pessoa %}/pessoas/{{ pessoa.id }}/editar{% else %}/pessoas/novo{% endif %}">
+        <input type="hidden" name="ret_page" value="{{ ret_page | default(0) }}">
+        <input type="hidden" name="ret_q" value="{{ ret_q | default('') }}">
+        <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+        <div class="section-title">Dados Pessoais</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="nome_completo">Nome completo</label>
+                <input type="text" id="nome_completo" name="nome_completo" class="text-uppercase"
+                    value="{{ pessoa.nome_completo if pessoa else dados.get('nome_completo', '') }}" required>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label for="cpf">CPF</label>
+                <input type="text" id="cpf" name="cpf" data-validate="cpf" placeholder="00000000000"
+                    value="{{ pessoa.cpf if pessoa else dados.get('cpf', '') }}">
+                <span class="error-msg"></span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="data_nascimento">Data de nascimento</label>
+                <input type="date" id="data_nascimento" name="data_nascimento" required
+                    value="{{ pessoa.data_nascimento if pessoa else dados.get('data_nascimento', '') }}">
+            </div>
+            <div class="form-group">
+                <label class="required" for="sexo">Sexo</label>
+                <select id="sexo" name="sexo" required>
+                    <option value="">Não informado</option>
+                    <option value="M" {% if (pessoa and pessoa.sexo == 'M') or dados.get('sexo') == 'M' %}selected{% endif %}>Masculino</option>
+                    <option value="F" {% if (pessoa and pessoa.sexo == 'F') or dados.get('sexo') == 'F' %}selected{% endif %}>Feminino</option>
+                    <option value="X" {% if (pessoa and pessoa.sexo == 'X') or dados.get('sexo') == 'X' %}selected{% endif %}>Outro</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="telefone">Telefone</label>
+                <input type="tel" id="telefone" name="telefone" data-validate="telefone" data-format-phone
+                    placeholder="(DDD) 99999-9999"
+                    value="{{ (pessoa.telefone if pessoa else dados.get('telefone', '')) | fmt_tel }}">
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" data-validate="email"
+                    value="{{ pessoa.email if pessoa else dados.get('email', '') }}">
+                <span class="error-msg"></span>
+            </div>
+        </div>
+        {% if not pessoa %}
+        <div id="aviso-duplicidade" hx-post="/pessoas/possiveis-duplicadas?contexto=pessoa" hx-target="this"
+             hx-params="nome_completo,cpf,data_nascimento,email,telefone"
+             hx-trigger="change from:#nome_completo, change from:#cpf, change from:#data_nascimento, change from:#email, change from:#telefone"
+             hx-include="#nome_completo, #cpf, #data_nascimento, #email, #telefone">
+            {% include "partials/pessoas/aviso_duplicidade.html" %}
+        </div>
+        {% endif %}
+
+        <div class="section-title mt-6">Endereço</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cep">CEP</label>
+                <input type="text" id="cep" name="cep" data-cep value="{{ pessoa.cep if pessoa else dados.get('cep', '') }}" placeholder="00000-000">
+            </div>
+            <div class="form-group">
+                <label for="logradouro">Logradouro</label>
+                <input type="text" id="logradouro" name="logradouro" value="{{ pessoa.logradouro if pessoa else dados.get('logradouro', '') }}">
+            </div>
+        </div>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label for="numero">Número</label>
+                <input type="text" id="numero" name="numero" value="{{ pessoa.numero if pessoa else dados.get('numero', '') }}">
+            </div>
+            <div class="form-group">
+                <label for="complemento">Complemento</label>
+                <input type="text" id="complemento" name="complemento" value="{{ pessoa.complemento if pessoa else dados.get('complemento', '') }}">
+            </div>
+            <div class="form-group">
+                <label for="bairro">Bairro</label>
+                <input type="text" id="bairro" name="bairro" value="{{ pessoa.bairro if pessoa else dados.get('bairro', '') }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" name="cidade" value="{{ pessoa.cidade if pessoa else dados.get('cidade', '') }}">
+            </div>
+            <div class="form-group">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado">
+                    <option value="">Selecione</option>
+                    {% for uf, nome in [('AC','Acre'),('AL','Alagoas'),('AP','Amapá'),('AM','Amazonas'),('BA','Bahia'),('CE','Ceará'),('DF','Distrito Federal'),('ES','Espírito Santo'),('GO','Goiás'),('MA','Maranhão'),('MT','Mato Grosso'),('MS','Mato Grosso do Sul'),('MG','Minas Gerais'),('PA','Pará'),('PB','Paraíba'),('PR','Paraná'),('PE','Pernambuco'),('PI','Piauí'),('RJ','Rio de Janeiro'),('RN','Rio Grande do Norte'),('RS','Rio Grande do Sul'),('RO','Rondônia'),('RR','Roraima'),('SC','Santa Catarina'),('SP','São Paulo'),('SE','Sergipe'),('TO','Tocantins')] %}
+                    <option value="{{ uf }}" {% if (pessoa and pessoa.estado == uf) or dados.get('estado') == uf %}selected{% endif %}>{{ nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ _cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+        {# Depois de "Salvar" no DOM: Enter num campo nunca confirma a duplicidade sozinho. #}
+        {% if pode_confirmar %}
+        <div class="form-actions">
+            <button type="submit" name="confirmar_nova" value="1" class="btn btn-ghost">É outra pessoa — cadastrar mesmo assim</button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% if pessoa %}
+<div id="modal-optin" class="modal-overlay"
+     data-modal-close="modal-optin">
+    <div class="card modal-card-sm p-5">
+        <div id="modal-optin-corpo"
+             data-apos-troca-abrir-modal="modal-optin"></div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

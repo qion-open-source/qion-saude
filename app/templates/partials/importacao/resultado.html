@@ -1,0 +1,41 @@
+{% if resultado.ok %}
+<div class="card">
+
+    <div class="result-header">
+        <i class="fa-solid fa-circle-check text-success"></i>
+        <h2>Importação concluída</h2>
+    </div>
+
+    <div class="grid-2 mb-6">
+        <div class="stat-card stat-card-success">
+            <div class="stat-label">Registros inseridos</div>
+            <div class="stat-value text-success">{{ resultado.inseridos }}</div>
+        </div>
+        <div class="stat-card stat-card-warning">
+            <div class="stat-label">{{ rotulo_atualizados | default("Registros atualizados") }}</div>
+            <div class="stat-value stat-value-warning">{{ resultado.atualizados }}</div>
+        </div>
+    </div>
+
+    {% if resultado.erros %}
+    <div class="mb-6">
+        <p class="section-title mb-3">{{ resultado.erros|length }} linha(s) ignorada(s)</p>
+        {% set erros = resultado.erros %}
+        {% include "partials/importacao/tabela_erros.html" %}
+    </div>
+    {% endif %}
+
+    <div class="flex gap-2 pt-4 border-t">
+        <a href="{{ url_ver }}" class="btn btn-primary">{{ label_ver }}</a>
+        <button class="btn btn-ghost" data-acao="print">Imprimir relatório</button>
+    </div>
+
+</div>
+{% else %}
+<div class="card">
+    <div class="alert alert-error">{{ resultado.motivo }}</div>
+    <div class="mt-4">
+        <button class="btn btn-ghost" data-acao="cancelarImportacao">Tentar novamente</button>
+    </div>
+</div>
+{% endif %}

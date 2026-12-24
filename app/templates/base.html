@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ nome_sistema() }}{% endblock %} — Gestão de Atendimentos</title>
+    <link rel="icon" type="image/png" href="/static/img/marca/favicon.png?v={{ marca_v() }}">
+    <link rel="apple-touch-icon" href="/static/img/marca/icon-192.png?v={{ marca_v() }}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/tokens.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/components.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/layout.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/forms.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/tables.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/utilities.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/sidebar.css?v={{ _sv }}">
+    {# mensageria.css/mensageria-chat.css/wapp-drawer.css são globais (não por
+       extra_head): o painel flutuante do WhatsApp (#global-drawer) pode abrir
+       em qualquer página — ver docs/design_system.md § Arquitetura CSS.
+       mensageria.css entra aqui pelas classes .status-* usadas pelo badge de
+       mensagem (ui.status_badge), que pode aparecer em qualquer tela via o drawer. #}
+    <link rel="stylesheet" href="/static/css/mensageria.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/mensageria-chat.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/wapp-drawer.css?v={{ _sv }}">
+    {# Item 3.43: sem cópia das telas no localStorage; voltar pela seta busca a página no servidor. #}
+    <meta name="htmx-config" content='{"historyCacheSize":0,"allowEval":false}'>
+    <script src="/static/vendor/htmx/htmx.min.js?v={{ _sv }}"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div id="htmx-indicator" class="htmx-indicator"></div>
+<div id="app-root">
+
+    <!-- ── Sidebar ── -->
+    {%- set _ui = ui_state(request) -%}
+    {%- set _papel = papel_atual(request) -%}
+    {%- set _ident = identificacao_atual(request) -%}
+    <aside id="sidebar"{% if _ui.sidebar_collapsed %} class="collapsed"{% endif %}>
+
+        <div class="sb-header">
+            <a href="/atendimento" class="sb-logo" title="{{ nome_sistema() }} — Gestão de Atendimentos">
+                <img src="/static/img/marca/icone.png?v={{ marca_v() }}" alt="{{ nome_sistema() }}" class="sb-logo-img">
+                <span class="sb-label">{{ nome_sistema() }}</span>
+            </a>
+            <button id="sb-toggle" class="sb-toggle" title="Recolher menu" aria-label="Recolher menu">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+        </div>
+
+        <nav class="sb-nav">
+
+            <a href="/atendimento" class="sb-item sb-dashboard" title="Agenda">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span class="sb-label">Agenda</span>
+            </a>
+
+            <!-- Grupo: Atendimento -->
+            <div class="sb-group">
+                <button class="sb-group-header{% if _ui.groups.atendimento %} open{% endif %}" data-group="atendimento" title="Atendimento">
+                    <span class="sb-group-header-inner">
+                        <span class="sb-label">Atendimento</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down sb-chevron sb-label"></i>
+                </button>
+                <div class="sb-group-body{% if not _ui.groups.atendimento %} closed{% endif %}" id="group-atendimento">
+                    <a href="/dashboard" class="sb-item" title="Dashboard">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span class="sb-label">Dashboard</span>
+                    </a>
+                    <a href="/agendamentos" class="sb-item" title="Agendamentos">
+                        <i class="fa-solid fa-list-ul"></i>
+                        <span class="sb-label">Agendamentos</span>
+                    </a>
+                    <a href="/documentos" class="sb-item" title="Documentos">
+                        <i class="fa-solid fa-file-signature"></i>
+                        <span class="sb-label">Documentos</span>
+                    </a>
+                    {% if _papel != 'profissional' %}
+                    <a href="/mensageria/chat" class="sb-item" title="Mensagens">
+                        <i class="fa-solid fa-message"></i>
+                        <span class="sb-label">Mensagens</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Grupo: Financeiro -->
+            {% if _papel != 'profissional' %}
+            <div class="sb-group">
+                <button class="sb-group-header{% if _ui.groups.financeiro %} open{% endif %}" data-group="financeiro" title="Financeiro">
+                    <span class="sb-group-header-inner">
+                        <span class="sb-label">Financeiro</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down sb-chevron sb-label"></i>
+                </button>
+                <div class="sb-group-body{% if not _ui.groups.financeiro %} closed{% endif %}" id="group-financeiro">
+                    <a href="/financeiro/" class="sb-item" title="Painel">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span class="sb-label">Painel</span>
+                    </a>
+                    <a href="/financeiro/transacoes/" class="sb-item" title="Transações">
+                        <i class="fa-solid fa-money-bill-transfer"></i>
+                        <span class="sb-label">Transações</span>
+                    </a>
+                    <a href="/financeiro/lotes/novo" class="sb-item" title="Lote de Convênio">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span class="sb-label">Lote de Convênio</span>
+                    </a>
+                    <a href="/financeiro/comissoes" class="sb-item" title="Comissões">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                        <span class="sb-label">Comissões</span>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Grupo: Cadastros -->
+            {% if _papel != 'profissional' %}
+            <div class="sb-group">
+                <button class="sb-group-header{% if _ui.groups.cadastros %} open{% endif %}" data-group="cadastros" title="Cadastros">
+                    <span class="sb-group-header-inner">
+                        <span class="sb-label">Cadastros</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down sb-chevron sb-label"></i>
+                </button>
+                <div class="sb-group-body{% if not _ui.groups.cadastros %} closed{% endif %}" id="group-cadastros">
+                    <a href="/pessoas" class="sb-item" title="Pessoas">
+                        <i class="fa-solid fa-user-group"></i>
+                        <span class="sb-label">Pessoas</span>
+                    </a>
+                    <a href="/pacientes" class="sb-item" title="Pacientes">
+                        <i class="fa-solid fa-user-clock"></i>
+                        <span class="sb-label">Pacientes</span>
+                    </a>
+                    {% if _papel == 'administrador' %}
+                    <a href="/pessoas-juridicas" class="sb-item" title="Empresas">
+                        <i class="fa-solid fa-house-medical"></i>
+                        <span class="sb-label">Empresas</span>
+                    </a>
+                    {% endif %}
+                    <a href="/financeiro/operadoras/" class="sb-item" title="Operadoras">
+                        <i class="fa-solid fa-briefcase-medical"></i>
+                        <span class="sb-label">Operadoras</span>
+                    </a>
+                    <a href="/servicos" class="sb-item" title="Serviços">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span class="sb-label">Serviços</span>
+                    </a>
+                    <a href="/calendario" class="sb-item" title="Calendário">
+                        <i class="fa-solid fa-calendar-week"></i>
+                        <span class="sb-label">Calendário</span>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Grupo: Modelos -->
+            {% if _papel != 'profissional' %}
+            <div class="sb-group">
+                <button class="sb-group-header{% if _ui.groups.modelos %} open{% endif %}" data-group="modelos" title="Modelos">
+                    <span class="sb-group-header-inner">
+                        <span class="sb-label">Modelos</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down sb-chevron sb-label"></i>
+                </button>
+                <div class="sb-group-body{% if not _ui.groups.modelos %} closed{% endif %}" id="group-modelos">
+                    <a href="/prontuarios/modelos/" class="sb-item" title="Modelos de Evolução">
+                        <i class="fa-solid fa-file-medical"></i>
+                        <span class="sb-label">Evolução</span>
+                    </a>
+                    <a href="/documentos/modelos/" class="sb-item" title="Modelos de Documentos">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span class="sb-label">Documentos</span>
+                    </a>
+                    <a href="/pops/" class="sb-item" title="POPs">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span class="sb-label">POPs</span>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Grupo: Conta -->
+            <div class="sb-group">
+                <button class="sb-group-header{% if _ui.groups.conta %} open{% endif %}" data-group="conta" title="Conta">
+                    <span class="sb-group-header-inner">
+                        <span class="sb-label">Conta</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down sb-chevron sb-label"></i>
+                </button>
+                <div class="sb-group-body{% if not _ui.groups.conta %} closed{% endif %}" id="group-conta">
+                    {% if _papel != 'profissional' %}
+                    <a href="/identity/usuarios/" class="sb-item" title="Usuários">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span class="sb-label">Usuários</span>
+                    </a>
+                    <a href="/identity/usuarios/convites" class="sb-item" title="Convites">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span class="sb-label">Convites</span>
+                    </a>
+                    {% endif %}
+                    {% if _papel == 'profissional' %}
+                    <a href="/financeiro/comissoes/minhas" class="sb-item" title="Minhas Comissões">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                        <span class="sb-label">Minhas Comissões</span>
+                    </a>
+                    {% endif %}                    
+                    <a href="/identity/horarios" class="sb-item" title="Horários de Atendimento">
+                        <i class="fa-solid fa-clock"></i>
+                        <span class="sb-label">Horários</span>
+                    </a>
+                    <a href="/identity/configuracoes" class="sb-item" title="Configurações">
+                        <i class="fa-solid fa-gear"></i>
+                        <span class="sb-label">Configurações</span>
+                    </a>
+                    {% if _papel == 'administrador' %}
+                    <a href="/identity/usuarios/auditoria" class="sb-item" title="Auditoria">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span class="sb-label">Auditoria</span>
+                    </a>
+                    {% endif %}
+                    <a href="/identity/alterar-senha" class="sb-item" title="Alterar Senha">
+                        <i class="fa-solid fa-key"></i>
+                        <span class="sb-label">Alterar Senha</span>
+                    </a>
+                    <a href="/sobre" class="sb-item" title="Sobre">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span class="sb-label">Sobre</span>
+                    </a>
+                </div>
+            </div>
+
+        </nav>
+
+        <!-- Rodapé: usuário conectado e unidade / WhatsApp / Encerrar -->
+        <div class="sb-footer">
+            {% if _ident.nome %}
+            <div class="sb-identificacao" title="{{ _ident.nome }} — {{ _ident.unidade }}">
+                <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                <span class="sb-label">
+                    <span class="sb-ident-nome">{{ _ident.nome | nome_curto }}</span>
+                    <span class="sb-ident-unidade">{{ _ident.unidade }}</span>
+                </span>
+            </div>
+            {% endif %}
+            {% if _papel != 'profissional' and not (esconder_drawer_global is defined and esconder_drawer_global) %}
+            <button id="btn-wapp-drawer" class="sb-item{% if _ui.wapp_drawer_open %} sb-wapp-ativo{% endif %}"
+                    title="Mensagens WhatsApp" aria-label="Abrir mensagens do WhatsApp"
+                    data-wapp-drawer-toggle>
+                <i class="fa-brands fa-whatsapp"></i>
+                <span class="sb-label">WhatsApp</span>
+                <span id="wapp-nao-lidas"
+                      hx-get="/mensageria/chat/nao-lidas"
+                      hx-trigger="load, pollVisivel, chatLido from:body" data-poll-visivel="60s"
+                      hx-swap="innerHTML"></span>
+            </button>
+            {% endif %}
+            <button class="sb-item sb-encerrar" title="Encerrar sessão" data-modal-open="modal-encerrar">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="sb-label">Encerrar</span>
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- ── Top bar mobile ── -->
+    <header id="mob-topbar">
+        <button id="mob-menu-toggle" type="button" aria-label="Abrir menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="/atendimento" class="mob-topbar-logo">
+            <img src="/static/img/marca/icone.png?v={{ marca_v() }}" alt="{{ nome_sistema() }}" class="mob-topbar-logo-img">
+            <span>{{ nome_sistema() }}</span>
+        </a>
+        {% if _ident.nome %}
+        <span class="mob-topbar-ident" title="{{ _ident.nome }} — {{ _ident.unidade }}">
+            <span class="sb-ident-nome">{{ _ident.nome | nome_curto }}</span>
+            <span class="sb-ident-unidade">{{ _ident.unidade }}</span>
+        </span>
+        {% endif %}
+    </header>
+
+    <!-- ── Overlay do drawer (mobile) ── -->
+    <div id="sb-overlay"></div>
+
+    <!-- ── Área de conteúdo ── -->
+    <div id="content-wrap">
+
+        <div id="offline-bar" class="offline-bar">
+            Sem conexão — modo somente leitura
+        </div>
+
+        <main>
+            {% if not mobile_ready %}
+            <div class="alert alert-warning aviso-desktop">
+                Esta tela é otimizada para desktop. Em breve, versão para celular.
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+
+</div><!-- #app-root -->
+
+{% if _papel != 'profissional' and not (esconder_drawer_global is defined and esconder_drawer_global) %}
+<!-- Painel flutuante global do WhatsApp (drawer) -->
+<div id="global-drawer-root" data-wapp-drawer-w="{{ _ui.wapp_drawer_w }}">
+    <div id="global-drawer-overlay" class="global-drawer-overlay{% if _ui.wapp_drawer_open %} wapp-drawer-open{% endif %}"></div>
+    <div id="global-drawer-resizer" class="global-drawer-resizer{% if _ui.wapp_drawer_open %} wapp-drawer-open{% endif %}"
+         role="separator" aria-orientation="vertical" tabindex="0"
+         aria-valuenow="720" aria-valuemin="480" aria-valuemax="800"
+         aria-label="Redimensionar painel de mensagens"></div>
+    <div id="global-drawer" class="{% if _ui.wapp_drawer_open %}wapp-drawer-open{% endif %}"
+         {% if _ui.wapp_drawer_open %}
+         data-carregado="1" hx-get="/mensageria/chat/drawer" hx-trigger="load" hx-swap="innerHTML"
+         {% endif %}>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal: Encerrar -->
+<div id="modal-encerrar" class="modal-overlay hidden" data-modal-close="modal-encerrar">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-right-from-bracket modal-icon-danger"></i>Encerrar Sessão</h3>
+        <p>Sua sessão será encerrada. Você precisará fazer login novamente no próximo acesso.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-encerrar">Cancelar</button>
+            <form method="post" action="/identity/encerrar">
+                <button type="submit" class="btn btn-danger">Confirmar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script src="/static/js/qion.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/constants.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/modelo-form-validacao.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/format.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/ui.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/cadastro-rapido-pessoa.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/editor-imagem.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/editor-texto.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/filtro-chips.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/forms.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/validation.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/htmx.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/acoes.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/envio-anexos.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/chat-painel.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/mensageria-selecionar-pessoa.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/chat-nova-mensagem.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/wapp-drawer.js?v={{ _sv }}"></script>
+<script src="/static/js/offline-cache.js?v={{ _sv }}"></script>
+{% block extra_scripts %}{% endblock %}
+<script src="/static/js/sw-register.js?v={{ _sv }}"></script>
+</body>
+</html>

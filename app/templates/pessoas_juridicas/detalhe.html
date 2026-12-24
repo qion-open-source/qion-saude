@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{{ pj.nome_fantasia }}{% endblock %}
+
+{% block content %}
+{% call ui.page_header(pj.nome_fantasia) %}
+    {% if ret_source == 'configuracoes' %}
+    {% set _back_url = "/identity/configuracoes" %}
+    {% elif ret_page %}
+    {% set _back_url = "/pessoas-juridicas/?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&q=" ~ (ret_q | urlencode) if ret_q else "") ~ "&_anchor=pj-row-" ~ pj.id %}
+    {% else %}
+    {% set _back_url = "/pessoas-juridicas/?_anchor=pj-row-" ~ pj.id %}
+    {% endif %}
+    <a href="{{ _back_url }}" class="btn btn-ghost">← Voltar</a>
+    <a href="/pessoas-juridicas/{{ pj.id }}/editar{% if ret_page %}?ret_page={{ ret_page }}&ret_q={{ ret_q | urlencode }}&ret_page_size={{ ret_page_size | default(0) }}{% endif %}" class="btn btn-ghost">Editar</a>
+    <a href="/pessoas-juridicas/nova" class="btn btn-primary">+ Nova Empresa</a>
+    {% if is_ativa %}
+    <form method="post" action="/pessoas-juridicas/{{ pj.id }}/desvincular">
+        <button type="submit" class="btn btn-danger">Desvincular</button>
+    </form>
+    {% else %}
+    <form method="post" action="/pessoas-juridicas/{{ pj.id }}/vincular">
+        <button type="submit" class="btn btn-primary">Vincular</button>
+    </form>
+    {% endif %}
+    {% if not is_ativa %}
+    <button class="btn btn-danger" data-modal-open="modal-excluir">Excluir</button>
+    {% endif %}    
+{% endcall %}
+
+{% if is_ativa %}
+<div class="alert alert-success">Esta é a empresa atualmente vinculada aos seus documentos.</div>
+{% endif %}
+{% if erro or request.query_params.get('erro') %}
+<div class="alert alert-error">{{ erro or request.query_params.get('erro') }}</div>
+{% endif %}
+{% if erro_logo %}
+<div class="alert alert-error">{{ erro_logo }}</div>
+{% endif %}
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Operação realizada com sucesso.</div>
+{% endif %}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-house-medical"></i> Dados da Empresa</div>
+        <table class="table detalhes-table">
+            <tbody>
+                <tr><td>CNPJ</td><td>{{ pj.cnpj | fmt_cnpj or '—' }}</td></tr>
+                <tr><td>Código</td><td>{{ pj.codigo or '—' }}</td></tr>
+                <tr><td>Nome Fantasia</td><td>{{ pj.nome_fantasia or '—' }}</td></tr>
+                <tr><td>E-mail</td><td>{{ pj.email or '—' }}</td></tr>
+                <tr><td>Telefone</td><td>{{ pj.telefone | fmt_tel or '—' }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-address-book"></i> Endereço</div>
+        <table class="table detalhes-table">
+            <tbody>
+                <tr><td>Logradouro</td><td>{{ pj.logradouro or '—' }}{% if pj.numero %}, {{ pj.numero }}{% endif %}</td></tr>
+                <tr><td>Complemento</td><td>{{ pj.complemento or '—' }}</td></tr>
+                <tr><td>Bairro</td><td>{{ pj.bairro or '—' }}</td></tr>
+                <tr><td>Cidade/UF</td><td>{{ pj.cidade or '—' }}{% if pj.estado %} — {{ pj.estado }}{% endif %}</td></tr>
+                <tr><td>CEP</td><td>{{ pj.cep or '—' }}</td></tr>
+                <tr><td>País</td><td>{{ pj.pais or '—' }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="section-title"><i class="fa-solid fa-paperclip mr-1"></i> Logomarca</div>
+    {% if pj.logomarca_foto %}
+    <div class="mb-4">
+        <img src="/pessoas-juridicas/{{ pj.id }}/logomarca/{{ pj.logomarca_foto }}" alt="Logomarca de {{ pj.nome_fantasia }}" class="logo-preview">
+        <p class="text-muted mt-2"><small>Se a imagem não aparecer, faça o re-upload da logomarca — o nome do arquivo foi atualizado pelo sistema.</small></p>
+        <form method="post" action="/pessoas-juridicas/{{ pj.id }}/logomarca/remover" class="mt-2">
+            <button type="submit" class="btn btn-ghost btn-sm">Remover logomarca</button>
+        </form>
+    </div>
+    {% endif %}
+    <p class="text-muted mb-3">{{ 'Substituir logomarca' if pj.logomarca_foto else 'Enviar logomarca' }}</p>
+    <form method="post" action="/pessoas-juridicas/{{ pj.id }}/logomarca" enctype="multipart/form-data">
+        <label for="logomarca_foto" id="dropzone-logomarca-pj" class="dropzone"
+               data-dropzone-single data-dropzone-nome="dropzone-logomarca-pj-nome" data-dropzone-btn="btn-enviar-logo"
+               data-dropzone-max-bytes="{{ LIMITES_ARQUIVO_UNICO.imagem }}">
+            <i class="fa-solid fa-image dropzone-icon"></i>
+            <span class="dropzone-label">Arraste a imagem aqui ou clique para selecionar</span>
+            <span class="dropzone-hint">JPEG, PNG ou WebP — máximo 2&nbsp;MB</span>
+            <span id="dropzone-logomarca-pj-nome" class="dropzone-nome d-none"></span>
+        </label>
+        <input type="file" id="logomarca_foto" name="logomarca_foto"
+               accept="image/jpeg,image/png,image/webp" required class="d-none">
+        <div class="form-actions mt-3">
+            <button type="submit" class="btn btn-primary" id="btn-enviar-logo" disabled>Enviar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if not is_ativa %}
+<div id="modal-excluir" class="modal-overlay hidden" data-modal-close="modal-excluir">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-triangle-exclamation modal-icon-danger"></i>Excluir Pessoa Jurídica</h3>
+        <p>Esta ação excluirá <strong>{{ pj.nome_fantasia }}</strong> e não poderá ser desfeita.</p>
+        <div class="form-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-excluir">Cancelar</button>
+            <form method="post" action="/pessoas-juridicas/{{ pj.id }}/excluir">
+                <button type="submit" class="btn btn-danger">Confirmar exclusão</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

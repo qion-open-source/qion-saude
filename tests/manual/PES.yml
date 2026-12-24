@@ -1,0 +1,135 @@
+modulo: PES
+onda: 1
+casos:
+  - id: PES-01
+    titulo: Cadastros por papel
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - Um usuário de cada papel.
+    passos:
+      - Veja o grupo Cadastros no menu.
+      - Abra os endereços /pessoas/, /pacientes/ e /pessoas-juridicas/.
+    esperado:
+      - Profissional não vê o grupo e recebe acesso recusado nos três endereços.
+      - Colaborador abre Pessoas e Pacientes, e recebe acesso recusado em Empresas.
+      - Administrador abre os três.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: PES-02
+    titulo: Aviso de cadastro parecido
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/pessoas_duplicidade.py
+    pre_condicoes:
+      - Uma pessoa fictícia com nome, data de nascimento e telefone.
+    passos:
+      - Comece um cadastro novo com o mesmo nome e a mesma data de nascimento.
+      - Salve sem confirmar.
+    esperado:
+      - A tela mostra o cadastro parecido, sem o CPF, o e-mail nem o telefone dele.
+      - Nada é gravado até você confirmar que é outra pessoa.
+    criticidade: alta
+    automatizavel: true
+
+  - id: PES-03
+    titulo: CPF repetido
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/pessoas.py
+    pre_condicoes:
+      - Uma pessoa fictícia com CPF.
+    passos:
+      - Cadastre outra pessoa com o mesmo CPF.
+      - Cadastre uma pessoa com um CPF inválido.
+    esperado:
+      - Os dois cadastros são recusados e o que foi digitado continua na tela.
+      - Para CPF repetido não há opção de confirmar mesmo assim.
+    criticidade: alta
+    automatizavel: true
+
+  - id: PES-04
+    titulo: Telefone de quem tem acesso ao sistema
+    papeis: [administrador, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/pessoas.py
+    pre_condicoes:
+      - Um profissional com usuário ativo e telefone cadastrado.
+    passos:
+      - Abra o cadastro de pessoa do profissional e troque o telefone.
+    esperado:
+      - Com colaborador, a troca é recusada, com a explicação.
+      - Com administrador, a troca é gravada.
+      - No próprio cadastro (colaborador ou administrador), a troca é recusada e a mensagem manda para o perfil.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: PES-05
+    titulo: Paciente sem vínculo com o profissional
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §4.7
+    pre_condicoes:
+      - Um paciente que o profissional atende e outro que ele nunca atendeu.
+    passos:
+      - Abra o Perfil Clínico do paciente atendido pela tela do agendamento.
+      - Troque o número do endereço pelo do outro paciente.
+    esperado:
+      - O primeiro abre.
+      - O segundo responde paciente não encontrado, como se não existisse.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: PES-06
+    titulo: Mesclar dois cadastros
+    papeis: [administrador, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/pessoas_mesclagem.py
+    pre_condicoes:
+      - Dois cadastros fictícios da mesma pessoa, um com agendamento e outro com documento.
+    passos:
+      - No detalhe de um deles, procure Mesclar com outro cadastro.
+      - Escolha o outro, compare os campos, confirme e mescle.
+      - Abra o endereço do cadastro que deixou de existir.
+    esperado:
+      - Só o administrador vê o botão.
+      - O cadastro que ficou tem o agendamento e o documento.
+      - O endereço antigo leva ao cadastro que ficou.
+    criticidade: bloqueante
+    automatizavel: false
+
+  - id: PES-07
+    titulo: Responsável do paciente
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/pessoas.py
+    pre_condicoes:
+      - Um paciente e outra pessoa cadastrada.
+    passos:
+      - No detalhe do paciente, adicione a pessoa como responsável.
+      - Adicione a mesma pessoa de novo.
+      - Remova o responsável.
+      - Adicione a mesma pessoa outra vez, com outro grau de proximidade.
+    esperado:
+      - O responsável aparece na lista.
+      - A repetição é recusada com um aviso.
+      - A remoção tira só o vínculo; a pessoa continua cadastrada.
+      - A pessoa volta para a lista com o grau novo, sem erro.
+    criticidade: media
+    automatizavel: true

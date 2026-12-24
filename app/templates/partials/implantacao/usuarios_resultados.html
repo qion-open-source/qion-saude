@@ -1,0 +1,15 @@
+{% if usuarios %}
+<div class="dropdown-panel">
+    {% for u in usuarios %}
+    <button type="button"
+            class="dropdown-item"
+            data-id="{{ u.id }}"
+            data-nome="{{ u.nome_completo }}"
+            data-idx="{{ idx }}"
+            data-acao="selecionarUsuarioMapeamento" data-acao-com-elemento>
+        <strong>{{ u.nome_completo }}</strong>
+        <span class="item-meta">{{ u.email }}</span>
+    </button>
+    {% endfor %}
+</div>
+{% endif %}

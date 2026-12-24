@@ -1,0 +1,426 @@
+/* sidebar.css — layout raiz do app + sidebar de navegação.
+   Carregado globalmente por base.html. */
+
+/* ── Reset global ────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Body ────────────────────────────────────────────────────────────────── */
+body {
+    font-family: var(--font);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--text-base);
+    line-height: 1.5;
+}
+
+/* ── App root ────────────────────────────────────────────────────────────── */
+#app-root {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+#sidebar {
+    width: var(--sb-w);
+    min-height: 100vh;
+    background: var(--color-nav-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 200ms ease, transform 200ms ease;
+    overflow: hidden;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+}
+
+#sidebar.collapsed { width: var(--sb-w-col); }
+
+#sidebar.collapsed .sb-header {
+    justify-content: center;
+    padding: 0;
+}
+#sidebar.collapsed .sb-logo { display: none; }
+
+.sb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-3);
+    height: var(--sb-header-h);
+    border-bottom: 1px solid var(--color-nav-divider);
+    flex-shrink: 0;
+}
+
+.sb-logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-white);
+    text-decoration: none;
+    font-weight: var(--fw-bold);
+    font-size: var(--text-lg);
+    letter-spacing: .04em;
+    overflow: hidden;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.sb-logo-img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.sb-toggle {
+    background: none;
+    border: none;
+    color: var(--color-nav-label-faint);
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    flex-shrink: 0;
+    padding: 0;
+    transition: color .15s, background .15s;
+}
+.sb-toggle:hover { color: var(--color-white); background: var(--color-nav-toggle-hover-bg); }
+.sb-toggle i { transition: transform 200ms ease; }
+#sidebar.collapsed .sb-toggle i { transform: rotate(180deg); }
+
+.sb-nav {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--space-2) 0;
+}
+.sb-nav::-webkit-scrollbar { width: 4px; }
+.sb-nav::-webkit-scrollbar-track { background: transparent; }
+.sb-nav::-webkit-scrollbar-thumb { background: var(--color-nav-scroll); border-radius: 2px; }
+
+/* Shared item */
+.sb-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: .45rem var(--space-3);
+    color: var(--color-nav-label);
+    text-decoration: none;
+    font-size: .85rem;
+    border-radius: var(--radius);
+    margin: .1rem var(--space-2);
+    transition: color .15s, background .15s;
+    white-space: nowrap;
+    cursor: pointer;
+    background: none;
+    border: none;
+    width: calc(100% - var(--space-4));
+    font-family: var(--font);
+    text-align: left;
+}
+.sb-item i {
+    font-size: .95rem;
+    flex-shrink: 0;
+    width: 16px;
+    text-align: center;
+}
+.sb-item:hover { color: var(--color-white); background: var(--color-nav-item-hover-bg); }
+.sb-item.active { color: var(--color-nav-item-active); background: var(--color-surface); }
+
+/* Dashboard destaque */
+.sb-dashboard {
+    color: var(--color-white);
+    background: var(--color-primary);
+    margin: var(--space-2) var(--space-2) var(--space-1);
+    font-weight: var(--fw-semibold);
+}
+.sb-dashboard:hover { background: var(--color-primary-hover); color: var(--color-white); }
+.sb-dashboard.active { background: var(--color-primary-hover); color: var(--color-white); }
+
+/* Labels — ocultos no modo recolhido */
+.sb-label {
+    overflow: hidden;
+    transition: opacity 150ms ease;
+    opacity: 1;
+}
+#sidebar.collapsed .sb-label {
+    opacity: 0;
+    width: 0;
+    pointer-events: none;
+}
+
+/* Grupos */
+.sb-group { margin: var(--space-1) 0; }
+
+.sb-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .45rem var(--space-5) .45rem var(--space-4);
+    color: var(--color-nav-label-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    cursor: pointer;
+    background: none;
+    border: none;
+    width: 100%;
+    font-family: var(--font);
+    white-space: nowrap;
+    transition: color .15s;
+}
+.sb-group-header:hover { color: var(--color-nav-label); }
+
+.sb-group-header-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.sb-chevron {
+    font-size: var(--text-xs);
+    transition: transform 200ms ease;
+    flex-shrink: 0;
+}
+.sb-group-header.open .sb-chevron { transform: rotate(0deg); }
+.sb-group-header:not(.open) .sb-chevron { transform: rotate(-90deg); }
+
+#sidebar.collapsed .sb-group-header { display: none; }
+
+.sb-group-body {
+    overflow: hidden;
+    max-height: 400px;
+    transition: max-height 250ms ease;
+}
+.sb-group-body.closed { max-height: 0; }
+
+/* Rodapé */
+.sb-footer {
+    border-top: 1px solid var(--color-nav-divider);
+    padding: var(--space-2) 0;
+    flex-shrink: 0;
+}
+
+/* Usuário conectado e unidade (endereço acessado) */
+.sb-identificacao {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: .45rem var(--space-3);
+    margin: .1rem var(--space-2);
+    color: var(--color-nav-label);
+    white-space: nowrap;
+}
+.sb-identificacao i {
+    font-size: .95rem;
+    flex-shrink: 0;
+    width: 16px;
+    text-align: center;
+}
+.sb-identificacao .sb-label,
+.mob-topbar-ident {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+.sb-ident-nome {
+    font-size: .85rem;
+    color: var(--color-white);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sb-ident-unidade {
+    font-size: var(--text-xs);
+    color: var(--color-nav-label-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sb-encerrar { color: var(--color-nav-danger); }
+.sb-encerrar:hover { color: var(--color-nav-danger-hover-text); background: var(--color-nav-danger-hover-bg); }
+
+/* ── Foco via teclado (sidebar) ──────────────────────────────────────────── */
+.sb-toggle:focus-visible,
+.sb-item:focus-visible,
+.sb-group-header:focus-visible {
+    outline: 3px solid var(--color-nav-focus);
+    outline-offset: 2px;
+}
+
+/* ── Alvos de toque (WCAG 2.5.8) ─────────────────────────────────────────── */
+@media (pointer: coarse) {
+    .sb-toggle  { width: var(--touch-target); height: var(--touch-target); }
+    .sb-item, .sb-group-header { min-height: var(--touch-target); }
+}
+
+/* ── Movimento reduzido ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    #sidebar,
+    .sb-toggle i,
+    .sb-group-body,
+    .sb-label,
+    .sb-item,
+    .sb-group-header,
+    .sb-chevron { transition: none; }
+}
+
+/* ── Área de conteúdo ────────────────────────────────────────────────────── */
+#content-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+/* ── Status banner (HTMX polling) ────────────────────────────────────────── */
+#sync-banner {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-fg);
+    text-align: center;
+    font-size: var(--text-sm);
+    padding: var(--space-1) var(--space-4);
+    display: none;
+    flex-shrink: 0;
+}
+#sync-banner.visible { display: block; }
+
+/* ── Main ────────────────────────────────────────────────────────────────── */
+main {
+    flex: 1;
+    padding: var(--space-8) var(--space-6);
+    max-width: var(--content-max-w);
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* ── HTMX progress bar ───────────────────────────────────────────────────── */
+#htmx-indicator {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--color-primary);
+    z-index: 9999;
+    pointer-events: none;
+}
+
+/* ── Offline banner ──────────────────────────────────────────────────────── */
+.offline-bar {
+    display: none;
+    background: var(--color-warning-bg);
+    color: var(--color-warning-fg);
+    text-align: center;
+    font-size: var(--text-sm);
+    padding: var(--space-1) var(--space-4);
+    flex-shrink: 0;
+}
+
+/* ── Ícones de modal ─────────────────────────────────────────────────────── */
+.modal-icon-danger { color: var(--color-danger); margin-right: var(--space-2); }
+
+/* ── Top bar mobile (hambúrguer + logo) ──────────────────────────────────── */
+#mob-topbar {
+    display: none;
+    align-items: center;
+    gap: var(--space-3);
+    background: var(--color-nav-bg);
+    padding: 0 var(--space-3);
+    flex-shrink: 0;
+}
+
+#mob-menu-toggle {
+    background: none;
+    border: none;
+    color: var(--color-nav-label-faint);
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    flex-shrink: 0;
+    padding: 0;
+    transition: color .15s, background .15s;
+}
+#mob-menu-toggle:hover { color: var(--color-white); background: var(--color-nav-toggle-hover-bg); }
+#mob-menu-toggle:focus-visible {
+    outline: 3px solid var(--color-nav-focus);
+    outline-offset: 2px;
+}
+
+.mob-topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-white);
+    text-decoration: none;
+    font-weight: var(--fw-bold);
+    font-size: var(--text-lg);
+    letter-spacing: .04em;
+}
+.mob-topbar-logo-img { width: 20px; height: 20px; object-fit: contain; }
+.mob-topbar-ident {
+    margin-left: auto;
+    align-items: flex-end;
+    text-align: right;
+    max-width: 55%;
+}
+
+/* ── Overlay do drawer ────────────────────────────────────────────────────── */
+#sb-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--color-overlay);
+}
+#sb-overlay.visible { display: block; }
+
+/* ── Aviso de tela não adaptada (banner dispensável) ─────────────────────── */
+.aviso-desktop { display: none; }
+
+/* ── Drawer off-canvas (≤768px) ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+    #mob-topbar {
+        display: flex;
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: var(--mob-topbar-h);
+        z-index: var(--z-mob-topbar);
+    }
+
+    #sb-overlay.visible {
+        z-index: var(--z-mob-overlay);
+    }
+
+    #sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100dvh;
+        transform: translateX(-100%);
+        z-index: var(--z-mob-sidebar);
+    }
+    #sidebar.mob-open { transform: translateX(0); }
+
+    /* Neutraliza o modo colapsado (cookie de desktop) — drawer sempre expandido */
+    #sidebar.collapsed { width: var(--sb-w); }
+    #sidebar.collapsed .sb-header { justify-content: space-between; padding: 0 var(--space-3); }
+    #sidebar.collapsed .sb-logo { display: flex; }
+    #sidebar.collapsed .sb-label { opacity: 1; width: auto; pointer-events: auto; }
+    #sidebar.collapsed .sb-group-header { display: flex; }
+
+    /* Recolher não faz sentido no drawer */
+    #sb-toggle { display: none; }
+
+    #content-wrap { padding-top: var(--mob-topbar-h); }
+
+    .aviso-desktop { display: block; }
+}

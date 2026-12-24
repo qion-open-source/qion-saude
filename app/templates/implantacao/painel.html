@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Painel de acompanhamento — Implantação{% endblock %}
+{% block content %}
+
+<div class="card">
+    <h1>Acompanhamento da {{ "validação" if modo == "dry_run" else "migração" }}</h1>
+    <div id="painel-progresso"
+        aria-live="polite"
+        hx-get="/implantacao/pacotes/{{ uuid }}/painel/{{ lote_id }}/progresso"
+        hx-trigger="pollVisivel" data-poll-visivel="3s"
+        hx-target="#painel-progresso"
+        hx-swap="innerHTML">
+        {% include "partials/implantacao/painel_progresso.html" %}
+    </div>
+</div>
+
+{% endblock %}

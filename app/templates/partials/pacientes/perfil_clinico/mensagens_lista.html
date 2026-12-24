@@ -1,0 +1,35 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% if itens %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Agendado</th>
+                <th>Enviado</th>
+                <th>Mensagem</th>
+                <th>Telefone</th>
+                <th>Tipo</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for msg in itens %}
+            <tr>
+                <td class="text-muted text-sm">{{ msg.agendado_para | fmt_dt if msg.agendado_para else '—' }}</td>
+                <td class="text-muted text-sm">{{ msg.enviado_em | utc_local | fmt_dt if msg.enviado_em else '—' }}</td>
+                <td class="text-sm text-truncate-sm">{{ msg.corpo | truncate(80, True, '…') }}</td>
+                <td class="text-muted text-sm">{{ msg.numero_destino | fmt_tel or '—' }}</td>
+                <td class="text-muted text-sm">{{ msg.template_nome or '—' }}</td>
+                <td>{{ ui.status_mensagem(msg) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url     = "/pacientes/" ~ paciente_id ~ "/perfil-clinico/mensagens/buscar" %}
+{% set _pag_target  = "#mensagens-conteudo" %}
+{% set _pag_include = "#form-filtros-mensagens-pc" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma mensagem encontrada.</div>
+{% endif %}

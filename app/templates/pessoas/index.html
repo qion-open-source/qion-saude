@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Pessoas{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Pessoas", quebra=true) %}
+    {% if papel_atual(request) == 'administrador' %}
+    <a href="/pessoas/duplicidades" class="btn btn-ghost">Possíveis duplicidades</a>
+    {% endif %}
+    <a href="/pessoas/novo" class="btn btn-primary">+ Nova pessoa</a>
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Pessoa salva com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar">
+        <label for="busca" class="sr-only">Buscar pessoa</label>
+        <input type="search" id="busca" placeholder="Buscar por nome ou CPF..."
+            aria-label="Buscar pessoa"
+            hx-get="/pessoas/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-pessoas"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-pessoas" aria-live="polite">
+        {% include "partials/pessoas/lista.html" %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<div id="modal-optin" class="modal-overlay"
+     data-modal-close="modal-optin">
+    <div class="card modal-card-sm p-5">
+        <div id="modal-optin-corpo"
+             data-apos-troca-abrir-modal="modal-optin"></div>
+    </div>
+</div>
+{% endblock %}

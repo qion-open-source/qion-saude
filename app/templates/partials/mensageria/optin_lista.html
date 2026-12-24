@@ -1,0 +1,71 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% if registros %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Pessoa</th>
+                <th>Telefone</th>
+                <th>Status</th>
+                <th>Consentimento</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in registros %}
+            <tr>
+                <td>
+                    <strong>{{ r.nome_completo }}</strong><br>
+                    <small class="text-muted">{{ r.cpf | fmt_cpf }}</small>
+                </td>
+                <td class="text-nowrap">{{ r.numero_telefone | fmt_tel }}
+                    {{ ui.aviso_numero_compartilhado(r.outras_pessoas_numero | default([]), compacto=true) }}</td>
+                <td>
+                    {% if r.optin == 1 %}
+                    <span class="status-badge situacao-ativo">Ativo</span>
+                    {% else %}
+                    <span class="status-badge situacao-revogado">Revogado</span>
+                    {% endif %}
+                </td>
+                <td class="text-nowrap">
+                    {{ r.data_consentimento | utc_local | fmt_data }}
+                    {% if r.optin == 0 and r.data_revogacao %}
+                    <br><small class="text-muted">Rev. {{ r.data_revogacao | utc_local | fmt_data }}</small>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="table-actions">
+                        {% if r.optin == 1 %}
+                        <button class="btn btn-danger btn-sm"
+                                data-revogar-pessoa-id="{{ r.pessoa_id }}"
+                                data-revogar-numero="{{ r.numero_telefone }}"
+                                data-revogar-nome="{{ r.nome_completo }}">
+                            Revogar
+                        </button>
+                        {% else %}
+                        <button class="btn btn-success btn-sm"
+                                data-conceder-pessoa-id="{{ r.pessoa_id }}"
+                                data-conceder-numero="{{ r.numero_telefone }}">
+                            Conceder
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url     = "/mensageria/optin/buscar" %}
+{% set _pag_target  = "#lista-optin" %}
+{% set _pag_include = "#form-filtros-optin" %}
+{% set _pag_base_url = "/mensageria/optin/" %}
+{% set _pag_q = q | default('') %}
+{% set _pag_extra_pairs = [] %}
+{% for s in situacao_selecionadas | default([]) %}{% set _ = _pag_extra_pairs.append(("situacao", s)) %}{% endfor %}
+{% if situacao_tocado %}{% set _ = _pag_extra_pairs.append(("situacao_tocado", "1")) %}{% endif %}
+{% set _pag_extra_qs = ("&" ~ (_pag_extra_pairs | urlencode)) if _pag_extra_pairs else "" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum registro encontrado.</div>
+{% endif %}

@@ -1,0 +1,67 @@
+name: Resultado de ciclo de testes
+description: O que você testou numa versão, com o resultado de cada caso.
+title: "Ciclo vX.Y.Z — onda N"
+labels: ["ciclo-de-teste"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Os casos, com os passos e o resultado esperado, estão em
+        [tests/manual](https://github.com/qion-open-source/qion-saude/tree/main/tests/manual), e as ondas em
+        [especificacao_testes_manuais_qion.md](https://github.com/qion-open-source/qion-saude/blob/main/docs/especificacao_testes_manuais_qion.md).
+        Para montar uma instalação com dados fictícios no seu computador, siga
+        [runbook_ambiente_teste_comunitario.md](https://github.com/qion-open-source/qion-saude/blob/main/docs/runbook_ambiente_teste_comunitario.md).
+        Para a tabela de uma onda já preenchida com os casos, rode `python scripts/gerar_ciclo_testes.py --onda 1`.
+        Cada falha vira uma Issue própria pelo formulário **Defeito**; aqui entra só o número dela.
+  - type: checkboxes
+    id: sem-dado-real
+    attributes:
+      label: Antes de começar
+      options:
+        - label: Testei só com dados fictícios, e não há dado real no texto nem nas capturas de tela.
+          required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão testada
+      placeholder: "1.83.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: onda
+    attributes:
+      label: Onda
+      options:
+        - "0 — identidade"
+        - "1 — cadastros"
+        - "2 — agenda e atendimento"
+        - "3 — prontuário e documentos"
+        - "4 — financeiro"
+        - "5 — mensageria"
+        - "6 — POPs e importação"
+        - "7 — jornadas"
+        - Casos avulsos
+    validations:
+      required: true
+  - type: textarea
+    id: ambiente
+    attributes:
+      label: Onde e como testou
+      description: Computador ou servidor, navegador, tamanho da tela e papéis usados.
+    validations:
+      required: true
+  - type: textarea
+    id: resultados
+    attributes:
+      label: Resultados
+      description: Uma linha por caso. Em falha, o número da Issue do defeito.
+      value: |
+        | Caso | Papel | Resultado (passou, falhou, bloqueado) | Defeito |
+        |---|---|---|---|
+        |  |  |  |  |
+    validations:
+      required: true
+  - type: textarea
+    id: nao-testado
+    attributes:
+      label: O que ficou sem testar e por quê

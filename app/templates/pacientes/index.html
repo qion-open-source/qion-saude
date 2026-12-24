@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Pacientes{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Pacientes") %}<a href="/pacientes/novo" class="btn btn-primary">+ Novo paciente</a>{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Paciente salvo com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar">
+        <label for="busca" class="sr-only">Buscar paciente</label>
+        <input type="search" id="busca" placeholder="Buscar por nome, CPF ou código..."
+            aria-label="Buscar paciente"
+            hx-get="/pacientes/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-pacientes"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-pacientes" aria-live="polite">
+        {% include "partials/pacientes/lista.html" %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<div id="modal-optin" class="modal-overlay"
+     data-modal-close="modal-optin">
+    <div class="card modal-card-sm p-5">
+        <div id="modal-optin-corpo"
+             data-apos-troca-abrir-modal="modal-optin"></div>
+    </div>
+</div>
+{% endblock %}

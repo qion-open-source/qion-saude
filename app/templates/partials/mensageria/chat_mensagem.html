@@ -1,0 +1,21 @@
+{% import "partials/_macros/ui.html" as ui %}
+{# Uma bolha de mensagem — enviada (saida, alinhada à direita) ou recebida
+   (entrada, à esquerda). Variável esperada: msg (direcao, preview, criado_em,
+   enviado_em, status quando saida; midia_url, midia_exibicao e midia_nome quando a mídia foi baixada). #}
+<div class="chat-bubble chat-bubble-{{ 'out' if msg.direcao == 'saida' else 'in' }}{{ ' chat-bubble-falhou' if msg.direcao == 'saida' and msg.status == 'falhou' else '' }}">
+    {% if msg.midia_url %}
+    {% include "partials/mensageria/chat_midia.html" %}
+    {% endif %}
+    {% if msg.preview %}
+    <p class="chat-bubble-texto whitespace-pre">{{ msg.preview }}</p>
+    {% endif %}
+    {% if msg.midia_aviso %}
+    <p class="chat-midia-aviso text-xs">{{ msg.midia_aviso }}</p>
+    {% endif %}
+    <span class="chat-bubble-meta text-xs">
+        {{ (msg.enviado_em or msg.criado_em) | utc_local | fmt_dt }}
+        {% if msg.direcao == 'saida' %}
+        {{ ui.status_mensagem(msg) }}
+        {% endif %}
+    </span>
+</div>

@@ -1,0 +1,7 @@
+{% if documento.status == 'assinado' %}
+<span>Status: <span class="badge badge-success">Assinado</span></span>
+{% elif documento.status == 'cancelado' %}
+<span>Status: <span class="badge badge-muted">Cancelado</span></span>
+{% else %}
+<span>Status: <span class="badge badge-warning">Rascunho</span></span>
+{% endif %}

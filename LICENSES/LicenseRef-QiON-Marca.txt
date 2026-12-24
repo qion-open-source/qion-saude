@@ -1,0 +1,9 @@
+Marca QiON — todos os direitos reservados.
+
+O nome QiON, os logotipos e os ícones da marca (os arquivos marcados em REUSE.toml com
+LicenseRef-QiON-Marca) não estão licenciados pela GNU Affero General Public License nem pela
+Creative Commons BY-SA 4.0. Eles acompanham o código só para que a instalação oficial funcione.
+
+Quem distribuir uma versão modificada do QiON, ou oferecer o software modificado como serviço,
+deve trocar o nome e esses arquivos, salvo autorização por escrito do titular da marca. A
+AGPLv3 permite essa restrição (seção 7, alínea e). Contato: qion@qion.site.

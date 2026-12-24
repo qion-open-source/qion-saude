@@ -1,0 +1,17 @@
+{# Modal "Finalizar Atendimento", idêntico em prontuarios/{assinar,editor,
+   lista_agendamento,visualizar}.html. O guard condicional (nenhum em assinar/
+   editor; em_atendimento em lista_agendamento; agendamento.status ==
+   'em_atendimento' em visualizar) fica FORA deste include, no chamador. O
+   handler de #btn-confirmar-finalizar fica no .js da página, em static/js/pages/
+   (prontuarios-finalizar.js, prontuarios-editor.js ou prontuarios-lista-agendamento.js). #}
+<div id="modal-finalizar" class="modal-overlay"
+     data-modal-close="modal-finalizar">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-circle-check text-muted mr-2"></i>Finalizar Atendimento</h3>
+        <p>Atenção: Todas as fichas de evolução vinculadas a este agendamento serão finalizadas no estado atual (com ou sem assinatura). Deseja concluir o atendimento?</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-finalizar">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btn-confirmar-finalizar">Concluir</button>
+        </div>
+    </div>
+</div>

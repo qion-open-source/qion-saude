@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Mapeamento de Usuários — Implantação{% endblock %}
+{% block content %}
+
+<div class="card">
+    <h1>Mapeamento de usuários (DE-PARA)</h1>
+    <p class="text-muted">
+        Associe cada usuário do sistema legado a um usuário já cadastrado e ativo no {{ nome_sistema() }}. Essa
+        associação é usada para identificar o profissional responsável por agendamentos, documentos e
+        anexos importados.
+    </p>
+    {% if erro %}
+    <div class="alert alert-error">{{ erro }}</div>
+    {% endif %}
+
+    {% if not legados %}
+    <div class="empty-state">Nenhum usuário legado encontrado nos arquivos enviados.</div>
+    {% else %}
+    <form method="post" action="/implantacao/pacotes/{{ uuid }}/mapeamento"
+        data-processando="Validando o pacote. Pode levar alguns minutos; não feche nem recarregue esta página.">
+        <div class="form-group">
+            <label for="mapeamento-origem">Origem dos dados</label>
+            <p class="text-muted">
+                Nome da base do sistema legado de onde vêm estes arquivos. Use sempre o mesmo nome para a mesma base:
+                numa nova importação, o {{ nome_sistema() }} pula o que já veio dela e não duplica.
+            </p>
+            <input type="text" id="mapeamento-origem" name="origem" list="mapeamento-origens" autocomplete="off"
+                maxlength="{{ tamanho_maximo_origem }}" value="{{ origem }}" required>
+            <datalist id="mapeamento-origens">
+                {% for nome in origens %}
+                <option value="{{ nome }}"></option>
+                {% endfor %}
+            </datalist>
+        </div>
+        {% for legado in legados %}
+        {% set escolha = (escolhas or {}).get(legado.chave, {}) %}
+        <div class="form-group mapeamento-linha relative">
+            <label for="mapeamento-busca-{{ loop.index0 }}">Usuário legado: {{ legado.chave }}</label>
+            <p class="text-muted">
+                {{ legado.total }} registro(s): {% for nome, quantidade in legado.arquivos.items() %}{{ nome }} ({{ quantidade }}){% if not loop.last %}, {% endif %}{% endfor %}
+            </p>
+            <div class="field-clear-wrap">
+                <input type="text" id="mapeamento-busca-{{ loop.index0 }}" data-escolha-id="#mapeamento-usuario-id-{{ loop.index0 }}" autocomplete="off"
+                    placeholder="Buscar por nome ou e-mail…"
+                    value="{{ escolha.nome or '' }}"
+                    hx-get="/implantacao/usuarios/buscar"
+                    hx-trigger="input changed delay:300ms"
+                    hx-target="#mapeamento-resultados-{{ loop.index0 }}"
+                    hx-vals='{"idx": {{ loop.index0 }}}'
+                    name="q">
+                <button type="button" class="btn btn-ghost btn-sm field-clear-btn" data-clear="#mapeamento-busca-{{ loop.index0 }}, #mapeamento-usuario-id-{{ loop.index0 }}" aria-label="Limpar seleção">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+            </div>
+            <div id="mapeamento-resultados-{{ loop.index0 }}" class="dropdown-results"></div>
+            <input type="hidden" name="legado" value="{{ legado.chave }}">
+            <input type="hidden" name="usuario_id_qion" id="mapeamento-usuario-id-{{ loop.index0 }}" value="{{ escolha.usuario_id or '' }}">
+        </div>
+        {% endfor %}
+        <p class="text-muted" role="status" data-processando-aviso></p>
+        <button type="submit" class="btn btn-primary">Confirmar mapeamento</button>
+    </form>
+    {% endif %}
+</div>
+
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/implantacao-processando.js?v={{ _sv }}"></script>
+{% endblock %}

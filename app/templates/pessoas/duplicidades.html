@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Possíveis cadastros duplicados{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Possíveis cadastros duplicados", quebra=true) %}
+    <a href="/pessoas/" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+<nav class="tabs" aria-label="Visão da lista">
+    <a href="/pessoas/duplicidades" class="tab-link{{ '' if marcados else ' active' }}"
+        {% if not marcados %}aria-current="page"{% endif %}>Possíveis duplicidades</a>
+    <a href="/pessoas/duplicidades?marcados=1" class="tab-link{{ ' active' if marcados }}"
+        {% if marcados %}aria-current="page"{% endif %}>Marcados como não duplicidade</a>
+</nav>
+
+<div class="card">
+    <input type="hidden" id="duplicidades-marcados" name="marcados" value="{{ marcados }}">
+    <div class="search-bar">
+        <label for="busca" class="sr-only">Buscar por nome</label>
+        <input type="search" id="busca" placeholder="Buscar por nome..."
+            aria-label="Buscar por nome"
+            hx-get="/pessoas/duplicidades/lista"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-duplicidades"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size'], #duplicidades-marcados"
+            name="q"
+            value="{{ q | default('') }}">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-duplicidades" aria-live="polite">
+        {% include "partials/pessoas/duplicidades_lista.html" %}
+    </div>
+</div>
+{% endblock %}

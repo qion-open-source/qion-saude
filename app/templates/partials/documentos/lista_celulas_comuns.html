@@ -1,0 +1,30 @@
+{% import "partials/_macros/ui.html" as ui %}
+{# Células finais da linha de documento (Título, Status, Data, Ações), idênticas
+   em partials/documentos/lista.html e partials/documentos/lista_pessoa.html.
+   Contexto: d (documento), usuario_atual_id, papel_usuario_atual, _rp/_rps (página
+   de retorno) e _qs_extra — sufixo de query string já montado (e escapado via
+   {% set %} de bloco) pelo chamador; vazio em lista.html, com
+   ret_pessoa_id/ret_source/ret_id em lista_pessoa.html. #}
+<td class="text-truncate" title="{{ d.titulo }}">{{ d.titulo }}</td>
+<td>{{ ui.status_badge('importado' if d.importado else d.status, 'doc') }}</td>
+<td>{{ d.data_referencia | utc_local | fmt_data }}</td>
+<td>
+    {% set _dono = d.usuario_id == usuario_atual_id %}
+    {% set _pode_editar = _dono or papel_usuario_atual in ('administrador', 'colaborador') %}
+    {% set _editavel = d.status == 'rascunho' and not d.importado %}
+    <div class="table-actions">
+        {% if _editavel and _dono %}
+        <a href="/documentos/{{ d.id }}/editar?ret_page={{ _rp }}&ret_page_size={{ _rps }}{{ _qs_extra }}" class="btn btn-ghost btn-sm">Editar</a>
+        <a href="/documentos/{{ d.id }}/finalizar?ret_page={{ _rp }}&ret_page_size={{ _rps }}{{ _qs_extra }}" class="btn btn-primary btn-sm">Finalizar</a>
+        {% elif _editavel and _pode_editar %}
+        <a href="/documentos/{{ d.id }}/editar?ret_page={{ _rp }}&ret_page_size={{ _rps }}{{ _qs_extra }}" class="btn btn-ghost btn-sm">Editar</a>
+        <a href="/documentos/{{ d.id }}?ret_page={{ _rp }}&ret_page_size={{ _rps }}{{ _qs_extra }}" class="btn btn-secondary btn-sm">Ver</a>
+        {% elif d.status == 'rascunho' %}
+        <a href="/documentos/{{ d.id }}?ret_page={{ _rp }}&ret_page_size={{ _rps }}{{ _qs_extra }}" class="btn btn-secondary btn-sm">Ver</a>
+        {% elif d.status == 'finalizado' %}
+        <a href="/documentos/{{ d.id }}?ret_page={{ _rp }}&ret_page_size={{ _rps }}{{ _qs_extra }}" class="btn btn-primary btn-sm">Ver</a>
+        {% else %}
+        <a href="/documentos/{{ d.id }}?ret_page={{ _rp }}&ret_page_size={{ _rps }}{{ _qs_extra }}" class="btn btn-secondary btn-sm">Ver</a>
+        {% endif %}
+    </div>
+</td>

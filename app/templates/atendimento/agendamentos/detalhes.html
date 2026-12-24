@@ -1,0 +1,540 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% set mobile_ready = True %}
+{% block title %}Agendamento #{{ agendamento.id }}{% endblock %}
+{% block extra_head %}
+{% if agendamento.tipo == 'atendimento' %}
+<link rel="stylesheet" href="/static/css/galeria-viewer.css?v={{ _sv }}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if ret_page and ret_source == 'agendamentos' %}
+{% set _back_url = "/agendamentos/?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&q=" ~ (ret_q | urlencode) if ret_q else "") ~ "&_anchor=ag-row-" ~ agendamento.id %}
+{% elif ret_page and ret_source == 'relatorio' %}
+{% set _back_url = "/atendimento/relatorio?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&q=" ~ (ret_q | urlencode) if ret_q else "") ~ ("&data_inicio=" ~ (ret_data_inicio | urlencode) if ret_data_inicio else "") ~ ("&data_fim=" ~ (ret_data_fim | urlencode) if ret_data_fim else "") ~ "&_anchor=relatorio-row-" ~ agendamento.id %}
+{% else %}
+{% set _back_url = "/atendimento/?view=semana&data=" ~ agendamento.data_hora_inicio[:10] ~ "&focus=ag-" ~ agendamento.id ~ "&usuario_id_agenda=" ~ agendamento.usuario_id %}
+{% endif %}
+{% set status_label = {
+    'agendado':       'Agendado',
+    'confirmado':     'Confirmado',
+    'em_espera':      'Em espera',
+    'em_atendimento': 'Em atendimento',
+    'concluido':      'Concluído',
+    'faltou':         'Faltou',
+    'remarcado':      'Remarcado',
+    'desmarcado':     'Desmarcado',
+    'cancelado':      'Cancelado'
+} %}
+{% set b = permissoes.botoes %}
+
+<div class="page-header page-header-quebra">
+    <div class="page-header-titulo">
+        <h1>{% if agendamento.tipo == 'atendimento' %}{{ agendamento.paciente_nome }}{% else %}Compromisso{% endif %}</h1>
+        <p class="page-header-subtitulo">
+            <span class="status-badge status-{{ agendamento.status }}">
+                {{ status_label.get(agendamento.status, agendamento.status) }}
+            </span>
+            {% if agendamento.tipo != 'atendimento' and agendamento.observacoes %}
+            <span class="ml-2">{{ agendamento.observacoes[:60] }}</span>
+            {% endif %}
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ _back_url }}" class="btn btn-ghost">← Voltar</a>
+        {% if agendamento.tipo == 'atendimento' %}
+        <a href="/pacientes/{{ agendamento.paciente_id }}/editar?ret_source=atendimento&ag_id={{ agendamento.id }}" class="btn btn-ghost">Paciente</a>
+        <a href="/pacientes/{{ agendamento.paciente_id }}/perfil-clinico?ret_source=atendimento&ag_id={{ agendamento.id }}" class="btn btn-ghost">Perfil Clínico</a>
+        <a href="/documentos/pessoa/{{ agendamento.pessoa_id }}?ret_source=atendimento&ret_id={{ agendamento.id }}" class="btn btn-ghost">Documentos</a>
+        {% endif %}
+        {% if b.editar %}
+        <a href="/atendimento/{{ agendamento.id }}/editar" class="btn btn-ghost">Editar</a>
+        {% endif %}
+        {% if b.prontuario %}
+        <a href="/prontuarios/agendamento/{{ agendamento.id }}" class="btn btn-primary">Ficha de Evolução</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Operação realizada com sucesso.</div>
+{% endif %}
+
+<div class="grid-2">
+    {# ── Informações ────────────────────────────────────────────────────── #}
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-calendar-days"></i> Informações da Agenda</div>
+        <table class="table">
+            <tbody>
+                <tr><td class="text-muted w-120">Tipo</td>
+                    <td>{{ 'Atendimento' if agendamento.tipo == 'atendimento' else 'Compromisso' }}</td></tr>
+                {% if agendamento.tipo == 'atendimento' %}
+                <tr><td class="text-muted">Operadora</td>
+                    <td>{{ agendamento.operadora_nome or 'Particular' }}</td></tr>
+                {% endif %}
+                <tr><td class="text-muted">Profissional</td>
+                    <td>{{ agendamento.profissional_nome | nome_curto }}{% if agendamento.profissional_identidade %} — {{ agendamento.profissional_identidade }}{% endif %}</td></tr>
+                <tr><td class="text-muted">Início</td><td>{{ agendamento.data_hora_inicio | fmt_dt }}</td></tr>
+                <tr><td class="text-muted">Fim</td><td>{{ agendamento.data_hora_fim | fmt_dt }}</td></tr>
+                {% if agendamento.tipo == 'atendimento' %}
+                <tr><td class="text-muted">Telefone</td><td>{{ agendamento.paciente_telefone | fmt_tel or '—' }}{{ ui.aviso_numero_compartilhado(outras_pessoas_numero) }}</td></tr>
+                {% if agendamento.paciente_codigo %}
+                <tr><td class="text-muted">Código</td><td>{{ agendamento.paciente_codigo }}</td></tr>
+                {% endif %}
+                {% endif %}
+                {% if agendamento.observacoes %}
+                <tr><td class="text-muted">Obs.</td><td>{{ agendamento.observacoes }}</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {# ── Ações ───────────────────────────────────────────────────────────── #}
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-location-crosshairs"></i> Ações</div>
+        <div class="flex flex-col gap-2">
+
+            {% if b.confirmar %}
+            <button type="button" class="btn btn-ghost w-full justify-center"
+                    hx-post="/atendimento/{{ agendamento.id }}/status"
+                    hx-vals='{"status": "confirmado"}'
+                    hx-swap="none"
+                    hx-disabled-elt="this"
+                    hx-indicator="#ind-confirmar">
+                Confirmar
+            </button>
+            <span id="ind-confirmar" class="htmx-indicator text-xs text-muted">Confirmando…</span>
+            {% endif %}
+
+            {% if b.paciente_chegou %}
+            <button type="button" class="btn btn-ghost w-full justify-center"
+                    hx-post="/atendimento/{{ agendamento.id }}/status"
+                    hx-vals='{"status": "em_espera"}'
+                    hx-swap="none"
+                    hx-disabled-elt="this"
+                    hx-indicator="#ind-paciente-chegou">
+                Paciente chegou
+            </button>
+            <span id="ind-paciente-chegou" class="htmx-indicator text-xs text-muted">Registrando…</span>
+            {% endif %}
+
+            {% if b.iniciar_atendimento %}
+            <button type="button" class="btn btn-ghost w-full justify-center"
+                    hx-post="/atendimento/{{ agendamento.id }}/status"
+                    hx-vals='{"status": "em_atendimento"}'
+                    hx-swap="none"
+                    hx-disabled-elt="this"
+                    hx-indicator="#ind-iniciar-atendimento">
+                Iniciar atendimento
+            </button>
+            <span id="ind-iniciar-atendimento" class="htmx-indicator text-xs text-muted">Iniciando…</span>
+            {% endif %}
+
+            {% if b.marcar_concluido %}
+            <button type="button" class="btn btn-ghost w-full justify-center"
+                    hx-post="/atendimento/{{ agendamento.id }}/status"
+                    hx-vals='{"status": "concluido"}'
+                    hx-swap="none"
+                    hx-disabled-elt="this"
+                    hx-indicator="#ind-marcar-concluido">
+                Finalizar {{ 'compromisso' if agendamento.tipo == 'compromisso' else 'atendimento' }}
+            </button>
+            <span id="ind-marcar-concluido" class="htmx-indicator text-xs text-muted">Finalizando…</span>
+            {% endif %}
+
+            {% if b.faltou %}
+            <button type="button" class="btn btn-ghost w-full justify-center"
+                    hx-post="/atendimento/{{ agendamento.id }}/status"
+                    hx-vals='{"status": "faltou"}'
+                    hx-swap="none"
+                    hx-disabled-elt="this"
+                    hx-indicator="#ind-faltou">
+                Faltou
+            </button>
+            <span id="ind-faltou" class="htmx-indicator text-xs text-muted">Registrando…</span>
+            {% endif %}
+
+            {% if b.reabrir_como_agendado %}
+            <button type="button" class="btn btn-ghost w-full justify-center"
+                    hx-post="/atendimento/{{ agendamento.id }}/status"
+                    hx-vals='{"status": "agendado"}'
+                    hx-swap="none"
+                    hx-disabled-elt="this"
+                    hx-indicator="#ind-reabrir-agendado">
+                Reabrir como Agendado
+            </button>
+            <span id="ind-reabrir-agendado" class="htmx-indicator text-xs text-muted">Reabrindo…</span>
+            <p class="hint-text">
+                Nenhuma mensagem WhatsApp será enviada automaticamente. Use "Reenviar confirmação" após reabrir, se necessário.
+            </p>
+            {% endif %}
+
+            {% if b.remarcar %}
+            <button type="button" class="btn btn-ghost w-full justify-center"
+                    data-modal-open="modal-remarcar">
+                Remarcar
+            </button>
+            {% endif %}
+
+            {% if b.desmarcar %}
+            <button type="button" class="btn btn-danger w-full justify-center"
+                    hx-post="/atendimento/{{ agendamento.id }}/status"
+                    hx-vals='{"status": "desmarcado"}'
+                    hx-swap="none"
+                    hx-disabled-elt="this"
+                    hx-indicator="#ind-desmarcar">
+                Desmarcar
+            </button>
+            <span id="ind-desmarcar" class="htmx-indicator text-xs text-muted">Desmarcando…</span>
+            {% endif %}
+
+            {% if b.cancelar %}
+            <button type="button" class="btn btn-danger w-full justify-center"
+                    hx-post="/atendimento/{{ agendamento.id }}/status"
+                    hx-vals='{"status": "cancelado"}'
+                    hx-swap="none"
+                    hx-disabled-elt="this"
+                    hx-indicator="#ind-cancelar">
+                Cancelar
+            </button>
+            <span id="ind-cancelar" class="htmx-indicator text-xs text-muted">Cancelando…</span>
+            {% endif %}
+
+            {% if b.reaproveitar_horario %}
+            <a href="/atendimento/novo?usuario_id_responsavel={{ agendamento.usuario_id }}&inicio={{ agendamento.data_hora_inicio }}&fim={{ agendamento.data_hora_fim }}"
+               class="btn btn-danger w-full justify-center">
+                Reaproveitar Horário
+            </a>
+            {% endif %}
+
+            {% if b.reabrir_atendimento %}
+            <button type="button" class="btn btn-ghost w-full justify-center"
+                    data-modal-open="modal-reabrir-atendimento">
+                Reabrir Atendimento
+            </button>
+            {% endif %}
+
+            {% if b.registrar_recebimento %}
+            <button type="button" class="btn btn-primary w-full justify-center"
+                    data-modal-open="modal-recebimento">
+                Recebimento Particular
+            </button>
+            {% endif %}
+
+            {% if b.converter_tipo %}
+            <button type="button" class="btn btn-ghost w-full justify-center"
+                    id="btn-converter-tipo"
+                    data-modal-open="modal-converter">
+                Converter para {{ 'compromisso' if agendamento.tipo == 'atendimento' else 'atendimento' }}
+            </button>
+            {% endif %}
+
+            {% if not (b.confirmar or b.paciente_chegou or b.iniciar_atendimento or b.marcar_concluido
+                       or b.faltou or b.remarcar or b.desmarcar or b.cancelar or b.converter_tipo
+                       or b.reaproveitar_horario or b.reabrir_atendimento or b.reabrir_como_agendado
+                       or b.registrar_recebimento) %}
+            <p class="text-muted">Nenhuma ação disponível.</p>
+            {% endif %}
+        </div>
+
+        {# ── Mensagens WhatsApp ────────────────────────────────────────────── #}
+        {% include "partials/atendimento/wapp_acoes.html" %}
+    </div>
+</div>
+
+{# ── Serviços ──────────────────────────────────────────────────────────── #}
+{% if agendamento.tipo == 'atendimento' %}
+{% set sc = permissoes.servicos_crud %}
+{% set agendamento_id = agendamento.id %}
+<div class="card mt-4">
+    <div class="section-header">
+        <div class="section-title"><i class="fa-solid fa-list-check"></i> Serviços</div>
+        {% if sc.pode_incluir %}
+        <button class="btn btn-ghost btn-sm"
+                hx-get="/atendimento/{{ agendamento.id }}/servicos/novo"
+                hx-target="#modal-servico-corpo"
+                hx-swap="innerHTML">
+            + Novo
+        </button>
+        {% endif %}
+    </div>
+    <div id="servicos-container">
+        {% include "partials/atendimento/servicos_tabela.html" %}
+    </div>
+</div>
+
+<div id="modal-servico" class="modal-overlay"
+     data-modal-close="modal-servico">
+    <div class="card modal-card-md">
+        <div id="modal-servico-corpo"
+             data-apos-troca-abrir-modal="modal-servico"></div>
+    </div>
+</div>
+
+<div id="modal-remover-servico" class="modal-overlay"
+     data-modal-close="modal-remover-servico">
+    <div class="modal-box">
+        <h3>Remover Serviço</h3>
+        <p>Tem certeza que deseja remover <strong id="remover-servico-desc"></strong>?</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" type="button"
+                    data-modal-close="modal-remover-servico">Cancelar</button>
+            <button id="btn-confirmar-remover-servico" class="btn btn-danger" type="button">
+                Remover
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if agendamento.tipo == 'atendimento' %}
+<div class="card mt-4">
+    <div class="section-header">
+        <div class="section-title">
+            <i class="fa-solid fa-paperclip mr-1"></i>Documentos e Imagens
+        </div>
+    </div>
+
+    <div id="anexos-erro" class="d-none text-danger text-base mb-2"></div>
+
+    {% if pode_gerenciar_anexos %}
+    <!-- Dropzone -->
+    <form id="form-upload-anexos"
+          hx-post="/atendimento/{{ agendamento.id }}/anexos"
+          hx-encoding="multipart/form-data"
+          hx-trigger="change from:#input-anexos"
+          hx-target="#anexos-container"
+          hx-swap="innerHTML"
+          hx-indicator="#upload-spinner"
+          hx-disabled-elt="find #input-anexos"
+          data-envio-anexos="#anexos-progresso">
+        <label for="input-anexos" id="dropzone" class="dropzone">
+            <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+            <span class="dropzone-label">
+                Clique ou arraste arquivos (PDF, imagens, planilhas, documentos, DICOM, ZIP — máx. 20 MB cada; STL, RAR e MP4 até 100 MB; até 100 MB por envio)
+            </span>
+            <span id="upload-spinner" class="htmx-indicator text-xs text-muted">Enviando…</span>
+        </label>
+        <input type="file" id="input-anexos" name="arquivos" multiple
+               accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.docx,.txt,.doc,.odt,.rtf,.csv,.xls,.ods,.bmp,.tiff,.tif,.heic,.heif,.dcm,.zip,.stl,.rar,.mp4"
+               class="d-none">
+    </form>
+    <form id="form-upload-anexos-camera"
+          hx-post="/atendimento/{{ agendamento.id }}/anexos"
+          hx-encoding="multipart/form-data"
+          hx-trigger="change from:#input-anexos-camera"
+          hx-target="#anexos-container"
+          hx-swap="innerHTML"
+          hx-indicator="#upload-spinner"
+          hx-disabled-elt="find #input-anexos-camera"
+          data-envio-anexos="#anexos-progresso">
+        <label for="input-anexos-camera" class="btn btn-ghost w-full justify-center anexo-camera">
+            <i class="fa-solid fa-camera"></i> Tirar foto
+        </label>
+        <input type="file" id="input-anexos-camera" name="arquivos" accept="image/*" capture="environment"
+               class="d-none">
+    </form>
+    <div id="anexos-progresso" class="envio-progresso d-none" role="status" aria-live="polite"
+         data-erro="#anexos-erro"
+         data-max-arquivo="{{ LIMITES_ANEXOS.max_arquivo }}"
+         data-max-grande="{{ LIMITES_ANEXOS.max_grande }}"
+         data-max-envio="{{ LIMITES_ANEXOS.max_envio }}"
+         data-extensoes-grandes="{{ LIMITES_ANEXOS.extensoes_grandes }}">
+        <progress max="100" value="0"></progress>
+        <span class="text-xs text-muted" data-envio-texto></span>
+    </div>
+    {% endif %}
+
+    <!-- Tabela de anexos -->
+    <div id="anexos-container" class="mt-4">
+        {% include "partials/atendimento/anexos_tabela.html" %}
+    </div>
+</div>
+
+{% set visualizador_titulo = agendamento.paciente_nome %}
+{% include "partials/visualizador_arquivos.html" %}
+
+<!-- Modal de confirmação de remoção de anexo -->
+<div id="modal-remover-anexo" class="modal-overlay"
+     data-modal-close="modal-remover-anexo">
+    <div class="modal-box">
+        <h3>Remover Anexo</h3>
+        <p>Tem certeza que deseja remover <strong id="remover-anexo-nome"></strong>?
+           Esta ação não pode ser desfeita.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" type="button"
+                    data-modal-close="modal-remover-anexo">Cancelar</button>
+            <button id="btn-confirmar-remover-anexo" class="btn btn-danger" type="button">
+                Remover
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# ── Modal: Remarcar ───────────────────────────────────────────────────── #}
+{% if b.remarcar %}
+<div id="modal-remarcar" class="modal-overlay"
+     data-modal-close="modal-remarcar">
+    <div class="modal-box">
+        <div class="section-title">Remarcar agendamento</div>
+        <form hx-post="/atendimento/{{ agendamento.id }}/remarcar"
+              hx-swap="none"
+              hx-indicator="#ind-remarcar"
+              hx-disabled-elt="find button[type='submit']">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="required" for="remarcar-inicio">Novo início</label>
+                    <input type="datetime-local" name="novo_inicio" id="remarcar-inicio" required>
+                    <span class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label class="required" for="remarcar-fim">Novo fim</label>
+                    <input type="datetime-local" name="novo_fim" id="remarcar-fim" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost"
+                        data-modal-close="modal-remarcar">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Confirmar</button>
+                <span id="ind-remarcar" class="htmx-indicator text-xs text-muted">Remarcando…</span>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{# ── Modal: Converter tipo ─────────────────────────────────────────────── #}
+{% if b.converter_tipo %}
+<div id="modal-converter" class="modal-overlay"
+     data-modal-close="modal-converter">
+    <div class="card modal-card-lg">
+        {% if agendamento.tipo == 'atendimento' %}
+        <div class="section-title">Converter para Compromisso</div>
+        <p class="text-muted mb-4">
+            Os serviços vinculados serão excluídos e o paciente receberá mensagem de cancelamento via WhatsApp.
+        </p>
+        <form hx-post="/atendimento/{{ agendamento.id }}/converter"
+              hx-swap="none"
+              hx-indicator="#ind-converter-compromisso"
+              hx-disabled-elt="find button[type='submit']">
+            <input type="hidden" name="novo_tipo" value="compromisso">
+            <div class="form-group">
+                <label class="required" for="conv-observacoes">Observações</label>
+                <textarea name="observacoes" id="conv-observacoes" required placeholder="Descreva o motivo do compromisso…"></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost"
+                        data-modal-close="modal-converter">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Converter</button>
+                <span id="ind-converter-compromisso" class="htmx-indicator text-xs text-muted">Convertendo…</span>
+            </div>
+        </form>
+        {% else %}
+        <div class="section-title">Converter para Atendimento</div>
+        <form hx-post="/atendimento/{{ agendamento.id }}/converter"
+              hx-swap="none"
+              hx-boost="false"
+              hx-indicator="#ind-converter-atendimento"
+              hx-disabled-elt="find button[type='submit']">
+            <input type="hidden" name="novo_tipo" value="atendimento">
+            <div class="form-group">
+                <label class="required" for="conv-paciente-busca">Paciente</label>
+                <div class="field-clear-wrap">
+                    <input type="text" id="conv-paciente-busca" data-escolha-id="#conv-paciente-id" placeholder="Buscar por nome ou CPF…" autocomplete="off">
+                    <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                            data-clear="#conv-paciente-busca, #conv-paciente-id" aria-label="Limpar paciente">
+                        <i class="fa-solid fa-eraser"></i>
+                    </button>
+                </div>
+                <input type="hidden" name="paciente_id" id="conv-paciente-id" required>
+                <div id="conv-paciente-sugestoes" class="relative"></div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost"
+                        data-modal-close="modal-converter">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Converter</button>
+                <span id="ind-converter-atendimento" class="htmx-indicator text-xs text-muted">Convertendo…</span>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{# ── Modal: Reabrir Atendimento ────────────────────────────────────────── #}
+{% if b.reabrir_atendimento %}
+<div id="modal-reabrir-atendimento" class="modal-overlay"
+     data-modal-close="modal-reabrir-atendimento">
+    <div class="modal-box">
+        <h3>Reabrir Atendimento</h3>
+        <p>As assinaturas de todas as fichas de evolução deste agendamento serão removidas e o atendimento voltará para o status <strong>Em atendimento</strong>. Deseja continuar?</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-reabrir-atendimento">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btn-confirmar-reabrir-atendimento">Reabrir</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# ── Modal: Recebimento Particular (módulo Financeiro) ─────────────────── #}
+{% if b.registrar_recebimento %}
+<div id="modal-recebimento" class="modal-overlay"
+     data-modal-close="modal-recebimento">
+    <div class="modal-box">
+        <h3>Recebimento Particular</h3>
+        <form hx-post="/financeiro/transacoes/recebimento-particular"
+              hx-swap="none"
+              hx-indicator="#ind-recebimento"
+              hx-disabled-elt="find button[type='submit']">
+            <input type="hidden" name="agendamento_id" value="{{ agendamento.id }}">
+            <input type="hidden" name="pessoa_id" value="{{ pessoa_sugerida_id or '' }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="required" for="recebimento-valor">Valor (R$)</label>
+                    <input type="number" id="recebimento-valor" name="valor" step="0.01" min="0.01"
+                        value="{{ '%.2f'|format(sugestao_recebimento.valor) if sugestao_recebimento and sugestao_recebimento.valor is not none else '' }}"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label class="required" for="recebimento-vencimento">Vencimento</label>
+                    <input type="date" id="recebimento-vencimento" name="data_vencimento"
+                        value="{{ now_iso[:10] }}" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="required" for="recebimento-forma">Forma de pagamento</label>
+                    {# fonte: _FORMAS_VALIDAS em app/services/financeiro.py -- enum fixo, não é consulta ao banco. "Convênio" omitido de propósito: recebimento particular não se aplica a agendamento com operadora (ver registrar_recebimento_particular) #}
+                    <select id="recebimento-forma" name="forma_pagamento" required>
+                        {% for val, label in [('dinheiro','Dinheiro'), ('pix','PIX'), ('boleto','Boleto'), ('debito','Débito'), ('credito','Crédito'), ('outros','Outros')] %}
+                        <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="required" for="recebimento-parcelas">Parcelas</label>
+                    <input type="number" id="recebimento-parcelas" name="parcelas" value="1" min="1" max="24" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-ghost" data-modal-close="modal-recebimento">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Confirmar</button>
+                <span id="ind-recebimento" class="htmx-indicator text-xs text-muted">Registrando…</span>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/pages/servico-autocomplete.js?v={{ _sv }}"></script>
+{% if agendamento.tipo == 'atendimento' %}
+<script src="/static/js/pages/perfil-clinico-galeria.js?v={{ _sv }}"></script>
+{% endif %}
+<script type="application/json" id="dados-agendamentos-detalhes">{{ {"agendamento_id": agendamento.id, "duracao_por_dia": duracao_por_dia, "horario_expediente_por_dia": horario_expediente_por_dia} | tojson }}</script>
+<script src="/static/js/pages/agendamentos-detalhes.js?v={{ _sv }}"></script>
+{% endblock %}

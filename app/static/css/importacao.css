@@ -1,0 +1,48 @@
+/* ── Página de importação de serviços ─────────────────────────────────────── */
+/* Carregado via extra_head apenas em servicos/importacao.html.
+   Os estilos base de .dropzone e .dropzone-icon vêm de components.css. */
+
+.dropzone           { padding: 3rem 2rem; text-align: center; -webkit-user-select: none; user-select: none; }
+.dropzone.drag-over { border-color: var(--color-primary); background: var(--color-primary-04); }
+
+.dropzone-icon  { font-size: 2.5rem; margin-bottom: 1rem; display: block; pointer-events: none; }
+.dropzone-titulo { font-size: 1rem; font-weight: 500; color: var(--color-text); margin-bottom: .4rem; pointer-events: none; }
+.dropzone-ou    { color: var(--color-muted); font-size: .85rem; margin: .6rem 0; pointer-events: none; }
+.dropzone-hint  { color: var(--color-muted); font-size: .78rem; margin-top: .5rem; pointer-events: none; }
+.dropzone-hint code {
+    background: var(--color-secondary);
+    padding: .1rem .3rem;
+    border-radius: 3px;
+    font-size: .78rem;
+    font-family: monospace;
+}
+
+.importar-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3.5rem 2rem;
+    gap: 1rem;
+    color: var(--color-muted);
+    font-size: .9rem;
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; }
+}
+
+@media print {
+    #sidebar, .page-header { display: none; }
+    #import-container { margin: 0; }
+}

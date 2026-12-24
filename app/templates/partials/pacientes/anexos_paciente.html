@@ -1,0 +1,61 @@
+<div class="card mt-4">
+    <div class="section-title mb-3"><i class="fa-solid fa-paperclip"></i> Anexos</div>
+
+    <div id="anexos-paciente-erro" class="d-none text-danger text-base mb-2"></div>
+
+    <form id="form-upload-anexos-paciente"
+          hx-post="/pacientes/{{ paciente_id }}/anexos"
+          hx-encoding="multipart/form-data"
+          hx-trigger="change from:#input-anexos-paciente"
+          hx-target="#anexos-paciente-container"
+          hx-swap="innerHTML"
+          hx-indicator="#upload-paciente-spinner"
+          hx-disabled-elt="find #input-anexos-paciente"
+          data-envio-anexos="#anexos-paciente-progresso"
+          class="flex gap-2 items-end flex-wrap mb-3">
+        <div class="form-group m-0 w-140">
+            <label for="input-data-aquisicao-paciente">Data de Aquisição</label>
+            <input type="date" id="input-data-aquisicao-paciente" name="data_aquisicao"
+                   value="{{ hoje }}" required>
+        </div>
+        <label for="input-anexos-paciente" id="dropzone-paciente" class="dropzone flex-1 min-w-180">
+            <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+            <span class="dropzone-label">
+                Clique ou arraste arquivos (PDF, imagens, planilhas, documentos, DICOM, ZIP — máx. 20 MB cada; STL, RAR e MP4 até 100 MB; até 100 MB por envio)
+            </span>
+            <span id="upload-paciente-spinner" class="htmx-indicator text-xs text-muted">Enviando…</span>
+        </label>
+        <input type="file" id="input-anexos-paciente" name="arquivos" multiple
+               accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.docx,.txt,.doc,.odt,.rtf,.csv,.xls,.ods,.bmp,.tiff,.tif,.heic,.heif,.dcm,.zip,.stl,.rar,.mp4"
+               class="d-none">
+    </form>
+    <div id="anexos-paciente-progresso" class="envio-progresso d-none" role="status" aria-live="polite"
+         data-erro="#anexos-paciente-erro"
+         data-max-arquivo="{{ LIMITES_ANEXOS.max_arquivo }}"
+         data-max-grande="{{ LIMITES_ANEXOS.max_grande }}"
+         data-max-envio="{{ LIMITES_ANEXOS.max_envio }}"
+         data-extensoes-grandes="{{ LIMITES_ANEXOS.extensoes_grandes }}">
+        <progress max="100" value="0"></progress>
+        <span class="text-xs text-muted" data-envio-texto></span>
+    </div>
+
+    <div id="anexos-paciente-container">
+        {% include "partials/pacientes/anexos_paciente_tabela.html" %}
+    </div>
+</div>
+
+<div id="modal-remover-anexo-pac" class="modal-overlay"
+     data-modal-close="modal-remover-anexo-pac">
+    <div class="modal-box">
+        <h3>Remover Anexo</h3>
+        <p>Tem certeza que deseja remover <strong id="remover-anexo-pac-nome"></strong>?
+           Esta ação não pode ser desfeita.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" type="button"
+                    data-modal-close="modal-remover-anexo-pac">Cancelar</button>
+            <button data-action="confirmar-remover-anexo-pac" class="btn btn-danger" type="button">
+                Remover
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,41 @@
+{% import "partials/_macros/ui.html" as ui %}
+{# Corpo completo do formulário de "Categoria", idêntico entre
+   financeiro/categorias/form.html e pops/categorias/form.html exceto pelo único
+   campo do meio. O caller define antes do include:
+     _categoria_dominio  -- 'financeiro' (campo "Tipo") ou 'pops' (campo "Descrição")
+   Contexto usado (repassado pelo router): categoria, dados,
+   erro, cancel_url, action_url, ret_page, ret_q, ret_page_size. #}
+{% call ui.page_header("Editar Categoria" if categoria else "Nova Categoria") %}
+    <a href="{{ cancel_url }}" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% call ui.form_shell(action_url=action_url, erro=erro, ret_page=ret_page, ret_q=ret_q, ret_page_size=ret_page_size) %}
+        <div class="form-group">
+            <label class="required" for="nome">Nome</label>
+            <input type="text" id="nome" name="nome"
+                value="{{ dados.nome if dados else (categoria.nome if categoria else '') }}" required>
+            <span class="error-msg"></span>
+        </div>
+        {% if _categoria_dominio == 'financeiro' %}
+        <div class="form-group">
+            <label class="required" for="tipo">Tipo</label>
+            {% set _tipo_atual = dados.tipo if dados else (categoria.tipo if categoria else 'despesa') %}
+            <select id="tipo" name="tipo" required>
+                <option value="receita" {% if _tipo_atual == 'receita' %}selected{% endif %}>Receita</option>
+                <option value="despesa" {% if _tipo_atual == 'despesa' %}selected{% endif %}>Despesa</option>
+                <option value="ambos" {% if _tipo_atual == 'ambos' %}selected{% endif %}>Ambos</option>
+            </select>
+            <span class="error-msg"></span>
+        </div>
+        {% else %}
+        <div class="form-group">
+            <label for="descricao">Descrição</label>
+            <input type="text" id="descricao" name="descricao"
+                value="{{ dados.descricao if dados else (categoria.descricao if categoria and categoria.descricao else '') }}">
+        </div>
+        {% endif %}
+        <div class="form-actions">
+            <a href="{{ cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+{% endcall %}

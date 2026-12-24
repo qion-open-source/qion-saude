@@ -1,0 +1,520 @@
+modulo: P
+casos:
+  - id: P1
+    titulo: Busca com espera curta
+    modulos: [AGE, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §10
+    pre_condicoes:
+      - Lista do módulo com mais de 5 registros.
+    passos:
+      - Abra a lista do módulo.
+      - Digite três letras no campo de busca, sem apertar Enter.
+      - Veja os pedidos na aba Rede do navegador.
+    esperado:
+      - A lista muda sozinha logo depois da última letra.
+      - Sai um pedido só, e não um por letra.
+    criticidade: media
+    automatizavel: true
+
+  - id: P2
+    titulo: Busca sem resultado
+    modulos: [AGE, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV, ATD, AUD]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: ambos
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §10
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Abra a lista do módulo.
+      - Busque por um texto que não existe, como zzzz.
+    esperado:
+      - No lugar da tabela aparece um aviso de lista vazia.
+      - O cabeçalho, o menu e os filtros continuam no lugar.
+    criticidade: media
+    automatizavel: true
+
+  - id: P3
+    titulo: Limpar a busca
+    modulos: [AGE, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV, ATD, AUD]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §10.1
+    pre_condicoes:
+      - Lista do módulo com mais de 5 registros.
+    passos:
+      - Busque por um texto que deixe poucos registros.
+      - Use o botão Limpar.
+    esperado:
+      - O campo fica vazio.
+      - A lista completa volta sem recarregar a página.
+    criticidade: media
+    automatizavel: true
+
+  - id: P4
+    titulo: Caracteres especiais na busca
+    modulos: [AGE, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §5.1
+    pre_condicoes:
+      - Um registro com acento no nome.
+    passos:
+      - Busque pelo nome sem o acento e depois com ele.
+      - Busque por aspas simples, aspas duplas e %.
+      - Busque por <script>alert(1)</script>.
+    esperado:
+      - O registro aparece com e sem o acento.
+      - Nenhuma busca dá erro.
+      - O texto digitado aparece como texto; nenhuma janela de alerta abre.
+    criticidade: alta
+    automatizavel: true
+
+  - id: P5
+    titulo: Filtro Todos depois de filtrar
+    modulos: [AUD, FIN, MSG, POP]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §4.6
+    pre_condicoes:
+      - Registros com valores diferentes no campo do filtro.
+    passos:
+      - Escolha um valor no filtro da lista (ou escolha um item, quando o filtro é de busca).
+      - Volte para Todos ou Todas (ou limpe o item escolhido).
+      - Com o filtro vazio, faça uma busca por texto ou mude outro filtro.
+    esperado:
+      - A lista completa volta.
+      - A busca seguinte continua funcionando; nenhum pedido responde 422.
+    criticidade: alta
+    automatizavel: true
+
+  - id: P6
+    titulo: Paginação sem recarregar a página
+    modulos: [AGE, ATD, AUD, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §10
+    pre_condicoes:
+      - Lista do módulo com mais de 5 registros.
+    passos:
+      - Vá para a página 2 da lista.
+      - Copie o endereço do navegador e abra em outra aba.
+    esperado:
+      - Só a tabela muda; o cabeçalho e o menu ficam parados.
+      - Nas listas que mostram a página no endereço, a outra aba abre na página 2.
+    criticidade: media
+    automatizavel: true
+
+  - id: P7
+    titulo: Filtro mantido ao mudar de página
+    modulos: [AGE, ATD, AUD, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §10
+    pre_condicoes:
+      - Um filtro ou uma busca que deixe mais de 5 registros.
+    passos:
+      - Aplique o filtro ou a busca.
+      - Vá para a página 2 e volte para a 1.
+    esperado:
+      - As duas páginas mostram só registros do filtro.
+      - O campo continua preenchido.
+    criticidade: alta
+    automatizavel: true
+
+  - id: P8
+    titulo: Indicador de carregamento
+    modulos: [AGE, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV, ATD, AUD]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §10
+    pre_condicoes:
+      - Aba Rede do navegador com a velocidade limitada (Slow 4G).
+    passos:
+      - Faça uma busca ou use um botão da lista.
+    esperado:
+      - Um indicador aparece durante a espera e some no fim.
+    criticidade: baixa
+    automatizavel: false
+
+  - id: P9
+    titulo: Barra com dois ou mais filtros
+    modulos: [AGE, ATD, AUD, DOC, FIN, MSG, POP]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: ambos
+    regra:
+      - docs/design_system.md Barra de filtros
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Abra a tela com a barra de filtros do módulo.
+    esperado:
+      - Cada filtro tem rótulo.
+      - Os campos ficam alinhados e, no celular, um abaixo do outro, sem sair da tela.
+    criticidade: baixa
+    automatizavel: false
+
+  - id: P10
+    titulo: Marcas de situação no filtro
+    modulos: [AGE, DOC, MSG]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/design_system.md Barra de filtros
+    pre_condicoes:
+      - Registros em situações diferentes.
+    passos:
+      - Clique numa situação.
+      - Clique nas outras, uma por uma, até apagar todas.
+      - Use o botão Limpar.
+    esperado:
+      - A situação clicada fica apagada e sai da lista; as outras continuam.
+      - Com todas apagadas, a lista fica vazia.
+      - Limpar acende todas e a lista completa volta.
+    criticidade: media
+    automatizavel: true
+
+  - id: P11
+    titulo: Volta depois de salvar ou excluir
+    modulos: [AGE, DOC, FIN, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §4.3
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Crie um registro.
+      - Edite esse registro e salve.
+      - Aperte F5 na tela em que você parou.
+    esperado:
+      - Depois de salvar aparece a mensagem de sucesso.
+      - O F5 não repete a gravação nem pede para reenviar o formulário.
+    criticidade: alta
+    automatizavel: true
+
+  - id: P12
+    titulo: Erro de preenchimento mantém o que foi digitado
+    modulos: [AGE, ATD, CFG, DOC, FIN, IDN, MSG, PES, POP, PRF, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §4.5
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Abra o formulário do módulo e preencha vários campos.
+      - Deixe um campo obrigatório vazio, ou ponha nele um valor que o sistema recusa, e salve.
+    esperado:
+      - A mesma tela volta com a mensagem do erro.
+      - Tudo o que foi digitado continua lá, menos senha e arquivo.
+      - Nada foi gravado.
+    criticidade: alta
+    automatizavel: true
+
+  - id: P13
+    titulo: Volta à linha editada
+    modulos: [AGE, DOC, FIN, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/design_system.md Navegação por âncora
+    pre_condicoes:
+      - Lista com mais de uma tela de altura (use 40 itens por página).
+    passos:
+      - Edite um registro do fim da lista.
+      - Salve com o botão que volta à lista.
+      - Abra de novo o mesmo registro e use Voltar.
+    esperado:
+      - Nas duas vezes a lista abre na altura do registro, com a linha em destaque.
+    criticidade: baixa
+    automatizavel: false
+
+  - id: P14
+    titulo: Ativar e desativar
+    modulos: [AGE, DOC, FIN, IDN, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §4.4
+    pre_condicoes:
+      - Pelo menos um registro no módulo.
+    passos:
+      - Desative um registro pela lista e depois ative de novo.
+      - Em duas abas com a mesma lista aberta, desative o registro na primeira e depois na segunda.
+    esperado:
+      - Só a linha muda, sem recarregar a página.
+      - "O segundo pedido não inverte o estado: o registro continua desativado."
+      - Ação recusada mostra um aviso e a linha volta ao estado real.
+    criticidade: media
+    automatizavel: true
+
+  - id: P15
+    titulo: Abrir e fechar janela
+    modulos: [ATD, CFG, DOC, FIN, IDN, MSG, PES, PRT]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: ambos
+    regra:
+      - docs/design_system.md Modal
+    pre_condicoes:
+      - Um registro com ação que pede confirmação.
+    passos:
+      - Abra a janela de confirmação da tela.
+      - Clique dentro dela, fora dos botões.
+      - Clique fora dela.
+    esperado:
+      - O clique dentro não fecha a janela; o clique fora fecha.
+      - Fechar não executa a ação.
+    criticidade: media
+    automatizavel: true
+
+  - id: P16
+    titulo: Clique duplo não grava duas vezes
+    modulos: [AGE, ATD, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/template_architecture.md regra H11
+    pre_condicoes:
+      - Aba Rede do navegador com a velocidade limitada (Slow 4G).
+    passos:
+      - Clique duas vezes, bem rápido, num botão que grava sem trocar de página (ativar, incluir, enviar).
+    esperado:
+      - O botão fica desabilitado durante a espera.
+      - Só uma gravação acontece.
+    criticidade: alta
+    automatizavel: true
+
+  - id: P17
+    titulo: Registro de outra pessoa
+    modulos: [ATD, DOC, PES, PRT]
+    papeis: [profissional, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §4.7
+    pre_condicoes:
+      - Um registro que pertence a outro profissional.
+      - O endereço desse registro copiado com o administrador.
+    passos:
+      - Entre com o papel do teste e abra o endereço copiado.
+      - Abra o mesmo endereço com um número que não existe.
+      - Onde a tela abrir, compare os botões com o que o papel pode fazer.
+    esperado:
+      - O que não existe responde não encontrado; o que existe e o papel não pode ver responde acesso recusado.
+      - "Exceção escrita na regra: paciente sem vínculo com o profissional responde não encontrado."
+      - Nenhum botão leva a uma ação que o sistema recusa.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: P18
+    titulo: Arquivos novos depois de atualizar a versão
+    modulos: [CFG, DOC, IDN]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/template_architecture.md regra H10
+    pre_condicoes:
+      - Navegador que já abriu a versão anterior.
+    passos:
+      - Atualize o sistema para a versão nova.
+      - Abra a página avulsa do módulo (login, verificação de documento ou Sobre) sem limpar o navegador.
+    esperado:
+      - A página aparece com o visual da versão nova.
+      - No código da página, os endereços de estilo e de script terminam com ?v= e a versão.
+    criticidade: media
+    automatizavel: true
+
+  - id: P19
+    titulo: Ícone na aba do navegador
+    modulos: [CFG, DOC, IDN]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/template_architecture.md regra H9
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Abra a página avulsa do módulo (login, verificação de documento ou Sobre).
+    esperado:
+      - A aba mostra o ícone do sistema.
+    criticidade: baixa
+    automatizavel: true
+
+  - id: P20
+    titulo: Menu lateral sem piscar
+    modulos: [DSH]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/design_system.md Sidebar
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Recolha o menu lateral e feche um grupo dele.
+      - Abra outra tela e aperte F5.
+    esperado:
+      - O menu já aparece recolhido e o grupo já aparece fechado, sem abrir e fechar na carga.
+    criticidade: baixa
+    automatizavel: true
+
+  - id: P21
+    titulo: Menu no celular
+    modulos: [DSH]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: celular
+    regra:
+      - docs/design_system.md Drawer de navegação (mobile)
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Abra qualquer tela.
+      - Toque no botão do menu.
+      - Toque fora do menu.
+      - Abra de novo e escolha um item.
+    esperado:
+      - O menu começa fechado e abre por cima da tela.
+      - Tocar fora ou escolher um item fecha o menu.
+    criticidade: alta
+    automatizavel: true
+
+  - id: P22
+    titulo: Registro na auditoria
+    modulos: [AGE, ATD, DOC, FIN, IDN, MSG, PES, POP, PRF, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Crie, edite e desative (ou remova) um registro do módulo.
+      - Abra a Auditoria e filtre pelo seu usuário.
+    esperado:
+      - Cada ação tem um registro, com a pessoa, a hora e o valor de antes e de depois.
+      - Não há registro repetido.
+    criticidade: alta
+    automatizavel: true
+
+  - id: P23
+    titulo: Filtro por digitação
+    modulos: [AUD, FIN, POP]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/design_system.md Barra de filtros
+    pre_condicoes:
+      - Mais de um cadastro que sirva de opção no filtro.
+    passos:
+      - No filtro de pessoa, categoria ou órgão, digite duas letras.
+      - Escolha uma opção da lista.
+    esperado:
+      - As opções aparecem enquanto você digita.
+      - A lista passa a mostrar só o que você escolheu.
+    criticidade: media
+    automatizavel: true
+
+  - id: P24
+    titulo: Volta para a mesma página e o mesmo filtro
+    modulos: [DOC, FIN, MSG, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §8.1
+    pre_condicoes:
+      - Lista com mais de 5 registros depois de um filtro.
+    passos:
+      - Aplique um filtro, mude os itens por página e vá para a página 2.
+      - Abra um registro para editar e cancele.
+      - Abra de novo e salve.
+    esperado:
+      - Nas duas vezes a lista volta com o mesmo filtro, o mesmo tamanho e a mesma página.
+    criticidade: media
+    automatizavel: true
+
+  - id: P25
+    titulo: Itens por página mantidos ao filtrar
+    modulos: [AGE, ATD, AUD, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §10
+    pre_condicoes:
+      - Lista com mais de 10 registros.
+    passos:
+      - Mude os itens por página para 10.
+      - Faça uma busca ou mude um filtro.
+    esperado:
+      - A lista continua com 10 itens por página.
+    criticidade: baixa
+    automatizavel: true
+
+  - id: P26
+    titulo: Troca do tamanho no meio da lista
+    modulos: [AGE, ATD, AUD, DOC, FIN, IDN, MSG, PES, POP, PRT, SRV]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §10
+    pre_condicoes:
+      - Lista com mais de 15 registros.
+    passos:
+      - Com 5 itens por página, vá para a página 3 e anote o primeiro registro.
+      - Mude para 10 itens por página.
+    esperado:
+      - O registro anotado é o primeiro da lista.
+    criticidade: baixa
+    automatizavel: true
+
+  - id: P27
+    titulo: Botão de limpar no campo de busca com escolha
+    modulos: [ATD, AUD, DOC, FIN, IDN, MSG, PES, POP]
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: ambos
+    regra:
+      - docs/design_system.md Campo de busca/autocomplete
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - No formulário ou filtro do módulo, escolha um item num campo de busca (pessoa, profissional, operadora, categoria).
+      - Use o botão da borracha, à direita do campo.
+    esperado:
+      - O texto e a escolha somem.
+      - Se o campo é obrigatório, salvar assim pede a escolha de novo; se é um filtro, a lista volta a mostrar tudo.
+    criticidade: media
+    automatizavel: true

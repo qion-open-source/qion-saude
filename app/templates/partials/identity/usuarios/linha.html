@@ -1,0 +1,31 @@
+{% from "partials/_macros/ui.html" import ativo_badge %}
+<tr id="usuario-row-{{ u.id }}">
+    <td><strong>{{ u.nome_completo }}</strong></td>
+    <td>{{ u.email }}</td>
+    <td>{{ u.papel | fmt_status('papel') }}</td>
+    <td>{{ ativo_badge(u.ativo) }}</td>
+    <td>
+        <div class="table-actions">
+            <a href="/identity/usuarios/{{ u.id }}{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Ver</a>
+            {% if u.ativo %}
+            {% if u.papel != 'administrador' and u.id != viewer_id %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/identity/usuarios/{{ u.id }}/desativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-usuario-toggle-{{ u.id }}">Desativar</button>
+            <span id="ind-usuario-toggle-{{ u.id }}" class="htmx-indicator text-xs text-muted">Desativando…</span>
+            {% endif %}
+            {% else %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/identity/usuarios/{{ u.id }}/ativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-usuario-toggle-{{ u.id }}">Ativar</button>
+            <span id="ind-usuario-toggle-{{ u.id }}" class="htmx-indicator text-xs text-muted">Ativando…</span>
+            {% endif %}
+        </div>
+    </td>
+</tr>

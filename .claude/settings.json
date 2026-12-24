@@ -1,0 +1,30 @@
+{
+  "attribution": {
+    "commit": "Assisted-by: Claude Code"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "QION_SEM_VENV_SAIDA=1 bash \"${CLAUDE_PROJECT_DIR}/scripts/python_venv.sh\" \"${CLAUDE_PROJECT_DIR}/scripts/claude_session_start_indice_hook.py\"" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/scripts/python_venv.sh\" \"${CLAUDE_PROJECT_DIR}/scripts/claude_conformance_hook.py\"" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "QION_SEM_VENV_SAIDA=1 bash \"${CLAUDE_PROJECT_DIR}/scripts/python_venv.sh\" \"${CLAUDE_PROJECT_DIR}/scripts/claude_conformance_hook.py\" --stop" }
+        ]
+      }
+    ]
+  }
+}

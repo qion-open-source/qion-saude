@@ -1,0 +1,60 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% import "partials/_macros/visualizador.html" as vis %}
+{% if itens %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Profissional</th>
+                <th>Arquivo</th>
+                <th>Tipo</th>
+                <th>Tamanho</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in itens %}
+            <tr>
+                {% if a.origem == 'paciente' %}
+                <td>{{ a.profissional_nome or '—' }}</td>
+                {% else %}
+                <td>{{ a.profissional_nome }}{% if a.profissional_identidade %} - {{ a.profissional_identidade }}{% endif %}</td>
+                {% endif %}
+                <td>{{ a.nome_arquivo_original }}</td>
+                <td class="text-muted text-sm">{{ a.mime_type | fmt_mime }}</td>
+                <td class="text-muted text-sm">{{ a.tamanho_bytes | fmt_bytes }}</td>
+                {% if a.origem == 'paciente' %}
+                <td class="text-muted text-sm">{{ a.data_referencia | fmt_data }}</td>
+                <td><span class="badge badge-muted">Anexo direto</span></td>
+                {% else %}
+                <td class="text-muted text-sm">{{ a.data_referencia | fmt_dt }}</td>
+                <td>{{ ui.status_badge(a.status, 'agendamento') }}</td>
+                {% endif %}
+                <td>
+                    <div class="table-actions">
+                        {% if a.origem == 'paciente' %}
+                        {% set _base = "/pacientes/" ~ paciente_id ~ "/anexos/" ~ a.id %}
+                        {% set _data = a.data_referencia | fmt_data %}
+                        {% else %}
+                        {% set _base = "/atendimento/" ~ a.agendamento_id ~ "/anexos/" ~ a.id %}
+                        {% set _data = a.data_referencia | fmt_dt %}
+                        {% endif %}
+                        {{ vis.botao_visualizar(a.mime_type, _base ~ "/preview", _base ~ "/baixar", a.nome_arquivo_original, _data) }}
+                        <a href="{{ _base }}/baixar"
+                           class="btn btn-ghost btn-sm" aria-label="Baixar {{ a.nome_arquivo_original }}">Baixar</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url     = "/pacientes/" ~ paciente_id ~ "/perfil-clinico/arquivos/buscar" %}
+{% set _pag_target  = "#arquivos-conteudo" %}
+{% set _pag_include = "#form-filtros-arquivos-pc" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum arquivo encontrado.</div>
+{% endif %}

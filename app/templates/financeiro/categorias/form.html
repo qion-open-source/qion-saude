@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{% if categoria %}Editar Categoria{% else %}Nova Categoria{% endif %}{% endblock %}
+
+{% block content %}
+{% set _categoria_dominio = 'financeiro' %}
+{% include "partials/categoria_form_body.html" %}
+{% endblock %}

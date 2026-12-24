@@ -1,0 +1,51 @@
+<div id="modal-nova-pessoa" class="modal-overlay">
+    <div class="modal-box modal-box-lg modal-scrollable">
+        <div class="section-title mb-4">Cadastrar Nova Pessoa</div>
+        <form id="form-nova-pessoa">
+            <div class="form-row">
+                <div class="form-group flex-2">
+                    <label class="required" for="np-nome">Nome completo</label>
+                    <input type="text" id="np-nome" name="nome_completo"
+                           class="input-uppercase" autocomplete="off" required>
+                    <span class="error-msg"></span>
+                </div>
+                <div class="form-group">
+                    <label class="required" for="np-nasc">Data de nascimento</label>
+                    <input type="date" id="np-nasc" name="data_nascimento" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="required" for="np-sexo">Sexo</label>
+                    <select id="np-sexo" name="sexo" required>
+                        <option value="">Selecione</option>
+                        <option value="M">Masculino</option>
+                        <option value="F">Feminino</option>
+                        <option value="X">Outro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="required" for="np-tel">Telefone</label>
+                    <input type="tel" id="np-tel" name="telefone"
+                           data-validate="telefone" data-format-phone
+                           placeholder="(DDD) 99999-9999" required>
+                    <span class="error-msg"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group flex-1">
+                    <label for="np-cpf">CPF (opcional)</label>
+                    <input type="text" id="np-cpf" name="cpf"
+                           data-validate="cpf" placeholder="000.000.000-00" autocomplete="off">
+                    <span class="error-msg"></span>
+                </div>
+            </div>
+            <div id="modal-np-erro" class="text-danger text-base mt-2 d-none" role="alert"></div>
+            <div class="form-actions mt-4">
+                <button type="button" class="btn btn-ghost"
+                        data-modal-close="modal-nova-pessoa">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Cadastrar</button>
+            </div>
+        </form>
+    </div>
+</div>

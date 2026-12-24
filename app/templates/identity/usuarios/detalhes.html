@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{{ usuario.nome_completo }}{% endblock %}
+
+{% block content %}
+{% if ret_page %}
+{% set _back_url = "/identity/usuarios/?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&q=" ~ (ret_q | urlencode) if ret_q else "") ~ "&_anchor=usuario-row-" ~ usuario.id %}
+{% else %}
+{% set _back_url = "/identity/usuarios/?_anchor=usuario-row-" ~ usuario.id %}
+{% endif %}
+{% call ui.page_header(usuario.nome_completo, subtitulo=ui.ativo_badge(usuario.ativo)) %}
+    <a href="{{ _back_url }}" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% if request.query_params.get('ok') == 'papel' %}
+<div class="alert alert-success">Papel alterado com sucesso.</div>
+{% endif %}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-user"></i> Informações do Usuário</div>
+        <table class="table detalhes-table">
+            <tbody>
+                <tr><td>Papel</td><td>{{ usuario.papel | fmt_status('papel') }}</td></tr>
+                <tr><td>E-mail</td><td>{{ usuario.email }}</td></tr>
+                <tr><td>Identidade Profissional</td><td>{{ profissional.identidade if profissional else '—' }}</td></tr>
+                <tr><td>Telefone</td><td>{{ usuario.telefone | fmt_tel or '—' }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-gear"></i> Ações</div>
+        {% if usuario.ativo %}
+        <div class="flex flex-col gap-2">
+            <a href="/identity/usuarios/{{ usuario.id }}/profissional" class="btn btn-ghost btn-block">Dados Profissionais</a>
+            <a href="/identity/horarios?alvo_usuario_id={{ usuario.id }}" class="btn btn-ghost btn-block">Horários</a>
+            <button type="button" class="btn btn-ghost btn-block" data-modal-open="modal-confirmar-codigo-verificacao">Enviar código de verificação</button>
+            {% if viewer_papel == 'administrador' and usuario.papel != 'administrador' %}
+            <a href="/identity/usuarios/{{ usuario.id }}/trocar-papel" class="btn btn-ghost btn-block">{{ 'Tornar Colaborador' if usuario.papel == 'profissional' else 'Tornar Profissional' }}</a>
+            <a href="/identity/usuarios/{{ usuario.id }}/transferir-administrador" class="btn btn-ghost btn-block">Tornar Administrador</a>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="text-muted">Usuário inativo — reative para liberar as ações.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if usuario.ativo %}
+<div id="modal-confirmar-codigo-verificacao" class="modal-overlay" data-modal-close="modal-confirmar-codigo-verificacao">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-key mr-2"></i>Enviar código de verificação</h3>
+        <p>Um código de verificação de 6 dígitos será enviado por WhatsApp (se disponível) ou e-mail para <strong>{{ usuario.nome_completo }}</strong>. A senha atual continua válida até que o código seja usado para definir uma nova. Deseja continuar?</p>
+        <div class="modal-actions" data-usuario-id="{{ usuario.id }}">
+            <button type="button" class="btn btn-ghost" data-modal-close="modal-confirmar-codigo-verificacao">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="btn-confirmar-codigo-verificacao">Enviar código de verificação</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if usuario.ativo %}
+<script src="/static/js/pages/identity-usuarios-detalhes.js?v={{ _sv }}"></script>
+{% endif %}
+{% endblock %}

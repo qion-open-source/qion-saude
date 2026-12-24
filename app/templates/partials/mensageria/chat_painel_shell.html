@@ -1,0 +1,28 @@
+{# Par sidebar+painel + modal de nova mensagem, idêntico em
+   mensageria/chat/index.html (página cheia) e partials/mensageria/chat_drawer.html
+   (painel flutuante global). Variáveis: conversas, conversa, q, paginacao,
+   chave_ativa; chat_shell_extra (opcional) acrescenta classe ao .chat-shell. #}
+<div class="chat-shell{% if chat_shell_extra is defined and chat_shell_extra %} {{ chat_shell_extra }}{% endif %}">
+    <aside class="chat-sidebar">
+        {% include "partials/mensageria/chat_sidebar.html" %}
+    </aside>
+    <main id="chat-painel">
+        {% if conversa %}
+        {% include "partials/mensageria/chat_painel.html" %}
+        {% else %}
+        <div class="chat-empty-state">
+            {% if conversas %}
+            <p>Selecione uma conversa para visualizar o histórico de mensagens.</p>
+            {% else %}
+            <p>Nenhuma conversa ainda — use o botão + para começar.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<div id="modal-nova-mensagem" class="modal-overlay hidden" data-modal-close="modal-nova-mensagem">
+    <div class="modal-box modal-box-lg">
+        <div id="modal-nova-mensagem-corpo"></div>
+    </div>
+</div>

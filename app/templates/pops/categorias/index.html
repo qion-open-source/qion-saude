@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Categorias de POP{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Categorias de POP") %}
+    <a href="/pops/" class="btn btn-ghost">← Voltar</a>
+    <a href="/pops/categorias/importar" class="btn btn-ghost">Importar CSV</a>
+    {{ ui.link_novo("link-novo-categoria", "/pops/categorias/novo", "+ Nova categoria", paginacao, q=q) }}
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Categoria salva com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar">
+        <label for="busca" class="sr-only">Buscar categoria</label>
+        <input type="search" id="busca" placeholder="Buscar por nome..."
+            aria-label="Buscar categoria"
+            hx-get="/pops/categorias/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-pop-categoria"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-pop-categoria" aria-live="polite">
+        {% include "partials/pops/categorias/lista.html" %}
+    </div>
+</div>
+{% endblock %}

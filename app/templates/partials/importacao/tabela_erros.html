@@ -1,0 +1,23 @@
+{# Tabela de erros de importação (Linha/Campo/Motivo), idêntica em
+   partials/importacao/preview.html e partials/importacao/resultado.html.
+   Contexto: erros — lista de itens com .numero/.campo/.motivo. #}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th class="text-nowrap">Linha</th>
+                <th>Campo</th>
+                <th>Motivo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in erros %}
+            <tr>
+                <td>{{ e.numero }}</td>
+                <td><code>{{ e.campo }}</code></td>
+                <td class="text-danger">{{ e.motivo }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

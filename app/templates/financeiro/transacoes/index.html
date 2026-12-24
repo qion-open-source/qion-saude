@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Transações{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Transações") %}
+    <a href="/financeiro/" class="btn btn-ghost">Painel</a>
+    {{ ui.link_novo("link-nova-despesa", "/financeiro/transacoes/nova?tipo=despesa", "+ Despesa", paginacao, classe="btn-secondary", q=q, tipo=tipo, status=status, categoria_id=categoria_id, data_inicio=data_inicio, data_fim=data_fim) }}
+    {{ ui.link_novo("link-nova-receita", "/financeiro/transacoes/nova?tipo=receita", "+ Receita", paginacao, q=q, tipo=tipo, status=status, categoria_id=categoria_id, data_inicio=data_inicio, data_fim=data_fim) }}
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Lançamento salvo com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <form id="form-filtros" class="filter-bar">
+        <div class="filter-bar-group">
+            <label class="filter-label" for="tipo">Tipo</label>
+            <select id="tipo" name="tipo"
+                hx-get="/financeiro/transacoes/buscar" hx-trigger="change" hx-target="#tabela-transacoes"
+                hx-include="#tipo, #status, #categoria_id, #data_inicio, #data_fim, #busca, [name='page_size']" hx-indicator="#busca-indicador" hx-vals='{"page": 1}'>
+                <option value="">Todos</option>
+                <option value="receita" {% if tipo == 'receita' %}selected{% endif %}>Receita</option>
+                <option value="despesa" {% if tipo == 'despesa' %}selected{% endif %}>Despesa</option>
+            </select>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="status">Status</label>
+            <select id="status" name="status"
+                hx-get="/financeiro/transacoes/buscar" hx-trigger="change" hx-target="#tabela-transacoes"
+                hx-include="#tipo, #status, #categoria_id, #data_inicio, #data_fim, #busca, [name='page_size']" hx-indicator="#busca-indicador" hx-vals='{"page": 1}'>
+                <option value="">Todos</option>
+                <option value="pendente" {% if status == 'pendente' %}selected{% endif %}>Pendente</option>
+                <option value="pago" {% if status == 'pago' %}selected{% endif %}>Pago</option>
+                <option value="cancelado" {% if status == 'cancelado' %}selected{% endif %}>Cancelado</option>
+            </select>
+        </div>
+        <div class="filter-bar-group relative">
+            <label class="filter-label" for="categoria_id-busca">Categoria</label>
+            <div class="field-clear-wrap">
+                <input type="text" id="categoria_id-busca" autocomplete="off"
+                    {# noqa: CR6 -- busca de sugestões (target #categoria_id-resultados), não afeta a lista paginada; quem rebusca as transações é #categoria_id (hx-trigger=change, já com page_size no hx-include) #}
+                    placeholder="Todas (digite para buscar)"
+                    value="{{ categoria_nome_atual | default('') }}"
+                    hx-get="/financeiro/categorias/buscar-filtro"
+                    hx-trigger="input changed delay:300ms"
+                    hx-target="#categoria_id-resultados"
+                    hx-include="this"
+                    name="q">
+                <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                        data-clear="#categoria_id-busca, #categoria_id" aria-label="Limpar filtro de categoria">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+            </div>
+            <input type="hidden" name="categoria_id" id="categoria_id" value="{{ categoria_id }}"
+                hx-get="/financeiro/transacoes/buscar" hx-trigger="change" hx-target="#tabela-transacoes"
+                hx-include="#tipo, #status, #categoria_id, #data_inicio, #data_fim, #busca, [name='page_size']" hx-indicator="#busca-indicador" hx-vals='{"page": 1}'>
+            <div id="categoria_id-resultados" class="dropdown-results"></div>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="data_inicio">Vencimento de</label>
+            <input type="date" id="data_inicio" name="data_inicio" value="{{ data_inicio }}"
+                hx-get="/financeiro/transacoes/buscar" hx-trigger="change" hx-target="#tabela-transacoes"
+                hx-include="#tipo, #status, #categoria_id, #data_inicio, #data_fim, #busca, [name='page_size']" hx-indicator="#busca-indicador" hx-vals='{"page": 1}'>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="data_fim">até</label>
+            <input type="date" id="data_fim" name="data_fim" value="{{ data_fim }}"
+                hx-get="/financeiro/transacoes/buscar" hx-trigger="change" hx-target="#tabela-transacoes"
+                hx-include="#tipo, #status, #categoria_id, #data_inicio, #data_fim, #busca, [name='page_size']" hx-indicator="#busca-indicador" hx-vals='{"page": 1}'>
+        </div>
+        <div class="filter-bar-group">
+            <label class="filter-label" for="busca">Descrição</label>
+            <input type="search" id="busca" name="q" value="{{ q }}"
+                placeholder="Buscar por descrição..."
+                aria-label="Buscar por descrição"
+                hx-get="/financeiro/transacoes/buscar"
+                hx-trigger="input changed delay:300ms"
+                hx-target="#tabela-transacoes"
+                hx-include="#tipo, #status, #categoria_id, #data_inicio, #data_fim, #busca, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+        <button type="button" class="btn btn-ghost self-end" data-clear="#tipo, #status, #categoria_id-busca, #categoria_id, #data_inicio, #data_fim, #busca" aria-label="Limpar filtros">
+            Limpar
+        </button>
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+    </form>
+
+    <div id="tabela-transacoes" aria-live="polite">
+        {% include "partials/financeiro/transacoes/lista.html" %}
+    </div>
+</div>
+{% endblock %}

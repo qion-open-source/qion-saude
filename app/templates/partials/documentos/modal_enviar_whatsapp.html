@@ -1,0 +1,75 @@
+{# Variáveis esperadas: documento, arquivos_envio, finalidades_wapp #}
+{% if documento.status in ('finalizado', 'assinado') %}
+<div id="modal-enviar-whatsapp" class="modal-overlay" data-modal-close="modal-enviar-whatsapp">
+    <div class="modal-box modal-scrollable">
+        <h3><i class="fa-brands fa-whatsapp mr-2"></i>Enviar via WhatsApp</h3>
+
+        {# ── Arquivo ──────────────────────────────────────────────────────── #}
+        {% if documento.status == 'finalizado' %}
+            {% set arq = arquivos_envio.impressao %}
+            <input type="hidden" name="arquivo_id" value="{{ arq.id if arq else '' }}">
+            <div class="form-group">
+                <label for="wapp-arquivo-display">Arquivo</label>
+                <input type="text" id="wapp-arquivo-display" value="Assinado {{ nome_sistema() }}" disabled>
+                <span class="form-hint">PDF sem assinatura digital</span>
+            </div>
+        {% else %}
+            <div class="form-group">
+                <label>Selecione o arquivo a ser enviado</label>
+                {% set arq_imp = arquivos_envio.impressao %}
+                {% set arq_icp = arquivos_envio.assinado_icp %}
+                <div class="radio-group-col">
+                    <label class="radio-label">
+                        <input type="radio" name="arquivo_id"
+                               value="{{ arq_imp.id if arq_imp else '' }}"
+                               {% if arq_imp %}checked{% else %}disabled{% endif %}>
+                        Assinado {{ nome_sistema() }}
+                        <span class="form-hint">PDF sem assinatura digital{% if not arq_imp %} — Arquivo não disponível{% endif %}</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="arquivo_id"
+                               value="{{ arq_icp.id if arq_icp else '' }}"
+                               {% if not arq_icp %}disabled{% endif %}>
+                        Assinado ICP-Brasil
+                        <span class="form-hint">PDF com assinatura digital{% if not arq_icp %} — Arquivo não disponível{% endif %}</span>
+                    </label>
+                </div>
+            </div>
+        {% endif %}
+
+        {# ── Finalidade do envio ──────────────────────────────────────────── #}
+        <div class="form-group">
+            <label class="required" for="wapp-finalidade">Finalidade</label>
+            {% if finalidades_wapp %}
+            <select id="wapp-finalidade" name="finalidade" required>
+                {% for f in finalidades_wapp %}
+                <option value="{{ f.finalidade }}">{{ f.finalidade | finalidade_label }}</option>
+                {% endfor %}
+            </select>
+            {% else %}
+            <div class="alert alert-warning">
+                Nenhuma finalidade de envio de documento configurada. Vincule um modelo
+                aprovado em <a href="/mensageria/templates/">Mensagens → Modelos</a> antes de enviar.
+            </div>
+            {% endif %}
+        </div>
+
+        {# ── Data/hora de envio ───────────────────────────────────────────── #}
+        <div class="form-group">
+            <label class="required" for="wapp-agendado-para">Data e hora de envio</label>
+            <input type="datetime-local" id="wapp-agendado-para" name="agendado_para" required>
+            <span class="form-hint">Deixe o valor atual para envio imediato; altere para agendar.</span>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-modal-close="modal-enviar-whatsapp">← Voltar</button>
+            <button type="button" id="btn-confirmar-envio-wapp"
+                    class="btn btn-primary"
+                    {% if not finalidades_wapp %}disabled{% endif %}
+                    data-doc-id="{{ documento.id }}">
+                Enviar
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}

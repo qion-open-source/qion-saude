@@ -1,0 +1,16 @@
+{# Mesmo par sidebar+painel de mensageria/chat/index.html, servido como
+   partial para popular o #global-drawer (painel flutuante global). Variáveis:
+   conversas, paginacao, q, conversa, chave_ativa. #}
+<div class="chat-drawer-header">
+    <strong>Mensagens</strong>
+    <div class="flex gap-1">
+        <a href="/mensageria/chat" class="btn btn-ghost btn-sm" title="Abrir em tela cheia" aria-label="Abrir em tela cheia">
+            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+        </a>
+        <button type="button" class="btn btn-ghost btn-sm" data-wapp-drawer-toggle title="Fechar mensagens" aria-label="Fechar mensagens">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+</div>
+
+{% include "partials/mensageria/chat_painel_shell.html" %}

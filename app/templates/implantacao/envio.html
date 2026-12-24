@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Envio do pacote — Implantação{% endblock %}
+{% block content %}
+{{ ui.page_header("Envio do pacote de implantação") }}
+
+<div class="card">
+    <p class="text-muted">
+        Envie o pacote exportado do sistema anterior: um único arquivo <code>.zip</code> com os arquivos
+        <code>01_pessoas.csv</code> a <code>10_paciente_anexos.csv</code> na raiz e a pasta <code>anexos/</code>.
+        O <code>00_profissionais.csv</code> não é necessário: ele é montado na próxima etapa (DE-PARA).
+    </p>
+    <p class="text-muted">
+        O arquivo segue em partes de {{ tamanho_parte_mb }} MB. Se a conexão cair, use "Retomar envio" sem fechar
+        esta página: o envio continua da parte em que parou.
+    </p>
+    <div id="envio-pacote" data-url-pacotes="/implantacao/pacotes" data-tamanho-parte="{{ tamanho_parte }}">
+        <div class="form-group">
+            <label for="envio-arquivo">Pacote (.zip)</label>
+            <input type="file" id="envio-arquivo" accept=".zip,application/zip">
+        </div>
+        <progress id="envio-progresso" class="w-full" max="100" value="0" aria-label="Progresso do envio"></progress>
+        <p id="envio-situacao" class="text-muted" aria-live="polite"></p>
+        <div class="form-actions">
+            <button type="button" id="btn-envio-retomar" class="btn btn-ghost hidden">Retomar envio</button>
+            <button type="button" id="btn-envio-iniciar" class="btn btn-primary" disabled>Enviar pacote</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/implantacao-envio.js?v={{ _sv }}"></script>
+{% endblock %}

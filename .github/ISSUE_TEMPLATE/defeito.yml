@@ -1,0 +1,129 @@
+name: Defeito
+description: Algo não funciona como deveria.
+labels: ["defeito"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Escreva de um jeito que outra pessoa consiga repetir o problema sem perguntar nada.
+
+        **Alguém vê ou muda dado que não devia, ou dado de paciente apareceu onde não devia?** Não continue aqui: siga o
+        [SECURITY.md](https://github.com/qion-open-source/qion-saude/blob/main/SECURITY.md).
+  - type: checkboxes
+    id: sem-dado-real
+    attributes:
+      label: Antes de começar
+      options:
+        - label: Não há dado real de paciente, de pessoa ou de clínica no texto, nas capturas de tela nem nos logs.
+          required: true
+        - label: Não é falha de segurança nem de permissão.
+          required: true
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo
+      options:
+        - "IDN — Identidade/Multiusuário"
+        - "AUD — Auditoria"
+        - "AGE — Agendamento/Calendário"
+        - "ATD — Atendimento"
+        - "PRT — Prontuário Eletrônico"
+        - "DOC — Documentos"
+        - "FIN — Financeiro"
+        - "MSG — Mensageria/WhatsApp"
+        - "POP — POPs"
+        - "PES — Cadastros — Pessoas"
+        - "PRF — Profissional"
+        - "SRV — Serviços"
+        - "IMP — Importação CSV"
+        - "DSH — Dashboard"
+        - "API — API pública/integrações"
+        - "CFG — Configurações/Identity"
+    validations:
+      required: true
+  - type: input
+    id: caso-de-teste
+    attributes:
+      label: Caso de teste de origem
+      description: Se veio de um teste do roteiro. Deixe em branco se não veio.
+      placeholder: "P5, AGE-03 ou J2"
+  - type: dropdown
+    id: papel
+    attributes:
+      label: Papel de quem estava usando
+      multiple: true
+      options:
+        - administrador
+        - profissional
+        - colaborador
+        - sem login (página pública)
+    validations:
+      required: true
+  - type: dropdown
+    id: ambiente
+    attributes:
+      label: Onde o QiON estava rodando
+      options:
+        - No próprio computador
+        - Num servidor
+    validations:
+      required: true
+  - type: dropdown
+    id: viewport
+    attributes:
+      label: Tamanho da tela
+      options:
+        - Computador (mais de 768 px)
+        - Celular (até 768 px)
+        - Acontece nos dois
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão
+      description: Aparece na página /sobre da sua instalação.
+      placeholder: "1.83.3"
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para repetir
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer
+    validations:
+      required: true
+  - type: textarea
+    id: observado
+    attributes:
+      label: O que aconteceu
+      description: Descreva o que apareceu na tela, sem interpretar.
+    validations:
+      required: true
+  - type: dropdown
+    id: criticidade
+    attributes:
+      label: Gravidade, na sua opinião
+      description: A equipe confirma na triagem.
+      options:
+        - Bloqueante — dado perdido ou errado, ou a versão não pode ser usada
+        - Alta — a função principal do módulo não funciona
+        - Média — incorreto, mas dá para contornar
+        - Baixa — só aparência ou texto
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Mensagens de erro
+      description: Do servidor ou do navegador (abas Console e Rede). Tire antes qualquer nome, telefone ou documento.
+      render: text

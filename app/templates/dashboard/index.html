@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Dashboard{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/dashboard.css?v={{ _sv }}">
+{% endblock %}
+{% block content %}
+{% set _papel = papel_atual(request) %}
+{{ ui.page_header("Dashboard") }}
+
+<div class="dash-tabs">
+    <button class="dash-tab-btn active" data-acao="switchDashTab" data-acao-args='["agendamentos"]' data-acao-com-elemento>
+        <i class="fa-solid fa-calendar-check mr-1"></i>Agendamentos
+    </button>
+    <button class="dash-tab-btn" data-acao="switchDashTab" data-acao-args='["documentos"]' data-acao-com-elemento>
+        <i class="fa-solid fa-file-lines mr-1"></i>Documentos
+    </button>
+    {% if _papel != 'profissional' %}
+    <button class="dash-tab-btn" data-acao="switchDashTab" data-acao-args='["mensagens"]' data-acao-com-elemento>
+        <i class="fa-solid fa-message mr-1"></i>Mensagens
+    </button>
+    {% endif %}
+</div>
+
+<!-- ── Aba Agendamentos ── -->
+<div id="tab-agendamentos">
+
+    <div class="bloco-skeleton"
+         hx-get="/dashboard/agendamentos/bloco/hoje"
+         hx-trigger="load"
+         hx-swap="outerHTML">
+        <div class="skel-line skel-title"></div>
+        <div class="skel-cards">
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+        </div>
+    </div>
+
+    <div class="bloco-skeleton"
+         hx-get="/dashboard/agendamentos/bloco/semana"
+         hx-trigger="load"
+         hx-swap="outerHTML">
+        <div class="skel-line skel-title"></div>
+        <div class="skel-cards">
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+        </div>
+    </div>
+
+    <div class="bloco-skeleton"
+         hx-get="/dashboard/agendamentos/bloco/total"
+         hx-trigger="load"
+         hx-swap="outerHTML">
+        <div class="skel-line skel-title"></div>
+        <div class="skel-cards">
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Aba Documentos ── -->
+<div id="tab-documentos" hidden>
+
+    <div class="bloco-skeleton"
+         hx-get="/dashboard/documentos/bloco/hoje"
+         hx-trigger="revealed"
+         hx-swap="outerHTML">
+        <div class="skel-line skel-title"></div>
+        <div class="skel-cards skel-cards--5col">
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+        </div>
+    </div>
+
+    <div class="bloco-skeleton"
+         hx-get="/dashboard/documentos/bloco/semana"
+         hx-trigger="revealed"
+         hx-swap="outerHTML">
+        <div class="skel-line skel-title"></div>
+        <div class="skel-cards skel-cards--5col">
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+        </div>
+    </div>
+
+    <div class="bloco-skeleton"
+         hx-get="/dashboard/documentos/bloco/total"
+         hx-trigger="revealed"
+         hx-swap="outerHTML">
+        <div class="skel-line skel-title"></div>
+        <div class="skel-cards skel-cards--5col">
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+        </div>
+    </div>
+
+</div>
+
+{% if _papel != 'profissional' %}
+<!-- ── Aba Mensagens ── -->
+<div id="tab-mensagens" hidden>
+
+    <div class="bloco-skeleton"
+         hx-get="/dashboard/mensagens/bloco/hoje"
+         hx-trigger="revealed"
+         hx-swap="outerHTML">
+        <div class="skel-line skel-title"></div>
+        <div class="skel-cards skel-cards--5col">
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+        </div>
+    </div>
+
+    <div class="bloco-skeleton"
+         hx-get="/dashboard/mensagens/bloco/semana"
+         hx-trigger="revealed"
+         hx-swap="outerHTML">
+        <div class="skel-line skel-title"></div>
+        <div class="skel-cards skel-cards--5col">
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+        </div>
+    </div>
+
+    <div class="bloco-skeleton"
+         hx-get="/dashboard/mensagens/bloco/total"
+         hx-trigger="revealed"
+         hx-swap="outerHTML">
+        <div class="skel-line skel-title"></div>
+        <div class="skel-cards skel-cards--5col">
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+            <div class="skel-line skel-card"></div>
+        </div>
+    </div>
+
+</div>
+{% endif %}
+
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/dashboard.js?v={{ _sv }}"></script>
+{% endblock %}

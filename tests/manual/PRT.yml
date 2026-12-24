@@ -1,0 +1,93 @@
+modulo: PRT
+onda: 3
+casos:
+  - id: PRT-01
+    titulo: Ficha de outro profissional
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §4.7
+    pre_condicoes:
+      - Uma ficha não assinada de outro profissional, num atendimento em andamento.
+    passos:
+      - Abra a lista de fichas do atendimento, ou o endereço da ficha.
+      - Procure Editar, Assinar, Remover e + Novo.
+    esperado:
+      - Administrador e colaborador leem a ficha e só veem o botão Ver.
+      - Profissional que não é o responsável recebe acesso recusado.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: PRT-02
+    titulo: Escrever, assinar e reabrir
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/prontuarios.py
+    pre_condicoes:
+      - Um atendimento em andamento do próprio profissional.
+    passos:
+      - Crie uma ficha e salve sem assinar.
+      - Edite e assine.
+      - Use Reabrir na lista.
+    esperado:
+      - Antes da assinatura a ficha pode ser editada e removida.
+      - Assinada, ela só mostra Ver e Reabrir.
+      - Reaberta, volta a poder ser editada.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: PRT-03
+    titulo: Ficha vazia
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/prontuarios.py
+    pre_condicoes:
+      - Um atendimento em andamento do próprio profissional.
+    passos:
+      - Salve uma ficha sem texto.
+      - Salve uma ficha só com espaços e linhas em branco.
+    esperado:
+      - As duas são recusadas com mensagem e nada é gravado.
+    criticidade: media
+    automatizavel: true
+
+  - id: PRT-04
+    titulo: Modelos de evolução por papel
+    papeis: [colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/routers/prontuarios.py
+    pre_condicoes:
+      - Um modelo ativo e um inativo.
+    passos:
+      - Abra Modelos, Evolução pelo menu, ou o endereço /prontuarios/modelos/.
+      - Numa ficha nova, busque os dois modelos e aplique o que aparecer.
+    esperado:
+      - Colaborador abre a lista e edita; profissional recebe acesso recusado.
+      - Na ficha, o profissional só encontra o modelo ativo, e o texto dele entra no editor.
+    criticidade: alta
+    automatizavel: true
+
+  - id: PRT-05
+    titulo: Ficha com texto não salvo
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: ambos
+    regra:
+      - app/templates/prontuarios/editor.html
+    pre_condicoes:
+      - Um atendimento em andamento do próprio profissional.
+    passos:
+      - Escreva numa ficha nova, sem salvar, e tente fechar a aba.
+      - Fique na página e use a ação de finalizar o atendimento.
+    esperado:
+      - O navegador avisa antes de fechar a aba.
+      - Ao finalizar, uma janela oferece salvar e assinar, só salvar ou cancelar; o texto não se perde.
+    criticidade: alta
+    automatizavel: false

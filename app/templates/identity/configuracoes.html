@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Configurações{% endblock %}
+
+{% block content %}
+{% macro selo(s) %}
+    <p>
+        <span class="badge {{ s.classe }}">{{ s.rotulo }}</span>
+        {% if s.detalhe %}<small class="d-block text-muted text-sm">{{ s.detalhe }}</small>{% endif %}
+    </p>
+{% endmacro %}
+<div class="page-header">
+    <h1>Configurações</h1>
+    <span class="badge {{ 'badge-warning' if modo_dev else 'badge-info' }}">
+        Ambiente de {{ 'Desenvolvimento' if modo_dev else 'Produção' }} - Versão {{ versao }}
+    </span>
+</div>
+
+<div class="card mb-4">
+    <div class="section-title">URL pública</div>
+    {% if url_publica %}
+    <p class="text-sm">QR Code/links de documentos assinados usam <strong class="text-default">{{ url_publica }}</strong>.</p>
+    {% else %}
+    <p class="text-sm text-muted">Nenhuma — QR/links de documentos usarão o endereço interno (127.0.0.1). Configure QUION_PUBLIC_BASE_URL em produção.</p>
+    {% endif %}
+</div>
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Alterações salvas com sucesso.</div>
+{% endif %}
+{% set _papel = papel_atual(request) %}
+
+<div class="card">
+    <div class="section-title">Perfil</div>
+    {{ selo(situacao.perfil) }}
+    <p><strong>Nome:</strong> {{ usuario.nome_completo }}</p>
+    <p><strong>E-mail:</strong> {{ usuario.email }}</p>
+    <div class="mt-3">
+        <a href="/identity/configuracoes/perfil" class="btn btn-ghost">Editar perfil</a>
+    </div>
+</div>
+
+{% if _papel == 'administrador' %}
+<div class="card mt-4">
+    <div class="section-title">Dados da Empresa (PJ)</div>
+    {{ selo(situacao.empresa) }}
+    {% if pj %}
+    <p><strong>Empresa ativa:</strong> {{ pj.nome_fantasia }}</p>
+    <p><small>CNPJ: {{ pj.cnpj | fmt_cnpj }}</small></p>
+    <div class="mt-3">
+        <a href="/pessoas-juridicas/{{ pj.id }}?ret_source=configuracoes" class="btn btn-ghost">Ver empresa</a>
+        <a href="/pessoas-juridicas/" class="btn btn-ghost">Gerenciar empresas</a>
+    </div>
+    {% else %}
+    <p class="text-muted">Nenhuma pessoa jurídica vinculada.</p>
+    <div class="mt-3">
+        <a href="/pessoas-juridicas/" class="btn btn-ghost">Cadastrar empresa</a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="card mt-4">
+    <div class="section-title">Dados Profissionais</div>
+    {{ selo(situacao.profissional) }}
+    <p class="text-muted">Ocupação, especialidade, registro profissional e assinatura (rubrica) usados nos documentos impressos.</p>
+    <div class="mt-3">
+        <a href="/profissional/" class="btn btn-ghost">Editar dados profissionais</a>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="section-title">Certificado Digital (ICP-Brasil)</div>
+    {{ selo(situacao.certificado) }}
+    <p class="text-muted">Certificado A1 (.pfx) para assinatura digital de documentos.</p>
+    <div class="mt-3">
+        <a href="/identity/certificado" class="btn btn-ghost">Gerenciar certificado</a>
+    </div>
+</div>
+
+{% if _papel == 'administrador' %}
+<div class="card mt-4" id="config-whatsapp">
+    <div class="section-title">WhatsApp Business</div>
+    {{ selo(situacao.whatsapp) }}
+    <p class="text-muted">Credenciais da Meta Cloud API usadas para enviar e receber mensagens pelo WhatsApp.</p>
+    <div class="mt-3">
+        <a href="/identity/configuracoes/whatsapp" class="btn btn-ghost">Configurar credenciais</a>
+    </div>
+</div>
+
+{% if cobranca_whatsapp_habilitada() %}
+<div class="card mt-4">
+    <div class="section-title">Cobrança por link de pagamento</div>
+    <p class="text-muted">Contas do Asaas usadas para emitir cobranças, enviadas por WhatsApp e por e-mail.</p>
+    <div class="mt-3">
+        <a href="/identity/pagamentos/credenciais/" class="btn btn-ghost">Empresas e credenciais do Asaas</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="card mt-4">
+    <div class="section-title">Recuperação de senha por e-mail (Brevo)</div>
+    {{ selo(situacao.email) }}
+    <p class="text-muted">Credenciais do Brevo usadas para enviar códigos de verificação por e-mail quando o WhatsApp não estiver disponível.</p>
+    <div class="mt-3">
+        <a href="/identity/configuracoes/email" class="btn btn-ghost">Configurar credenciais</a>
+    </div>
+</div>
+
+<div class="card mt-4" id="config-importacao">
+    <div class="section-title">Importação de dados</div>
+    <p>
+        {% if importacao_habilitada %}
+        <span class="badge badge-success">Ligada</span>
+        {% else %}
+        <span class="badge badge-muted">Desligada</span>
+        {% endif %}
+    </p>
+    <p class="text-muted">Traz para o sistema os dados de outro sistema. Enquanto uma importação executa, o sistema não aceita outras gravações: ligue só no período da importação.</p>
+    <form method="post" action="/identity/configuracoes/importacao" class="mt-3">
+        {% if erro_importacao %}
+        <div class="alert alert-error">{{ erro_importacao }}</div>
+        {% endif %}
+        <input type="hidden" name="habilitado" value="{{ '0' if importacao_habilitada else '1' }}">
+        <button type="submit" class="btn btn-ghost">{{ 'Desligar' if importacao_habilitada else 'Ligar' }}</button>
+        {% if importacao_habilitada %}
+        <a href="/implantacao/pacotes" class="btn btn-ghost">Abrir importação</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card mt-4" id="config-identidade">
+    <div class="section-title">Identidade do sistema</div>
+    {{ selo(situacao.identidade) }}
+    <p class="text-muted">Nome e imagens da marca (ícone e logotipo) que aparecem nas telas, nos e-mails, nas mensagens de WhatsApp e nos PDFs.</p>
+    <div class="mt-3">
+        <a href="/identity/configuracoes/identidade" class="btn btn-ghost">Configurar identidade</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

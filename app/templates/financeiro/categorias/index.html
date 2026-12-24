@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Categorias Financeiras{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Categorias Financeiras") %}
+    <a href="/financeiro/" class="btn btn-ghost">← Voltar</a>
+    <a href="/financeiro/categorias/importar" class="btn btn-ghost">Importar CSV</a>
+    {{ ui.link_novo("link-novo-categoria", "/financeiro/categorias/nova", "+ Nova categoria", paginacao, q=q) }}
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Categoria salva com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar flex gap-2">
+        <label for="busca" class="sr-only">Buscar categoria</label>
+        <input type="search" id="busca" placeholder="Buscar por nome..."
+            aria-label="Buscar categoria"
+            hx-get="/financeiro/categorias/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-categorias"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}"
+            class="flex-1">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-categorias" aria-live="polite">
+        {% include "partials/financeiro/categorias/lista.html" %}
+    </div>
+</div>
+{% endblock %}

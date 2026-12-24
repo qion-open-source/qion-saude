@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Dados Profissionais{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Dados Profissionais") %}<a href="/identity/configuracoes" class="btn btn-ghost">← Voltar</a>{% endcall %}
+
+{% if pendencia == "agendamento" %}
+<div class="alert alert-error">Para utilizar a agenda é necessário cadastrar seus dados profissionais e ao menos um horário de atendimento.</div>
+{% endif %}
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Dados salvos com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <form method="post" action="/profissional/">
+        {% call ui.profissional_identificacao(profissional) %}
+            <div class="form-group">
+                <label for="percentual_comissao">Percentual de comissão (%)</label>
+                <input type="text" id="percentual_comissao" value="{{ profissional.percentual_comissao if profissional and profissional.percentual_comissao is not none else 0 }}%" disabled>
+                <span class="form-hint">Somente um administrador pode alterar este valor, pela tela Identidade → Usuários → Dados Profissionais.</span>
+            </div>
+        </div>
+        {% endcall %}
+        <div class="form-actions">
+            <a href="/identity/configuracoes" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+    </form>
+</div>
+
+<div class="card mt-4">
+    <div class="section-title">Assinatura (Rubrica)</div>
+    {% if profissional and profissional.assinatura_imagem %}
+    <div class="mb-4">
+        <img src="/profissional/assinatura/{{ profissional.assinatura_imagem }}" alt="Assinatura" class="logo-preview">
+        <form method="post" action="/profissional/assinatura/remover">
+            <button type="submit" class="btn btn-ghost btn-sm">Remover assinatura</button>
+        </form>
+    </div>
+    {% endif %}
+    {% if erro_assinatura %}
+    <div class="alert alert-error">{{ erro_assinatura }}</div>
+    {% endif %}
+    <p class="text-muted mb-3">{{ 'Substituir imagem de assinatura' if profissional and profissional.assinatura_imagem else 'Enviar imagem de assinatura' }}</p>
+    <form method="post" action="/profissional/assinatura" enctype="multipart/form-data">
+        <label for="assinatura_foto" id="dropzone-assinatura" class="dropzone"
+               data-dropzone-single data-dropzone-nome="dropzone-assinatura-nome" data-dropzone-btn="btn-enviar-logo"
+               data-dropzone-max-bytes="{{ LIMITES_ARQUIVO_UNICO.imagem }}">
+            <i class="fa-solid fa-signature dropzone-icon"></i>
+            <span class="dropzone-label">Arraste a imagem aqui ou clique para selecionar</span>
+            <span class="dropzone-hint">JPEG, PNG ou WebP — máximo 2&nbsp;MB</span>
+            <span id="dropzone-assinatura-nome" class="dropzone-nome d-none"></span>
+        </label>
+        <input type="file" id="assinatura_foto" name="assinatura_foto"
+               accept="image/jpeg,image/png,image/webp" required class="d-none">
+        <div class="form-actions mt-3">
+            <button type="submit" class="btn btn-primary" id="btn-enviar-logo" disabled>Enviar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

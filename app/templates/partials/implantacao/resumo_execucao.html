@@ -1,0 +1,21 @@
+<div class="alert alert-success">
+    <i class="fa-solid fa-circle-check mr-1"></i>
+    Os dados do pacote foram gravados com sucesso — {{ resumo.erros }} erro(s), {{ resumo.avisos }} aviso(s)
+    pendente(s).
+</div>
+
+<div class="meta-row mb-4">
+    <span>Duração: <strong class="text-default">{{ resumo.duracao_s }}s</strong></span>
+</div>
+
+<h2>Contagens por entidade</h2>
+{% include "partials/implantacao/contagens_lote.html" %}
+
+{% include "partials/implantacao/descartes_pacote.html" %}
+
+<h2>Log de auditoria</h2>
+{% set mensagem_vazia = "Nenhuma ocorrência registrada nesta migração." %}
+{% include "partials/implantacao/lista_ocorrencias.html" %}
+<p class="mt-2">
+    <a href="/identity/usuarios/auditoria?entidade=implantacao_lotes">Ver trilha de auditoria completa</a>
+</p>

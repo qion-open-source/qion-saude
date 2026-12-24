@@ -1,0 +1,4 @@
+{# Bolhas da conversa: no painel e na resposta do polling de 30 s (item 3.15). Variável: conversa. #}
+{% for msg in conversa.mensagens %}
+{% include "partials/mensageria/chat_mensagem.html" %}
+{% endfor %}

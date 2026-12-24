@@ -1,0 +1,6 @@
+# Prompts vivos citados por arquivos públicos; passam pela mesma barreira de padrões
+docs/prompt_governanca_versao.md
+docs/prompt_identidade_visual_qion.md
+docs/prompt_whatsapp_atualizacao_versao_graph_api.md
+docs/prompt_nginx_realip_hsts_cloudflare.md
+docs/prompt_estabilizacao_suite_testes.md

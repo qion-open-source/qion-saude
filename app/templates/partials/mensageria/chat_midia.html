@@ -1,0 +1,19 @@
+{# Mídia recebida pelo WhatsApp e já baixada (item 3.44). Variável: msg (midia_url, midia_exibicao, midia_nome). #}
+<div class="chat-midia">
+    {% if msg.midia_exibicao == 'audio' %}
+    <audio class="chat-midia-audio" controls preload="none" aria-label="Áudio recebido"
+           src="{{ msg.midia_url }}"></audio>
+    {% elif msg.midia_exibicao == 'video' %}
+    <video class="chat-midia-visual" controls preload="none" aria-label="Vídeo recebido"
+           src="{{ msg.midia_url }}"></video>
+    {% elif msg.midia_exibicao == 'imagem' %}
+    <a href="{{ msg.midia_url }}" target="_blank" rel="noopener">
+        <img class="chat-midia-visual" src="{{ msg.midia_url }}" alt="Imagem recebida pelo WhatsApp" loading="lazy">
+    </a>
+    {% else %}
+    <a class="chat-midia-arquivo" href="{{ msg.midia_url }}" target="_blank" rel="noopener">
+        <span aria-hidden="true">📎</span> {{ msg.midia_nome or 'Arquivo recebido' }}
+    </a>
+    {% endif %}
+    <a class="chat-midia-baixar text-xs" href="{{ msg.midia_url }}?baixar=1">Baixar</a>
+</div>

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Auditoria WhatsApp{% endblock %}
+{% block content %}
+{% call ui.page_header("Auditoria WhatsApp") %}
+    <a href="/mensageria/fila" class="btn btn-ghost">← Voltar</a>
+    <a href="/mensageria/chat" class="btn btn-ghost">Chat</a>
+{% endcall %}
+
+<div class="card">
+    <form id="form-filtros-audit" class="filter-bar">
+        <input type="hidden" name="page" value="{{ paginacao.pagina }}">
+        {% if mensagem_fila_id %}
+        <input type="hidden" name="mensagem_fila_id" value="{{ mensagem_fila_id }}">
+        {% endif %}
+
+        <div class="filter-bar-group">
+            <label class="filter-label" for="audit-acao">Ação</label>
+            <select name="acao" id="audit-acao"
+                {# noqa: CR5 -- enum fixo em ACOES (app/whatsapp/audit_log.py), não é consulta ao banco #}
+                hx-get="/mensageria/audit-log/buscar"
+                hx-trigger="change"
+                hx-target="#audit-log-lista"
+                hx-include="#form-filtros-audit, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+                <option value="">Todas</option>
+                {% for opcao in acoes_auditoria %}
+                <option value="{{ opcao }}" {% if acao == opcao %}selected{% endif %}>{{ opcao }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label class="filter-label" for="audit-data-inicio">Data inicial</label>
+            <input type="date" name="data_inicio" id="audit-data-inicio" value="{{ data_inicio }}"
+                hx-get="/mensageria/audit-log/buscar"
+                hx-trigger="change"
+                hx-target="#audit-log-lista"
+                hx-include="#form-filtros-audit, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <div>
+            <label class="filter-label" for="audit-data-fim">Data final</label>
+            <input type="date" name="data_fim" id="audit-data-fim" value="{{ data_fim }}"
+                hx-get="/mensageria/audit-log/buscar"
+                hx-trigger="change"
+                hx-target="#audit-log-lista"
+                hx-include="#form-filtros-audit, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <button type="button" class="btn btn-ghost self-end" data-clear="#audit-acao, #audit-data-inicio, #audit-data-fim" aria-label="Limpar filtros">
+            Limpar
+        </button>
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+    </form>
+
+    <div id="audit-log-lista" aria-live="polite">
+        {% include "partials/mensageria/audit_log_lista.html" %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}{% endblock %}

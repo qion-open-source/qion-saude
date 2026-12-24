@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{{ documento.titulo }}{% endblock %}
+{% block content %}
+{% set _ret_pessoa_id = ret_pessoa_id | default(0) %}
+{% set _ret_source = ret_source | default('') %}
+{% set _ret_id = ret_id | default(0) %}
+{% set _pode_administrador = is_owner or papel == 'administrador' %}
+{% call ui.page_header(documento.titulo) %}
+    {% if _ret_pessoa_id %}
+    <a href="/documentos/pessoa/{{ _ret_pessoa_id }}{% if _ret_source %}?ret_source={{ _ret_source }}&ret_id={{ _ret_id }}{% endif %}" class="btn btn-ghost">← Voltar</a>
+    {% else %}
+    <a href="/documentos/?page={{ ret_page }}&page_size={{ ret_page_size | default(0) | resolver_page_size }}&_anchor=doc-row-{{ documento.id }}" class="btn btn-ghost">← Voltar</a>
+    {% endif %}
+    {% if documento.status == 'rascunho' and not documento.importado %}
+    {% if pode_editar %}
+    <a href="/documentos/{{ documento.id }}/editar{% if _ret_pessoa_id %}?ret_pessoa_id={{ _ret_pessoa_id }}{% if _ret_source %}&ret_source={{ _ret_source }}&ret_id={{ _ret_id }}{% endif %}{% endif %}" class="btn btn-ghost">Editar</a>
+    {% endif %}
+    {% if _pode_administrador %}
+    <button type="button" class="btn btn-danger" data-modal-open="modal-remover">Remover</button>
+    {% endif %}
+    {% if is_owner %}
+    <button type="button" class="btn btn-primary"
+            hx-post="/documentos/{{ documento.id }}/finalizar"
+            hx-swap="none"
+            hx-disabled-elt="this"
+            hx-indicator="#finalizar-topo-indicador"
+            hx-vals='{"ret_page": "{{ ret_page }}", "ret_pessoa_id": "{{ _ret_pessoa_id }}", "ret_source": "{{ _ret_source }}", "ret_id": "{{ _ret_id }}", "ret_page_size": "{{ ret_page_size | default(0) }}"}'>
+        Finalizar
+    </button>
+    <span id="finalizar-topo-indicador" class="htmx-indicator text-xs text-muted">Finalizando…</span>
+    {% endif %}
+    {% elif documento.status == 'finalizado' %}
+    {% if _pode_administrador %}
+    <button type="button" class="btn btn-ghost" data-modal-open="modal-reabrir">Reabrir</button>
+    {% if is_owner and tem_certificado and not certificado_vencido and not tem_assinatura_icp %}
+    <button type="button" class="btn btn-ghost" data-modal-open="modal-assinar-icp">Assinar com ICP-Brasil</button>
+    {% endif %}
+    {% endif %}
+    {% if finalidades_wapp and pode_editar %}
+    <button type="button" class="btn btn-ghost" data-modal-open="modal-enviar-whatsapp"><i class="fa-brands fa-whatsapp mr-1"></i>Enviar via WhatsApp</button>
+    {% endif %}
+    {% if _pode_administrador %}
+    <button type="button" class="btn btn-danger" data-modal-open="modal-cancelar">Cancelar</button>
+    {% endif %}
+    <a href="/documentos/{{ documento.id }}/imprimir" class="btn btn-primary" target="_blank" rel="noopener">Imprimir</a>
+    {% elif documento.status == 'assinado' %}
+    {% if tem_assinatura_icp %}
+    <a href="/documentos/{{ documento.id }}/download-icp" class="btn btn-ghost" target="_blank" rel="noopener">Ver PDF assinado (ICP-Brasil)</a>
+    {% endif %}
+    <a href="/documentos/{{ documento.id }}/verificar{% if documento.hash_assinatura %}?hash={{ documento.hash_assinatura }}{% endif %}" class="btn btn-ghost" target="_blank" rel="noopener">Verificar</a>
+    {% if finalidades_wapp and pode_editar %}
+    <button type="button" class="btn btn-ghost" data-modal-open="modal-enviar-whatsapp"><i class="fa-brands fa-whatsapp mr-1"></i>Enviar via WhatsApp</button>
+    {% endif %}
+    {% if _pode_administrador %}
+    <button type="button" class="btn btn-danger" data-modal-open="modal-cancelar">Cancelar</button>
+    {% endif %}
+    <a href="/documentos/{{ documento.id }}/imprimir" class="btn btn-primary" target="_blank" rel="noopener">Imprimir</a>
+    {% endif %}
+{% endcall %}
+
+{% if documento.status in ('finalizado', 'assinado') and not finalidades_wapp and pode_editar %}
+<div class="alert alert-warning">
+    Nenhum modelo aprovado vinculado a "{{ 'envio_documento' | finalidade_label }}" ou
+    "{{ 'envio_documento_aceite' | finalidade_label }}". Configure em
+    <a href="/mensageria/templates/">Mensagens → Modelos</a> para habilitar o envio por WhatsApp.
+</div>
+{% endif %}
+
+{% set _ok = request.query_params.get('ok') %}
+{% set _icp = request.query_params.get('icp') %}
+{% if _ok == 'icp' %}
+<div class="alert alert-success">Documento assinado com ICP-Brasil.</div>
+{% elif _ok %}
+<div class="alert alert-success">Documento salvo.</div>
+{% endif %}
+{% if _icp == 'erro' %}
+<div class="alert alert-error">Não foi possível assinar com ICP-Brasil. Confira o certificado digital em <a href="/identity/certificado">Certificado digital</a> e tente de novo.</div>
+{% elif _icp == 'falha' %}
+<div class="alert alert-error">Erro ao assinar o documento. Tente de novo; se o erro continuar, avise o suporte.</div>
+{% endif %}
+{% if documento.status == 'finalizado' and is_owner and certificado_vencido and not tem_assinatura_icp %}
+<div class="alert alert-warning">Seu certificado digital ICP-Brasil está vencido. Importe um novo em <a href="/identity/certificado">Certificado digital</a> para assinar este documento.</div>
+{% endif %}
+
+<div class="card mb-4">
+    <div class="meta-row">
+        <span>Profissional: <strong class="text-default">{{ documento.profissional_nome | nome_curto }}{% if documento.profissional_identidade %} — {{ documento.profissional_identidade }}{% endif %}</strong></span>
+        <span>Pessoa: <strong class="text-default">{{ documento.pessoa_nome or '—' }}</strong></span>
+        {% if documento.importado %}
+        <span>Emitido em: <strong class="text-default">{{ documento.data_referencia | utc_local | fmt_data }}</strong> (sistema anterior)</span>
+        {% else %}
+        <span>Criado em: <strong class="text-default">{{ documento.criado_em | utc_local | fmt_data }}</strong></span>
+        {% endif %}
+        <span>
+            {{ ui.status_badge('importado' if documento.importado else documento.status, 'doc') }}
+            {% if documento.status in ('finalizado', 'assinado') and documento.assinado_em %}
+            <span class="text-muted">— finalizado em {{ documento.assinado_em | utc_local | fmt_data }}</span>
+            {% endif %}
+        </span>
+    </div>
+</div>
+
+{% if aceite_documento or envio_aceite %}
+<div class="card mb-4" id="cartao-aceite-whatsapp">
+    <div class="text-xs text-muted">Aceite pelo WhatsApp</div>
+    {% if aceite_documento %}
+    <span class="status-badge status-assinado">Aceite registrado via WhatsApp em {{ aceite_documento.criado_em | utc_local | fmt_dt }}</span>
+    {% elif envio_aceite.status == 'enviado' %}
+    <span class="status-badge status-enviado">Aguardando aceite</span>
+    <p class="text-sm text-muted mt-2">Enviado em {{ envio_aceite.enviado_em | utc_local | fmt_dt }}{% if envio_aceite.lido_em %}, lido em {{ envio_aceite.lido_em | utc_local | fmt_dt }}{% elif envio_aceite.entregue_em %}, entregue em {{ envio_aceite.entregue_em | utc_local | fmt_dt }}{% endif %}. A pessoa ainda não tocou em “Concordar”.</p>
+    {% elif envio_aceite.status == 'falhou' %}
+    <span class="status-badge status-falhou">Envio não concluído</span>
+    <p class="text-sm text-muted mt-2">A mensagem não chegou à pessoa. Use “Enviar via WhatsApp” para enviar de novo.</p>
+    {% else %}
+    <span class="status-badge status-pendente">Envio programado</span>
+    <p class="text-sm text-muted mt-2">O envio para aceite está na fila, programado para {{ envio_aceite.agendado_para | fmt_dt }}.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if envio_simples %}
+<div class="card mb-4" id="cartao-envio-whatsapp">
+    <div class="text-xs text-muted">Envio pelo WhatsApp</div>
+    {% if envio_simples.status == 'enviado' %}
+    {% if envio_simples.lido_em %}
+    <span class="status-badge status-lido">Lido</span>
+    {% elif envio_simples.entregue_em %}
+    <span class="status-badge status-entregue">Entregue</span>
+    {% else %}
+    <span class="status-badge status-enviado">Enviado</span>
+    {% endif %}
+    <p class="text-sm text-muted mt-2">Enviado em {{ envio_simples.enviado_em | utc_local | fmt_dt }}{% if envio_simples.lido_em %}, lido em {{ envio_simples.lido_em | utc_local | fmt_dt }}{% elif envio_simples.entregue_em %}, entregue em {{ envio_simples.entregue_em | utc_local | fmt_dt }}{% endif %}.</p>
+    {% elif envio_simples.status == 'falhou' %}
+    <span class="status-badge status-falhou">Envio não concluído</span>
+    <p class="text-sm text-muted mt-2">O documento não chegou à pessoa. Use “Enviar via WhatsApp” para enviar de novo.</p>
+    {% else %}
+    <span class="status-badge status-pendente">Envio programado</span>
+    <p class="text-sm text-muted mt-2">O envio do documento está na fila, programado para {{ envio_simples.agendado_para | fmt_dt }}.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="card mb-4">
+    <div class="bordered-box rich-content">
+        {{ documento.conteudo | sanitize_html | safe }}
+    </div>
+</div>
+
+{% if documento.importado %}
+<div class="alert alert-warning">Documento importado do sistema anterior: somente leitura. O original assinado fica guardado pela clínica.</div>
+{% endif %}
+
+{% if documento.status == 'rascunho' and not documento.importado and is_owner %}
+<div class="card card-success">
+    <p class="text-base text-success-fg mb-4">
+        <i class="fa-solid fa-lock mr-1"></i>
+        A finalização gera o PDF e calcula o hash SHA-256 do conteúdo atual. O documento não poderá ser editado enquanto finalizado.
+    </p>
+    <form hx-post="/documentos/{{ documento.id }}/finalizar"
+          hx-swap="none"
+          hx-indicator="#finalizar-indicador"
+          hx-disabled-elt="find button[type='submit']">
+        <input type="hidden" name="ret_page" value="{{ ret_page }}">
+        <input type="hidden" name="ret_pessoa_id" value="{{ _ret_pessoa_id }}">
+        <input type="hidden" name="ret_source" value="{{ _ret_source }}">
+        <input type="hidden" name="ret_id" value="{{ _ret_id }}">
+        <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+        <button type="submit" class="btn btn-primary">
+            Finalizar
+        </button>
+        <span id="finalizar-indicador" class="htmx-indicator text-xs text-muted">Finalizando…</span>
+    </form>
+</div>
+{% endif %}
+
+{% if documento.status in ('finalizado', 'assinado') and documento.hash_assinatura %}
+<div class="card mb-4">
+    <div class="text-xs text-muted">Hash de finalização (SHA-256)</div>
+    <code class="text-sm word-break-all">{{ documento.hash_assinatura }}</code>
+</div>
+{% endif %}
+
+{% if documento.status in ('finalizado', 'assinado') and tem_assinatura_icp %}
+<div class="card mb-4">
+    <div class="text-xs text-muted">Assinatura Digital ICP-Brasil</div>
+    <span class="status-badge status-assinado">Assinado Digitalmente</span>
+    <div class="mt-2">
+        <a href="/documentos/{{ documento.id }}/download-icp" class="btn btn-ghost" target="_blank" rel="noopener">Ver PDF assinado (ICP-Brasil)</a>
+    </div>
+</div>
+{% endif %}
+
+{# ── Modal: Remover ──────────────────────────────────────────────────────── #}
+{% if documento.status == 'rascunho' and not documento.importado and _pode_administrador %}
+<div id="modal-remover" class="modal-overlay" data-modal-close="modal-remover">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-trash text-danger mr-2"></i>Remover documento</h3>
+        <p>Remover <strong>{{ documento.titulo }}</strong>? Esta ação não pode ser desfeita.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-remover">← Voltar</button>
+            <form hx-post="/documentos/{{ documento.id }}/remover"
+                  hx-swap="none"
+                  hx-indicator="#remover-doc-indicador"
+                  hx-disabled-elt="find button[type='submit']">
+                <input type="hidden" name="ret_page" value="{{ ret_page }}">
+                <input type="hidden" name="ret_pessoa_id" value="{{ _ret_pessoa_id }}">
+                <input type="hidden" name="ret_source" value="{{ _ret_source }}">
+                <input type="hidden" name="ret_id" value="{{ _ret_id }}">
+                <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+                <button type="submit" class="btn btn-danger">Remover</button>
+                <span id="remover-doc-indicador" class="htmx-indicator text-xs text-muted">Removendo…</span>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# ── Modais: Assinar ICP (só dono) e Reabrir (dono ou administrador), só finalizado ── #}
+{% if documento.status == 'finalizado' and _pode_administrador %}
+{% if is_owner and tem_certificado and not certificado_vencido and not tem_assinatura_icp %}
+<div id="modal-assinar-icp" class="modal-overlay" data-modal-close="modal-assinar-icp">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-signature mr-2"></i>Assinar com ICP-Brasil</h3>
+        <p>Assinar <strong>{{ documento.titulo }}</strong> com certificado digital ICP-Brasil?</p>
+        <p class="text-sm text-muted">O PDF assinado ficará disponível para download. A assinatura ICP-Brasil não pode ser removida.</p>
+        <p class="text-sm text-muted">A assinatura leva alguns segundos. Aguarde na tela até ela terminar.</p>
+        <form method="post" action="/documentos/{{ documento.id }}/assinar-icp" id="form-assinar-icp">
+            <input type="hidden" name="ret_page" value="{{ ret_page }}">
+            <input type="hidden" name="ret_pessoa_id" value="{{ _ret_pessoa_id }}">
+            <input type="hidden" name="ret_source" value="{{ _ret_source }}">
+            <input type="hidden" name="ret_id" value="{{ _ret_id }}">
+            <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-modal-close="modal-assinar-icp">← Voltar</button>
+                <button type="submit" class="btn btn-secondary" id="btn-assinar-icp">Assinar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+<div id="modal-reabrir" class="modal-overlay" data-modal-close="modal-reabrir">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-lock-open text-muted mr-2"></i>Reabrir documento</h3>
+        <p>Reabrir <strong>{{ documento.titulo }}</strong>? A finalização será removida e o documento voltará ao estado de rascunho.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-reabrir">← Voltar</button>
+            <form hx-post="/documentos/{{ documento.id }}/reabrir"
+                  hx-swap="none"
+                  hx-indicator="#reabrir-doc-indicador"
+                  hx-disabled-elt="find button[type='submit']">
+                <input type="hidden" name="ret_page" value="{{ ret_page }}">
+                <input type="hidden" name="ret_pessoa_id" value="{{ _ret_pessoa_id }}">
+                <input type="hidden" name="ret_source" value="{{ _ret_source }}">
+                <input type="hidden" name="ret_id" value="{{ _ret_id }}">
+                <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+                <button type="submit" class="btn btn-secondary">Reabrir</button>
+                <span id="reabrir-doc-indicador" class="htmx-indicator text-xs text-muted">Reabrindo…</span>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# ── Modal: Cancelar (finalizado ou assinado) ─────────────────────────────── #}
+{% if documento.status in ('finalizado', 'assinado') and _pode_administrador %}
+<div id="modal-cancelar" class="modal-overlay" data-modal-close="modal-cancelar">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-ban text-danger mr-2"></i>Cancelar documento</h3>
+        <p>Cancelar <strong>{{ documento.titulo }}</strong>? O documento ficará como cancelado.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-cancelar">← Voltar</button>
+            <form hx-post="/documentos/{{ documento.id }}/cancelar"
+                  hx-swap="none"
+                  hx-indicator="#cancelar-doc-indicador"
+                  hx-disabled-elt="find button[type='submit']">
+                <input type="hidden" name="ret_page" value="{{ ret_page }}">
+                <input type="hidden" name="ret_pessoa_id" value="{{ _ret_pessoa_id }}">
+                <input type="hidden" name="ret_source" value="{{ _ret_source }}">
+                <input type="hidden" name="ret_id" value="{{ _ret_id }}">
+                <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+                <button type="submit" class="btn btn-danger">Cancelar</button>
+                <span id="cancelar-doc-indicador" class="htmx-indicator text-xs text-muted">Cancelando…</span>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if pode_editar %}
+{% include "partials/documentos/modal_enviar_whatsapp.html" %}
+{% endif %}
+
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/documentos.js?v={{ _sv }}"></script>
+{% endblock %}

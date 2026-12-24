@@ -1,0 +1,64 @@
+{% set _status_labels = status_labels %}
+{% set _status_ativos = status_ativos %}
+{% if agendamentos %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Paciente</th>
+                <th>Data e Hora</th>
+                <th>Status</th>
+                <th>Responsável</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ag in agendamentos %}
+            <tr id="ag-row-{{ ag.id }}">
+                <td>
+                    {% if ag.paciente_nome %}
+                    <strong>{{ ag.paciente_nome }}</strong>
+                    {% else %}
+                    <span class="text-muted italic">{{ ag.observacoes or 'Compromisso' }}</span>
+                    {% endif %}
+                    {% if ag.profissional_nome %}
+                    <span class="d-block text-muted text-sm">{{ ag.profissional_nome | nome_curto }}{% if ag.profissional_identidade %} — {{ ag.profissional_identidade }}{% endif %}</span>
+                    {% endif %}
+                </td>
+                <td class="text-nowrap">{{ ag.data_hora_inicio | fmt_dt }}</td>
+                <td>
+                    <span class="status-badge status-{{ ag.status }}">
+                        {{ _status_labels.get(ag.status, ag.status) }}
+                    </span>
+                </td>
+                <td>{{ ag.responsavel_nome or '—' }}</td>
+                <td>
+                    <div class="table-actions">
+                        <a href="/atendimento/{{ ag.id }}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_source=agendamentos&ret_page_size={{ paginacao.por_pagina }}" class="btn btn-ghost btn-sm">Ver</a>
+                        {% if ag.status in _status_ativos %}
+                        <a href="/atendimento/{{ ag.id }}/editar?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_source=agendamentos&ret_page_size={{ paginacao.por_pagina }}" class="btn btn-ghost btn-sm">Editar</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/agendamentos/buscar" %}
+{% set _pag_target = "#tabela-agendamentos" %}
+{% set _pag_include = "#form-filtros" %}
+{% set _pag_base_url = "/agendamentos/" %}
+{% set _pag_q = q | default('') %}
+{% set _pag_extra_pairs = [] %}
+{% for s in status_selecionados | default([]) %}{% set _ = _pag_extra_pairs.append(("status", s)) %}{% endfor %}
+{% if data_inicio %}{% set _ = _pag_extra_pairs.append(("data_inicio", data_inicio)) %}{% endif %}
+{% if data_fim %}{% set _ = _pag_extra_pairs.append(("data_fim", data_fim)) %}{% endif %}
+{% if periodo %}{% set _ = _pag_extra_pairs.append(("periodo", periodo)) %}{% endif %}
+{% if status_tocado %}{% set _ = _pag_extra_pairs.append(("status_tocado", "1")) %}{% endif %}
+{% if q_profissional %}{% set _ = _pag_extra_pairs.append(("q_profissional", q_profissional)) %}{% endif %}
+{% set _pag_extra_qs = ("&" ~ (_pag_extra_pairs | urlencode)) if _pag_extra_pairs else "" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum agendamento encontrado.</div>
+{% endif %}

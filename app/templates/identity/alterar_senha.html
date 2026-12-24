@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Alterar Senha{% endblock %}
+
+{% block content %}
+
+
+<div class="auth-card-container">
+
+    <div class="page-header">
+        <h1>Alterar Senha</h1>
+    </div>
+
+    {% if erro %}
+    <div class="alert alert-error">{{ erro }}</div>
+    {% endif %}
+    {% if request.query_params.get('ok') %}
+    <div class="alert alert-success">Senha alterada com sucesso.</div>
+    {% endif %}
+
+    <div class="card card-narrow">
+        <form id="form-alterar-senha" class="form-narrow" method="post" action="/identity/alterar-senha">
+            <div class="form-group">
+                <label class="required" for="senha_atual">Senha atual</label>
+                <div class="campo-senha">
+                    <input type="password" id="senha_atual" name="senha_atual" required
+                        autocomplete="current-password">
+                    {{ ui.botao_mostrar_senha("senha_atual") }}
+                </div>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label class="required" for="senha_nova">Nova senha</label>
+                <div class="campo-senha">
+                    <input type="password" id="senha_nova" name="senha_nova" required
+                        minlength="8" autocomplete="new-password">
+                    {{ ui.botao_mostrar_senha("senha_nova") }}
+                </div>
+                <span class="error-msg"></span>
+                <span class="form-hint">Mínimo de 8 caracteres</span>
+            </div>
+            <div class="form-group">
+                <label class="required" for="senha_nova_confirm">Confirmar nova senha</label>
+                <div class="campo-senha">
+                    <input type="password" id="senha_nova_confirm" name="senha_nova_confirm" required
+                        autocomplete="new-password">
+                    {{ ui.botao_mostrar_senha("senha_nova_confirm") }}
+                </div>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Alterar senha</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/modules/mostrar-senha.js?v={{ _sv }}"></script>
+<script src="/static/js/pages/alterar-senha.js?v={{ _sv }}"></script>
+{% endblock %}

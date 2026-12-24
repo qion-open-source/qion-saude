@@ -1,0 +1,25 @@
+{% import "partials/_macros/ui.html" as ui %}
+{# Preâmbulo do formulário de "modelo" (Quill), idêntico em
+   documentos/modelos/form.html e prontuarios/modelos/form.html: page_header com
+   "← Voltar", alerta de erro, abertura do card + <form> e os 3 hidden ret_*.
+   O caller define antes do include:
+     _cancel_url            -- URL de Voltar/Cancelar (difere só no prefixo de rota)
+     _form_action_prefixo   -- prefixo da rota do form, ex.: "/documentos/modelos/"
+   Abre <div class="card"><form ...> SEM fechar -- os campos do domínio e o
+   include modelo_form_conteudo_acoes.html completam e fecham. #}
+{% call ui.page_header("Editar Modelo" if modelo and modelo.id else "Novo Modelo") %}<a href="{{ _cancel_url }}" class="btn btn-ghost">← Voltar</a>{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Modelo salvo com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <form id="form-modelo" method="post"
+          action="{% if modelo and modelo.id %}{{ _form_action_prefixo }}{{ modelo.id }}/editar{% else %}{{ _form_action_prefixo }}novo{% endif %}">
+        <input type="hidden" name="ret_page" value="{{ ret_page | default(0) }}">
+        <input type="hidden" name="ret_q" value="{{ ret_q | default('') }}">
+        <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Trocar papel{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Trocar papel do usuário") %}
+    <a href="/identity/usuarios/{{ alvo.id }}" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+<div class="card">
+    <p>
+        Você está prestes a trocar o papel de <strong>{{ alvo.nome_completo }}</strong> ({{ alvo.email }})
+        de <strong>{{ alvo.papel | fmt_status('papel') }}</strong> para
+        <strong>{{ novo_papel | fmt_status('papel') }}</strong>.
+    </p>
+    <p class="text-muted">
+        O profissional vê só os próprios pacientes e agendamentos; o colaborador vê os de toda a clínica.
+        A troca vale na hora, sem precisar entrar de novo. Os dados profissionais e os horários não mudam.
+    </p>
+    <form method="post" action="/identity/usuarios/{{ alvo.id }}/trocar-papel">
+        <input type="hidden" name="papel" value="{{ novo_papel }}">
+        <div class="form-actions">
+            <a href="/identity/usuarios/{{ alvo.id }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Confirmar troca</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

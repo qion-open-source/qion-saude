@@ -1,0 +1,26 @@
+[Unit]
+Description=QiON Gestão de Atendimentos
+After=network.target
+
+[Service]
+Type=simple
+User=qion
+Group=qion
+WorkingDirectory=/opt/qion
+EnvironmentFile=/opt/qion/.env
+ExecStart=/opt/qion/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+# Limites de recursos — WeasyPrint em uso intensivo já teve histórico de reter
+# memória; MemoryMax vira restart limpo (Restart=on-failure) em vez de OOM-kill
+# do droplet inteiro. LimitNOFILE eleva o default (1024) com folga.
+LimitNOFILE=65535
+MemoryMax=1500M
+# Limites de segurança
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

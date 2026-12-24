@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% set mobile_ready = True %}
+{% block title %}Agenda{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/calendar.css?v={{ _sv }}">
+{% endblock %}
+{% block content %}
+
+{# Cabeçalho fixo ───────────────────────────────────────────────────────── #}
+{% set titulo_agenda = "Agenda - " ~ profissional_ativo.nome_formatado %}
+{% if profissional_ativo.identidade %}
+    {% set titulo_agenda = titulo_agenda ~ " " ~ profissional_ativo.identidade %}
+{% endif %}
+<div class="agenda-sticky-header">
+    {% call ui.page_header(titulo_agenda) %}
+        {% if exibir_btn_voltar %}
+        <a href="/atendimento/selecionar-profissional" class="btn btn-ghost">← Voltar</a>
+        {% endif %}
+        <a href="/atendimento/relatorio?usuario_id_agenda={{ profissional_ativo.id }}" class="btn btn-ghost">Relatório</a>
+        <a href="/atendimento/novo?usuario_id_responsavel={{ profissional_ativo.id }}" class="btn btn-primary">+ Novo agendamento</a>
+    {% endcall %}
+</div>
+
+<div class="agenda-layout">
+    <div class="mini-cal-panel">
+        <div id="mini-cal"></div>
+        {# Legenda ────────────────────────────────────────────────────────── #}
+        <div class="agenda-legenda">
+            <div class="legenda-titulo">Legenda</div>
+            <div class="legenda-item"><span class="legenda-dot status-agendado"></span>Agendado</div>
+            <div class="legenda-item"><span class="legenda-dot status-compromisso_agendado"></span>Compromisso</div>
+            <div class="legenda-item"><span class="legenda-dot status-confirmado"></span>Confirmado</div>
+            <div class="legenda-item"><span class="legenda-dot status-em_espera"></span>Em espera</div>
+            <div class="legenda-item"><span class="legenda-dot status-em_atendimento"></span>Em atendimento</div>
+            <div class="legenda-item"><span class="legenda-dot status-concluido"></span>Concluído</div>
+            <div class="legenda-item"><span class="legenda-dot status-faltou"></span>Faltou</div>
+            <div class="legenda-item"><span class="legenda-dot status-remarcado"></span>Remarcado</div>
+            <div class="legenda-item"><span class="legenda-dot status-desmarcado"></span>Desmarcado</div>
+            <div class="legenda-item"><span class="legenda-dot status-cancelado"></span>Cancelado</div>
+            <div class="legenda-item"><span class="legenda-dot expediente"></span>Expediente</div>
+            <div class="legenda-item"><span class="legenda-dot feriado"></span>Feriado / Recesso</div>
+        </div>
+    </div>
+    <div class="agenda-main">
+        <div id="fc-container"></div>
+    </div>
+</div>
+
+{# Toast de erro para drag-and-drop ─────────────────────────────────────── #}
+<div id="toast-dnd" class="toast-dnd"></div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/vendor/fullcalendar/index.global.min.js"></script>
+<script type="application/json" id="dados-agendamentos-calendario">{{ {"data_atual": data_atual, "view": view, "duracao_por_dia": duracao_por_dia, "profissional_ativo_id": profissional_ativo.id} | tojson }}</script>
+<script src="/static/js/pages/agendamentos-calendario.js?v={{ _sv }}"></script>
+{% endblock %}

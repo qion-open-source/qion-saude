@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{# mensageria-chat.css já é global (base.html) — não repetir via extra_head.
+   O painel flutuante do WhatsApp não se aplica aqui: esta própria página É a
+   interface de chat, e teria IDs duplicados (#chat-painel, #modal-nova-
+   mensagem) se o drawer global também renderizasse. #}
+{% set esconder_drawer_global = True %}
+{% set mobile_ready = True %}
+{% block title %}Mensagens{% endblock %}
+{% block content %}
+{% call ui.page_header("Mensagens") %}
+    <button type="button" id="btn-chat-minimizar" class="btn btn-ghost" title="Minimizar" aria-label="Minimizar">
+        <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
+    </button>
+    <a href="/mensageria/fila" class="btn btn-ghost chat-fila-link">Fila técnica</a>
+{% endcall %}
+
+{% set chat_shell_extra = "chat-shell-page" %}
+{% include "partials/mensageria/chat_painel_shell.html" %}
+{% endblock %}

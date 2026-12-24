@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Mensagem #{{ msg.id }}{% endblock %}
+{% block content %}
+{% call ui.page_header("Mensagem #" ~ msg.id) %}
+    <a href="{{ voltar_url }}" class="btn btn-ghost">← Voltar</a>
+    {% if msg.status in status_editaveis and not msg.wamid %}
+    <a href="{{ editar_url }}" class="btn btn-ghost">Editar</a>
+    <button class="btn btn-danger" data-modal-open="modal-cancelar-msg">Cancelar</button>
+    {% endif %}
+    {% if msg.status != 'pendente' or msg.wamid %}
+    <a href="/mensageria/audit-log/?mensagem_fila_id={{ msg.id }}" class="btn btn-ghost">Ver auditoria</a>
+    {% endif %}
+{% endcall %}
+
+<div class="card">
+    <div class="detalhe-grid">
+        <span class="detalhe-label">Status</span>
+        <span class="detalhe-value">
+            {{ ui.status_mensagem(msg) }}
+        </span>
+
+        <span class="detalhe-label">Destinatário</span>
+        <span class="detalhe-value">
+            {% if msg.pessoa_nome %}<strong>{{ msg.pessoa_nome }}</strong> — {% endif %}{{ msg.numero_destino | fmt_tel or '—' }}
+        </span>
+
+        <span class="detalhe-label">Profissional</span>
+        <span class="detalhe-value">{{ msg.profissional_nome | nome_curto }}{% if msg.profissional_identidade %} — {{ msg.profissional_identidade }}{% endif %}</span>
+
+        <span class="detalhe-label">Finalidade</span>
+        <span class="detalhe-value">{{ msg.finalidade | finalidade_label if msg.finalidade else msg.tipo }}</span>
+
+        {% if msg.template_nome %}
+        <span class="detalhe-label">Modelo</span>
+        <span class="detalhe-value">{{ msg.template_nome }}</span>
+        {% endif %}
+
+        {% if mensagem_preview %}
+        <span class="detalhe-label">Mensagem</span>
+        <span class="detalhe-value whitespace-pre">{{ mensagem_preview }}</span>
+        {% endif %}
+
+        <span class="detalhe-label">Programado para</span>
+        <span class="detalhe-value">{{ msg.agendado_para | fmt_dt }}</span>
+
+        <span class="detalhe-label">Enviado em</span>
+        <span class="detalhe-value">{{ msg.enviado_em | utc_local | fmt_dt }}</span>
+
+        {% if msg.entregue_em %}
+        <span class="detalhe-label">Entregue em</span>
+        <span class="detalhe-value">{{ msg.entregue_em | utc_local | fmt_dt }}</span>
+        {% endif %}
+
+        {% if msg.lido_em %}
+        <span class="detalhe-label">Lida em</span>
+        <span class="detalhe-value">{{ msg.lido_em | utc_local | fmt_dt }}</span>
+        {% endif %}
+
+        {% if msg.cancelado_em %}
+        <span class="detalhe-label">Cancelado em</span>
+        <span class="detalhe-value">{{ msg.cancelado_em | utc_local | fmt_dt }}</span>
+        {% endif %}
+
+        <span class="detalhe-label">Criado em</span>
+        <span class="detalhe-value">{{ msg.criado_em | utc_local | fmt_dt }}</span>
+
+        <span class="detalhe-label">Tentativas</span>
+        <span class="detalhe-value">{{ msg.tentativas }} / {{ msg.max_tentativas if msg.max_tentativas else 3 }}</span>
+
+        {% if msg.wamid %}
+        <span class="detalhe-label">WAMID</span>
+        <span class="detalhe-value font-mono text-sm word-break-all">{{ msg.wamid }}</span>
+        {% endif %}
+
+        {% if msg.erro_mensagem %}
+        <span class="detalhe-label">Erro</span>
+        <span class="detalhe-value text-danger">{{ msg.erro_mensagem }}</span>
+        {% endif %}
+
+        {% if msg.doc_arquivo_id %}
+        <span class="detalhe-label">Documento</span>
+        <span class="detalhe-value">
+            {% if msg.documento_id %}
+            <a href="/documentos/{{ msg.documento_id }}">Ver documento</a>
+            {% else %}
+            Arquivo #{{ msg.doc_arquivo_id }}
+            {% endif %}
+        </span>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if msg.status in status_editaveis and not msg.wamid %}
+<div id="modal-cancelar-msg" class="modal-overlay"
+     data-modal-close="modal-cancelar-msg">
+    <div class="modal-box">
+        <h3>Cancelar mensagem</h3>
+        <p>A mensagem será marcada como cancelada e não será enviada. Esta ação não pode ser desfeita.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" type="button" data-modal-close="modal-cancelar-msg">Voltar</button>
+            <button class="btn btn-danger" type="button" id="btn-confirmar-cancelar-msg">Cancelar mensagem</button>
+        </div>
+    </div>
+</div>
+<script type="application/json" id="dados-mensageria-fila-detalhe">{{ {"msg_id": msg.id, "voltar_url": voltar_url} | tojson }}</script>
+<script src="/static/js/pages/mensageria-fila-detalhe.js?v={{ _sv }}"></script>
+{% endif %}
+{% endblock %}

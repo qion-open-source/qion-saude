@@ -1,0 +1,17 @@
+{# Resultados da busca do modal "Vincular a cadastro existente" (item 3.26). Variáveis: numero, q, pessoas. #}
+{% if pessoas %}
+<div class="dropdown-panel">
+    {% for p in pessoas %}
+    <form hx-post="/mensageria/chat/vincular-contato" hx-target="#chat-painel" hx-include="[name='page_size']" hx-disabled-elt="find button">
+        <input type="hidden" name="numero" value="{{ numero }}">
+        <input type="hidden" name="pessoa_id" value="{{ p.id }}">
+        <button type="submit" class="dropdown-item">
+            <strong>{{ p.nome_completo }}</strong>
+            <span class="item-meta">{{ p.cpf | fmt_cpf }}{% if p.telefone %} · {{ p.telefone | fmt_tel }}{% endif %}</span>
+        </button>
+    </form>
+    {% endfor %}
+</div>
+{% elif q | length >= 2 %}
+<p class="text-muted text-sm">Nenhuma pessoa encontrada.</p>
+{% endif %}

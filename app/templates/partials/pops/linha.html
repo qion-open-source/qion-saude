@@ -1,0 +1,35 @@
+{% from "partials/_macros/ui.html" import ativo_badge %}
+{% set _papel = papel_atual(request) %}
+<tr id="pop-row-{{ obj.id }}">
+    <td>{% if obj.ativo %}<input type="checkbox" name="ids" value="{{ obj.id }}" aria-label="Selecionar {{ obj.titulo }}">{% endif %}</td>
+    <td><strong>{{ obj.codigo_pop }}</strong></td>
+    <td>{{ obj.titulo }}</td>
+    <td>{{ obj.categoria_nome }}</td>
+    <td>{{ obj.orgao_regulador or "" }}</td>
+    <td>{{ ativo_badge(obj.ativo) }}</td>
+    <td>
+        <div class="table-actions">
+            {% if obj.ativo %}<a href="/pops/{{ obj.id }}/imprimir{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_categoria_id={{ categoria_id | default('') }}&ret_orgao_regulador={{ orgao_regulador | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Imprimir</a>{% endif %}
+            {% if _papel == 'administrador' %}
+            <a href="/pops/{{ obj.id }}/editar{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_categoria_id={{ categoria_id | default('') }}&ret_orgao_regulador={{ orgao_regulador | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Editar</a>
+            {% if obj.ativo %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/pops/{{ obj.id }}/inativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-pop-toggle-{{ obj.id }}">Inativar</button>
+            <span id="ind-pop-toggle-{{ obj.id }}" class="htmx-indicator text-xs text-muted">Inativando…</span>
+            {% else %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/pops/{{ obj.id }}/reativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-pop-toggle-{{ obj.id }}">Reativar</button>
+            <span id="ind-pop-toggle-{{ obj.id }}" class="htmx-indicator text-xs text-muted">Reativando…</span>
+            {% endif %}
+            {% endif %}
+        </div>
+    </td>
+</tr>

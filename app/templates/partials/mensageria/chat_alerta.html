@@ -1,0 +1,7 @@
+{# Alerta OOB do rodapé do chat — variável esperada: mensagem (vazio limpa o
+   alerta anterior, mesmo padrão de partials/mensageria/alerta_templates.html). #}
+<div id="chat-responder-erro" hx-swap-oob="innerHTML">
+    {% if mensagem %}
+    <div class="alert alert-error">{{ mensagem }}</div>
+    {% endif %}
+</div>

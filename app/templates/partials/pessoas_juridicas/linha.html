@@ -1,0 +1,38 @@
+{% from "partials/_macros/ui.html" import ativo_badge %}
+<tr id="pj-row-{{ pj.id }}">
+    <td><strong>{{ pj.nome_fantasia }}</strong></td>
+    <td>{{ pj.cnpj | fmt_cnpj }}</td>
+    <td>{{ pj.codigo or '—' }}</td>
+    <td>
+        {% if pj.is_ativa %}
+        <span class="badge badge-success">Ativa</span>
+        {% else %}
+        {{ ativo_badge(pj.ativo) }}
+        {% endif %}
+    </td>
+    <td>
+        <div class="table-actions">
+            <a href="/pessoas-juridicas/{{ pj.id }}{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Ver</a>
+            {% if pj.ativo %}
+            <a href="/pessoas-juridicas/{{ pj.id }}/editar{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Editar</a>
+            {% if not pj.is_ativa %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/pessoas-juridicas/{{ pj.id }}/desativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-pj-toggle-{{ pj.id }}">Desativar</button>
+            <span id="ind-pj-toggle-{{ pj.id }}" class="htmx-indicator text-xs text-muted">Desativando…</span>
+            {% endif %}
+            {% else %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/pessoas-juridicas/{{ pj.id }}/ativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-pj-toggle-{{ pj.id }}">Ativar</button>
+            <span id="ind-pj-toggle-{{ pj.id }}" class="htmx-indicator text-xs text-muted">Ativando…</span>
+            {% endif %}
+        </div>
+    </td>
+</tr>

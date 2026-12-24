@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Agendamentos{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Agendamentos") %}<a href="/atendimento/novo" class="btn btn-primary">+ Novo agendamento</a>{% endcall %}
+
+<div class="card">
+    {{ ui.filter_bar(
+        form_id="form-filtros",
+        hx_get="/agendamentos/buscar",
+        hx_target="#tabela-agendamentos",
+        indicator_id="busca-indicador",
+        clear="#data-inicio, #data-fim, input[name='periodo'], #busca-q-profissional, #busca-q",
+        extra_hidden_fields=[
+            {"name": "periodo", "value": periodo},
+        ],
+        text_fields=[
+            {"name": "q", "id": "busca-q", "label": "Paciente",
+             "placeholder": "Buscar por nome...", "value": q},
+            {"name": "q_profissional", "id": "busca-q-profissional", "label": "Profissional",
+             "placeholder": "Buscar por nome ou registro...", "value": q_profissional},
+        ],
+        status_chips=[
+            ("agendado", "Agendado"), ("confirmado", "Confirmado"), ("em_espera", "Em espera"),
+            ("em_atendimento", "Em atendimento"), ("concluido", "Concluído"), ("faltou", "Falta"),
+            ("remarcado", "Remarcado"), ("desmarcado", "Desmarcado"), ("cancelado", "Cancelado"),
+        ],
+        status_selecionados=status_selecionados,
+        status_tocado=status_tocado,
+        data_inicio=data_inicio,
+        data_fim=data_fim,
+        date_inicio_label="Data inicial",
+        date_fim_label="Data final",
+        dates_grouped=True,
+    ) }}
+
+    <div id="tabela-agendamentos" aria-live="polite">
+        {% include "partials/agendamentos/lista.html" %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/agendamentos.js?v={{ _sv }}"></script>
+{% endblock %}

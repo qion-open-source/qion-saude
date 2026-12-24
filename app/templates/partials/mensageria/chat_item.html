@@ -1,0 +1,17 @@
+{# Variáveis esperadas: c (chave, pessoa_id, numero, bsuid, previa, criado_em, pessoa_nome, perfil_nome), ativo (opcional) #}
+<div id="chat-item-{{ c.chave }}" class="chat-item{{ ' chat-item-ativo' if ativo else '' }}{{ ' chat-item-nao-lida' if c.nao_lidas else '' }}"
+     role="button" tabindex="0"
+     hx-post="/mensageria/chat/conversa"
+     hx-vals='{{ ({"bsuid": c.bsuid} if c.bsuid else {"pessoa_id": c.pessoa_id or "", "numero": c.numero}) | tojson }}'
+     hx-include="unset"
+     hx-trigger="click, teclaAtivar" data-tecla-ativar
+     hx-target="#chat-painel">
+    <div class="chat-item-avatar">{{ (c.pessoa_nome or c.perfil_nome or '#')[0] | upper }}</div>
+    <div class="chat-item-info min-w-0">
+        <span class="chat-item-nome text-truncate">{{ c.pessoa_nome or (('~' ~ c.perfil_nome) if c.perfil_nome else ('Usuário do WhatsApp' if c.bsuid else (c.numero | fmt_tel))) }}</span>
+        {% if not c.pessoa_id %}<span class="text-muted text-xs">{{ 'Sem número' if c.bsuid else 'Não cadastrado' }}</span>{% endif %}
+        <span class="chat-item-previa text-muted text-sm text-truncate">{{ (c.previa or '') | truncate(60) }}</span>
+    </div>
+    {% if c.nao_lidas %}<span class="badge badge-success">{{ c.nao_lidas }}</span>{% endif %}
+    <span class="chat-item-hora text-muted text-xs">{{ c.criado_em | utc_local | fmt_dt }}</span>
+</div>

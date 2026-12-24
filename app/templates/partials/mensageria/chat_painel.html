@@ -1,0 +1,63 @@
+{# Painel de conversa (cabeçalho + thread + rodapé) — variável esperada:
+   conversa (services/mensageria.py:obter_conversa). #}
+<div class="chat-painel-header">
+    <button type="button" class="btn btn-ghost chat-painel-voltar" id="btn-chat-voltar-lista"
+            aria-label="Voltar para a lista de conversas" title="Voltar">
+        <i class="fa-solid fa-arrow-left"></i>
+    </button>
+    <div class="chat-item-avatar">{{ (conversa.pessoa_nome or conversa.perfil_nome or '#')[0] | upper }}</div>
+    <div class="min-w-0">
+        <strong class="chat-painel-nome text-truncate">{{ conversa.pessoa_nome or (('~' ~ conversa.perfil_nome) if conversa.perfil_nome else ('Usuário do WhatsApp' if conversa.bsuid else (conversa.numero | fmt_tel))) }}</strong>
+        {% if conversa.pessoa_nome %}
+        <span class="d-block text-muted text-sm">{{ conversa.telefone | fmt_tel }}</span>
+        {% if conversa.outras_pessoas %}
+        <span class="d-block text-muted text-sm">Este número também é de:
+            {% for p in conversa.outras_pessoas %}<button type="button" class="btn-link"
+                    hx-post="/mensageria/chat/conversa" hx-disabled-elt="this"
+                    hx-vals='{{ {"pessoa_id": p.id, "numero": conversa.numero} | tojson }}'
+                    hx-target="#chat-painel">{{ p.nome_completo }}</button>{{ ',' if not loop.last }}
+            {% endfor %}</span>
+        {% endif %}
+        {% elif conversa.bsuid %}
+        <span class="d-block text-muted text-sm">Sem número · usa nome de usuário no WhatsApp</span>
+        {% if conversa.numero_compartilhado %}
+        <span class="d-block text-muted text-sm">Número compartilhado: {{ conversa.numero_compartilhado | fmt_tel }} ·
+            <button type="button" class="btn-link"
+                    data-modal-open="modal-nova-mensagem"
+                    hx-post="/mensageria/chat/salvar-contato/abrir" hx-disabled-elt="this"
+                    hx-vals='{{ {"numero": conversa.numero_compartilhado} | tojson }}'
+                    hx-target="#modal-nova-mensagem-corpo">Salvar contato</button> ·
+            <button type="button" class="btn-link"
+                    data-modal-open="modal-nova-mensagem"
+                    hx-post="/mensageria/chat/vincular-contato/abrir" hx-disabled-elt="this"
+                    hx-vals='{{ {"numero": conversa.numero_compartilhado} | tojson }}'
+                    hx-target="#modal-nova-mensagem-corpo">Vincular a cadastro existente</button> ·
+            <button type="button" class="btn-link"
+                    hx-post="/mensageria/chat/conversa" hx-disabled-elt="this"
+                    hx-vals='{{ {"numero": conversa.numero_compartilhado} | tojson }}'
+                    hx-target="#chat-painel">Abrir a conversa pelo número</button></span>
+        {% endif %}
+        {% else %}
+        <span class="d-block text-muted text-sm">{% if conversa.perfil_nome %}{{ conversa.numero | fmt_tel }} · {% endif %}Não cadastrado ·
+            <button type="button" class="btn-link"
+                    data-modal-open="modal-nova-mensagem"
+                    hx-post="/mensageria/chat/salvar-contato/abrir" hx-disabled-elt="this"
+                    hx-vals='{{ {"numero": conversa.numero} | tojson }}'
+                    hx-target="#modal-nova-mensagem-corpo">Salvar contato</button> ·
+            <button type="button" class="btn-link"
+                    data-modal-open="modal-nova-mensagem"
+                    hx-post="/mensageria/chat/vincular-contato/abrir" hx-disabled-elt="this"
+                    hx-vals='{{ {"numero": conversa.numero} | tojson }}'
+                    hx-target="#modal-nova-mensagem-corpo">Vincular a cadastro existente</button> ·
+            <a href="/pacientes/novo{% if conversa.recebida_id %}?mensagem_recebida_id={{ conversa.recebida_id }}{% endif %}">Cadastrar paciente</a></span>
+        {% endif %}
+    </div>
+</div>
+
+<div id="chat-thread" class="chat-thread" aria-live="polite">
+    {% include "partials/mensageria/chat_thread_mensagens.html" %}
+</div>
+
+<div id="chat-responder-erro"></div>
+
+{% include "partials/mensageria/chat_rodape.html" %}

@@ -1,0 +1,58 @@
+name: Melhoria
+description: Uma ideia ou uma mudança no que já existe.
+labels: ["melhoria"]
+body:
+  - type: checkboxes
+    id: sem-dado-real
+    attributes:
+      label: Antes de começar
+      options:
+        - label: Não há dado real de paciente, de pessoa ou de clínica no texto nem nas capturas de tela.
+          required: true
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo
+      options:
+        - "IDN — Identidade/Multiusuário"
+        - "AUD — Auditoria"
+        - "AGE — Agendamento/Calendário"
+        - "ATD — Atendimento"
+        - "PRT — Prontuário Eletrônico"
+        - "DOC — Documentos"
+        - "FIN — Financeiro"
+        - "MSG — Mensageria/WhatsApp"
+        - "POP — POPs"
+        - "PES — Cadastros — Pessoas"
+        - "PRF — Profissional"
+        - "SRV — Serviços"
+        - "IMP — Importação CSV"
+        - "DSH — Dashboard"
+        - "API — API pública/integrações"
+        - "CFG — Configurações/Identity"
+        - Outro ou não sei
+    validations:
+      required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual é a dificuldade hoje
+      description: Conte a situação, quem passa por ela e com que frequência.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: O que você propõe
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Como você resolve isso hoje
+  - type: checkboxes
+    id: participar
+    attributes:
+      label: Participação
+      options:
+        - label: Quero ajudar a escrever o código (leia o CONTRIBUTING.md e espere a conversa nesta Issue antes de começar).

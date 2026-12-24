@@ -1,0 +1,22 @@
+{% if status == "em_andamento" %}
+<div class="meta-row mb-4">
+    <span>Status: <strong class="text-default">Em andamento</strong></span>
+    {% if etapa_nome %}
+    <span>Etapa: <strong class="text-default">{{ etapa_nome }}</strong> ({{ etapa_indice }} de {{ etapa_total }})</span>
+    {% endif %}
+</div>
+{% if modo == "dry_run" %}
+<p class="text-muted">A validação do pacote está em execução — isso pode levar alguns minutos. Ao terminar, esta página abre o diagnóstico.</p>
+{% else %}
+<p class="text-muted">A migração está em execução — isso pode levar alguns minutos. Não feche esta página.</p>
+{% endif %}
+
+{% elif status == "concluido" %}
+{% include "partials/implantacao/resumo_execucao.html" %}
+
+{% elif status == "falhou" %}
+<div class="alert alert-error">
+    <i class="fa-solid fa-circle-exclamation mr-1"></i>
+    A migração falhou: {{ mensagem_falha }}
+</div>
+{% endif %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Credenciais de pagamento{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Credenciais de pagamento", "Contas do administrador nos provedores de cobrança.") %}
+    <a href="/identity/configuracoes" class="btn btn-ghost">← Voltar</a>
+    <a href="/identity/pagamentos/empresas/" class="btn btn-ghost">Empresas de pagamento</a>
+    <a href="/identity/pagamentos/credenciais/nova" class="btn btn-primary">+ Nova credencial</a>
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+{% if request.query_params.get('ok') == 'reativar' %}
+<div class="alert alert-warning">Chave trocada. A credencial foi desativada: ative de novo para registrar o endereço dos avisos de pagamento na conta da chave nova.</div>
+{% elif request.query_params.get('ok') %}
+<div class="alert alert-success">Credencial salva.</div>
+{% endif %}
+
+<div class="card">
+    <p class="text-muted mb-4">
+        Fica ativa no máximo uma credencial de pessoa física e uma de pessoa jurídica. Ao ativar, o sistema
+        registra na conta do provedor o endereço que recebe os avisos de pagamento. A chave de API nunca é exibida.
+    </p>
+    {% if credenciais %}
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Empresa de pagamento</th>
+                    <th>Titular da conta</th>
+                    <th>Ambiente</th>
+                    <th>Situação</th>
+                    <th>Avisos de pagamento</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for credencial in credenciais %}
+                <tr id="credencial-pag-row-{{ credencial.id }}">
+                    <td><strong>{{ credencial.empresa_nome }}</strong></td>
+                    <td>{{ titulares.get(credencial.titular_tipo) }} — {{ credencial.titular_nome }}</td>
+                    <td>{{ ambientes.get(credencial.ambiente) }}</td>
+                    <td>
+                        {{ ui.ativo_badge(credencial.ativo, "Ativa", "Inativa") }}
+                        {% if credencial.chave_ilegivel %}<span class="badge badge-danger">Chave não pôde ser lida</span>{% endif %}
+                    </td>
+                    <td>{{ ui.ativo_badge(credencial.webhook_registrado, "Endereço registrado", "Sem registro") }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="/identity/pagamentos/credenciais/{{ credencial.id }}/chave" class="btn btn-ghost btn-sm">Trocar chave</a>
+                            {% if credencial.ativo %}
+                            <form method="post" action="/identity/pagamentos/credenciais/{{ credencial.id }}/desativar">
+                                <button type="submit" class="btn btn-ghost btn-sm">Desativar</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="/identity/pagamentos/credenciais/{{ credencial.id }}/ativar">
+                                <button type="submit" class="btn btn-ghost btn-sm">Ativar</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">Nenhuma credencial cadastrada.</div>
+    {% endif %}
+</div>
+{% endblock %}

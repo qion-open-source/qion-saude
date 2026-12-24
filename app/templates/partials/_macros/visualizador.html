@@ -1,0 +1,11 @@
+{% macro botao_visualizar(mime, src, download, nome, data) -%}
+{%- if mime in ('application/pdf', 'video/mp4') or (mime or '').startswith('image/') -%}
+<button type="button" class="btn btn-ghost btn-sm" data-galeria-thumb
+        data-galeria-tipo="{{ {'application/pdf': 'pdf', 'video/mp4': 'video'}.get(mime, 'imagem') }}"
+        data-galeria-src="{{ src }}"
+        data-galeria-download="{{ download }}"
+        data-galeria-nome="{{ nome }}"
+        data-galeria-data="{{ data }}"
+        aria-label="Visualizar {{ nome }}">Visualizar</button>
+{%- endif -%}
+{%- endmacro %}

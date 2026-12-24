@@ -1,0 +1,94 @@
+<div id="galeria-viewer" class="galeria-viewer" aria-hidden="true"
+     role="dialog" aria-modal="true" aria-label="Visualizador de arquivos">
+    <div class="galeria-viewer-header">
+        <div class="galeria-viewer-info">
+            <span class="galeria-viewer-paciente">{{ visualizador_titulo }}</span>
+            <span class="galeria-viewer-data" data-viewer-data></span>
+            <span class="galeria-viewer-legenda" data-viewer-legenda></span>
+            <span class="galeria-viewer-posicao" data-viewer-posicao></span>
+        </div>
+        <div class="galeria-viewer-actions">
+            <button type="button" class="galeria-viewer-btn" data-modal-open="modal-galeria-metadados" aria-label="Metadados do arquivo">
+                <i class="fa-solid fa-circle-info"></i>
+            </button>
+            <button type="button" class="galeria-viewer-btn" data-viewer-so-imagem data-viewer-action="comparar" aria-label="Comparar lado a lado">
+                <i class="fa-solid fa-table-columns"></i>
+            </button>
+            <button type="button" class="galeria-viewer-btn" data-viewer-action="fechar" aria-label="Fechar visualizador">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="galeria-viewer-stage">
+        <button type="button" class="galeria-viewer-nav galeria-viewer-nav-prev" data-viewer-action="anterior" aria-label="Arquivo anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="galeria-viewer-canvas" data-viewer-canvas>
+            <img class="galeria-viewer-img" src="" alt="" data-viewer-img>
+            <iframe class="galeria-viewer-pdf d-none" src="about:blank" title="PDF" data-viewer-pdf></iframe>
+            <video class="galeria-viewer-video d-none" controls preload="metadata" playsinline
+                   aria-label="Vídeo" data-viewer-video></video>
+            <div class="galeria-viewer-img-erro d-none" data-viewer-erro>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Não foi possível carregar esta imagem.</span>
+            </div>
+        </div>
+        <div class="galeria-viewer-canvas galeria-viewer-canvas-compare d-none" data-viewer-canvas-compare>
+            <img class="galeria-viewer-img" src="" alt="" data-viewer-img-compare>
+            <div class="galeria-viewer-img-erro d-none" data-viewer-erro-compare>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Não foi possível carregar esta imagem.</span>
+            </div>
+        </div>
+        <button type="button" class="galeria-viewer-nav galeria-viewer-nav-next" data-viewer-action="proxima" aria-label="Próximo arquivo">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <div class="galeria-viewer-toolbar">
+        <button type="button" class="galeria-viewer-btn" data-viewer-so-imagem data-viewer-action="zoom-out" aria-label="Reduzir zoom">
+            <i class="fa-solid fa-magnifying-glass-minus"></i>
+        </button>
+        <button type="button" class="galeria-viewer-btn" data-viewer-so-imagem data-viewer-action="zoom-in" aria-label="Aumentar zoom">
+            <i class="fa-solid fa-magnifying-glass-plus"></i>
+        </button>
+        <button type="button" class="galeria-viewer-btn" data-viewer-so-imagem data-viewer-action="rotacionar" aria-label="Rotacionar 90 graus">
+            <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <button type="button" class="galeria-viewer-btn" data-viewer-so-imagem data-viewer-action="inverter" aria-label="Inverter cores (negativo)">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+        </button>
+        <label class="galeria-viewer-slider-label" data-viewer-so-imagem for="galeria-viewer-brilho">Brilho</label>
+        <input type="range" id="galeria-viewer-brilho" class="galeria-viewer-slider" data-viewer-so-imagem
+               data-viewer-brilho min="50" max="150" value="100" aria-label="Ajustar brilho">
+        <label class="galeria-viewer-slider-label" data-viewer-so-imagem for="galeria-viewer-contraste">Contraste</label>
+        <input type="range" id="galeria-viewer-contraste" class="galeria-viewer-slider" data-viewer-so-imagem
+               data-viewer-contraste min="50" max="150" value="100" aria-label="Ajustar contraste">
+        <button type="button" class="galeria-viewer-btn" data-viewer-so-imagem data-viewer-action="restaurar" aria-label="Restaurar ajustes">
+            <i class="fa-solid fa-arrow-rotate-left"></i>
+        </button>
+        <a href="#" class="galeria-viewer-btn" data-viewer-nova-aba target="_blank" rel="noopener" aria-label="Abrir em nova aba">
+            <i class="fa-solid fa-up-right-from-square"></i>
+        </a>
+        <a href="#" class="galeria-viewer-btn" data-viewer-download aria-label="Baixar arquivo original">
+            <i class="fa-solid fa-download"></i>
+        </a>
+    </div>
+
+    <div class="galeria-viewer-filmstrip" data-viewer-filmstrip role="listbox" aria-label="Miniaturas dos arquivos"></div>
+
+    <div id="modal-galeria-metadados" class="modal-overlay" data-modal-close="modal-galeria-metadados">
+        <div class="modal-box">
+            <h3>Metadados</h3>
+            <table class="detalhes-table">
+                <tr><td>Data</td><td data-viewer-metadado-data></td></tr>
+                <tr><td>Arquivo</td><td data-viewer-metadado-arquivo></td></tr>
+            </table>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-modal-close="modal-galeria-metadados">Fechar</button>
+                <a class="btn btn-primary" data-viewer-metadado-link href="#">Ver agendamento</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Gate de conformidade canônica do QiON (independente do agente).
+# Ativar uma vez:  git config core.hooksPath .githooks
+# Bloqueia o commit se houver não conformidade em qualquer domínio verificado por scripts/check_conformance.py.
+# Usa o Python do venv (scripts/python_venv.sh): sem venv, o commit também é bloqueado.
+set -uo pipefail
+
+if bash scripts/python_venv.sh scripts/check_conformance.py --quiet; then
+  echo "✓ Conformidade canônica OK."
+  exit 0
+fi
+
+echo ""
+echo "✗ Commit bloqueado: há não conformidades ao padrão canônico do QiON, ou o venv não foi encontrado."
+echo "  Rode 'bash scripts/python_venv.sh scripts/check_conformance.py' para detalhes."
+echo "  Referência: docs/padroes_canonicos.md"
+exit 1

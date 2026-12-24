@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Diagnóstico da migração — Implantação{% endblock %}
+{% block content %}
+
+<div class="card">
+    <h1>Diagnóstico da migração</h1>
+    <p class="text-muted">
+        Resultado da validação (dry-run) do pacote enviado. Nenhum dado foi gravado nesta etapa.
+    </p>
+
+    <div class="meta-row mb-4">
+        <span>Origem dos dados: <strong class="text-default">{{ lote.origem or "não informada" }}</strong></span>
+        <span>Erros: <strong class="text-default">{{ erros }}</strong></span>
+        <span>Avisos: <strong class="text-default">{{ avisos }}</strong></span>
+    </div>
+
+    <h2>O que a migração vai gravar</h2>
+    {% if contagens %}
+    <p class="text-muted">
+        Contagens da validação: é o que entra se a migração for executada com este mesmo pacote.
+    </p>
+    {% include "partials/implantacao/contagens_lote.html" %}
+    <div class="alert alert-warning">
+        WhatsApp: ao executar, {{ comunicacao.mensagens }} mensagem(ns) de lembrete entram na fila de envio
+        (só agendamentos futuros; a importação não manda confirmação) e {{ comunicacao.optins }} opt-in(s) são
+        registrados (pessoas e pacientes com telefone válido). Confira se isso segue a decisão desta clínica antes
+        de executar.
+    </div>
+    {% else %}
+    <div class="empty-state">Sem contagens: a validação parou antes de ler os arquivos (veja as ocorrências).</div>
+    {% endif %}
+
+    <h2>Ocorrências</h2>
+    {% if ocorrencias %}
+    {% include "partials/implantacao/ocorrencias_agrupadas.html" %}
+    <p class="mt-2">
+        <a href="/implantacao/pacotes/{{ uuid }}/diagnostico/{{ lote.id }}/ocorrencias.csv" download>Baixar todas as ocorrências (CSV)</a>
+    </p>
+    <p class="text-muted">
+        A tabela acima e o CSV trazem só arquivo, linha, campo e o tipo de ocorrência, sem valores do pacote:
+        podem ir para quem exporta. A lista completa abaixo mostra os valores (CPF, nomes de arquivo); use-a só
+        aqui e não copie para fora do {{ nome_sistema() }}.
+    </p>
+    <details class="mb-4">
+        <summary>Ver todas as ocorrências ({{ ocorrencias | length }})</summary>
+        {% include "partials/implantacao/lista_ocorrencias.html" %}
+    </details>
+    {% else %}
+    {% include "partials/implantacao/lista_ocorrencias.html" %}
+    {% endif %}
+
+    {% include "partials/implantacao/descartes_pacote.html" %}
+
+    {% if erros > 0 %}
+    <div class="alert alert-error">
+        O pacote tem {{ erros }} erro(s) pendente(s). Corrija o(s) arquivo(s) indicado(s) acima e
+        <a href="/implantacao/pacotes">envie o pacote de novo</a> antes de tentar novamente, ou descarte as linhas
+        com erro, com autorização da clínica.
+    </div>
+    {% for motivo in descarte_bloqueios %}
+    <div class="alert alert-warning">{{ motivo }}</div>
+    {% endfor %}
+    {% if descarte_resumo %}
+    <h2>Descartar as linhas com erro</h2>
+    <p class="text-muted">
+        Só com autorização expressa da clínica. As linhas abaixo saem do pacote e não são importadas; a linha que
+        depende de outra descartada (por exemplo, o agendamento de um paciente descartado) sai junto. Em seguida a
+        validação roda de novo: se ainda houver erro, repita até zerar. As linhas descartadas ficam guardadas para
+        baixar e corrigir depois.
+    </p>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr><th>Arquivo</th><th>Erro da própria linha</th><th>Depende de linha descartada</th></tr>
+            </thead>
+            <tbody>
+                {% for r in descarte_resumo %}
+                <tr><td>{{ r.arquivo }}</td><td>{{ r.erro }}</td><td>{{ r.cascata }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p>Total: <strong>{{ descarte_total }}</strong> linha(s).</p>
+    <form method="post" action="/implantacao/pacotes/{{ uuid }}/diagnostico/{{ lote.id }}/descartar"
+        data-processando="Descartando as linhas e validando de novo. Pode levar alguns minutos; não feche nem recarregue esta página.">
+        <div class="form-group">
+            <label for="autorizado-por">Nome de quem autorizou o descarte na clínica:</label>
+            <input type="text" name="autorizado_por" id="autorizado-por" required minlength="3"
+                maxlength="{{ tamanho_maximo_nome }}" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label for="frase-descarte">Digite "{{ frase_descarte }}" para confirmar:</label>
+            <input type="text" name="frase_confirmacao" id="frase-descarte" required autocomplete="off">
+        </div>
+        <p class="text-muted" role="status" data-processando-aviso></p>
+        <button type="submit" class="btn btn-danger">Descartar e validar de novo</button>
+    </form>
+    {% endif %}
+    {% else %}
+    <form method="post" action="/implantacao/pacotes/{{ uuid }}/executar">
+        {% if avisos > 0 %}
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="confirma_avisos" id="confirma-avisos" required>
+                Revisei os avisos acima e desejo prosseguir mesmo assim.
+            </label>
+        </div>
+        {% endif %}
+        {% if exige_confirmacao_reforcada %}
+        <div class="alert alert-warning">
+            Esta instância já tem dados reais cadastrados — verifique se esta não é uma segunda tentativa da
+            mesma migração antes de prosseguir. Para confirmar, digite exatamente a frase abaixo.
+        </div>
+        <div class="form-group">
+            <label for="frase-confirmacao">Digite "EXECUTAR MIGRAÇÃO" para confirmar:</label>
+            <input type="text" name="frase_confirmacao" id="frase-confirmacao" required>
+        </div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">Iniciar Migração</button>
+    </form>
+    {% endif %}
+</div>
+
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/implantacao-processando.js?v={{ _sv }}"></script>
+{% endblock %}

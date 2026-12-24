@@ -1,0 +1,20 @@
+{# Desfecho do formulário de "modelo" (Quill): campo "Conteúdo" (editor Quill +
+   textarea espelho) e a barra de ações. Idêntico em documentos/modelos/form.html
+   e prontuarios/modelos/form.html, exceto o data-contexto-imagem do editor.
+   O caller define antes do include:
+     _cancel_url        -- URL de Cancelar
+     _contexto_imagem   -- valor de data-contexto-imagem, ex.: "documento_modelos"
+   Fecha o <form> e o <div class="card"> abertos por modelo_form_preambulo.html. #}
+        <div class="form-group">
+            <label class="required" for="conteudo">Conteúdo</label>
+            <div id="editor-quill" class="editor-quill-sm" data-contexto-imagem="{{ _contexto_imagem }}" data-imagem-max-bytes="{{ LIMITES_ANEXOS.max_arquivo }}"></div>
+            <textarea id="conteudo" name="conteudo" class="hidden">{{ (modelo.conteudo if modelo else '') | sanitize_html }}</textarea>
+            <p class="error-msg" id="erro-conteudo" role="alert"></p>
+        </div>
+        <div class="form-actions">
+            <a href="{{ _cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" name="acao" value="salvar_sair" class="btn btn-secondary">Salvar e sair</button>
+            <button type="submit" name="acao" value="salvar" class="btn btn-primary">Salvar</button>
+        </div>
+    </form>
+</div>

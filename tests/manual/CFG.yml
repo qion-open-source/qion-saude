@@ -1,0 +1,94 @@
+modulo: CFG
+onda: continuo
+casos:
+  - id: CFG-01
+    titulo: Cartões de Configurações por papel
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/templates/identity/configuracoes.html
+    pre_condicoes:
+      - Um usuário de cada papel.
+    passos:
+      - Abra Configurações e anote os cartões.
+    esperado:
+      - Todos veem Perfil, Dados Profissionais e Certificado Digital.
+      - Só o administrador vê Dados da Empresa, WhatsApp Business, Recuperação de senha por e-mail, Importação de dados e Identidade do sistema.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: CFG-02
+    titulo: Aviso do ambiente e endereço público
+    papeis: [administrador]
+    ambiente: servidor
+    viewport: computador
+    regra:
+      - docs/manual_configuracao.md
+    pre_condicoes:
+      - QUION_SECURE_COOKIES=true e QUION_PUBLIC_BASE_URL preenchido no servidor.
+    passos:
+      - Abra Configurações no servidor.
+    esperado:
+      - O selo diz Produção e mostra a versão instalada.
+      - O cartão URL pública mostra o endereço com https.
+    criticidade: media
+    automatizavel: false
+
+  - id: CFG-03
+    titulo: Certificado digital A1
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/papelaria_documentos.md
+    pre_condicoes:
+      - Um certificado A1 de teste e um arquivo qualquer com a extensão .pfx.
+    passos:
+      - Importe o arquivo qualquer.
+      - Importe o certificado com a senha errada.
+      - Importe com a senha certa.
+      - Revogue o certificado.
+    esperado:
+      - As duas primeiras tentativas são recusadas com mensagem.
+      - O certificado certo mostra o titular e a validade.
+      - Revogado, o documento finalizado deixa de oferecer a assinatura com ICP-Brasil.
+    criticidade: alta
+    automatizavel: false
+
+  - id: CFG-04
+    titulo: Credencial do WhatsApp não aparece
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/whatsapp_config.py
+    pre_condicoes:
+      - WhatsApp configurado com valores de teste.
+    passos:
+      - Abra Configurar credenciais.
+      - Olhe o código da página e procure o token.
+      - Salve sem preencher o token.
+    esperado:
+      - O token não aparece em claro em lugar nenhum.
+      - Salvar com o campo vazio mantém o token que já estava.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: CFG-05
+    titulo: Página Sobre
+    papeis: [sem-login, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/licenciamento.md
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Abra o endereço /sobre.
+      - Abra cada link da página.
+    esperado:
+      - A página abre com e sem login e mostra a versão.
+      - Os textos da licença, dos componentes de terceiros e da marca abrem.
+    criticidade: media
+    automatizavel: true

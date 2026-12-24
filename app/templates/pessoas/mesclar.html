@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Mesclar cadastros{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Mesclar cadastros", subtitulo=pessoa.nome_completo) %}
+    <a href="/pessoas/{{ pessoa.id }}" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+<div class="card">
+    <div class="section-title"><i class="fa-solid fa-user"></i> Cadastro atual</div>
+    <table class="table detalhes-table">
+        <tbody>
+            <tr><td>Nome</td><td>{{ pessoa.nome_completo }}</td></tr>
+            <tr><td>CPF</td><td>{{ pessoa.cpf | fmt_cpf or '—' }}</td></tr>
+            <tr><td>Nascimento</td><td>{{ pessoa.data_nascimento | fmt_data or '—' }}</td></tr>
+            <tr><td>Telefone</td><td>{{ pessoa.telefone | fmt_tel or '—' }}</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card mt-4">
+    <div class="section-title"><i class="fa-solid fa-magnifying-glass"></i> Buscar o outro cadastro</div>
+    <div class="search-bar">
+        <label for="mesclar-busca" class="sr-only">Buscar o outro cadastro</label>
+        <input type="search" id="mesclar-busca" name="q" placeholder="Nome ou CPF..."
+            aria-label="Buscar o outro cadastro"
+            hx-post="/pessoas/{{ pessoa.id }}/mesclar/buscar" hx-params="q"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#mesclar-resultados"
+            hx-indicator="#mesclar-indicador">
+        <span id="mesclar-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#mesclar-busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="mesclar-resultados" aria-live="polite"></div>
+</div>
+
+<div class="card mt-4">
+    <div class="section-title"><i class="fa-solid fa-clone"></i> Possíveis cadastros duplicados</div>
+    {% for c in sugestoes %}
+    <div class="mb-3">
+        <strong class="d-block">{{ c.nome_completo }}</strong>
+        <small class="d-block text-sm text-muted mb-2">
+            {%- if c.data_nascimento %}Nascimento: {{ c.data_nascimento | fmt_data }} · {% endif -%}
+            {%- if c.paciente_id %}paciente · {% endif -%}
+            {%- if c.usuario_papel %}usuário — {{ c.usuario_papel | fmt_status('papel') }} · {% endif -%}
+            {% for m in c.motivos %}{{ ROTULOS_MOTIVO_DUPLICIDADE[m] }}{{ ", " if not loop.last }}{% endfor -%}
+        </small>
+        <a href="/pessoas/{{ pessoa.id }}/mesclar/{{ c.id }}" class="btn btn-ghost btn-sm">Comparar</a>
+    </div>
+    {% else %}
+    <div class="empty-state empty-state-compact">Nenhuma sugestão. Use a busca acima.</div>
+    {% endfor %}
+</div>
+{% endblock %}

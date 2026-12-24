@@ -1,0 +1,39 @@
+{# Corpo do modal "Salvar contato" (item 3.18), dentro de #modal-nova-mensagem-corpo.
+   Variáveis: numero (como veio da Meta), nome (sugestão do perfil do WhatsApp), erro. #}
+<div class="flex items-center justify-between mb-4">
+    <strong class="text-md">Salvar contato</strong>
+    <button type="button" class="btn btn-ghost btn-sm" data-modal-close="modal-nova-mensagem" aria-label="Fechar">✕</button>
+</div>
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+{# Fora do <form> para não herdar o hx-target e o hx-include dele. #}
+<div id="aviso-duplicidade" hx-post="/pessoas/possiveis-duplicadas?contexto=contato" hx-params="nome,numero"
+     hx-trigger="load, change from:#contato-nome"
+     hx-include="#contato-nome, #form-salvar-contato [name='numero']" hx-target="this"></div>
+
+<form id="form-salvar-contato" hx-post="/mensageria/chat/salvar-contato" hx-target="#chat-painel" hx-include="[name='page_size']" hx-indicator="#ind-salvar-contato" hx-disabled-elt="find button[type='submit']">
+    <input type="hidden" name="numero" value="{{ numero }}">
+
+    <div class="form-group">
+        <label class="required" for="contato-nome">Nome</label>
+        <input type="text" id="contato-nome" name="nome" class="input-uppercase"
+               value="{{ nome }}" autocomplete="off" required>
+        <small class="text-muted text-sm">Vem do perfil do WhatsApp, escolhido pela pessoa. Confira antes de salvar.</small>
+    </div>
+
+    <div class="form-group">
+        <label for="contato-telefone">Telefone</label>
+        <input type="text" id="contato-telefone" value="{{ numero | fmt_tel }}" disabled>
+    </div>
+
+    <p class="text-muted text-sm">Depois de salvar, registre o consentimento e envie a mensagem em “Nova mensagem”.</p>
+
+    <div class="form-actions mt-4">
+        <span id="ind-salvar-contato" class="htmx-indicator text-xs text-muted">Salvando…</span>
+        <button type="button" class="btn btn-ghost" data-modal-close="modal-nova-mensagem">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar contato</button>
+    </div>
+</form>

@@ -1,0 +1,60 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% if pacientes %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>Nascimento</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pacientes %}
+            <tr id="pac-row-{{ p.id }}">
+                <td class="text-nowrap">
+                    <strong>{{ p.nome_completo or '—' }}</strong>
+                    <small class="d-block text-muted text-sm">{{ p.cpf | fmt_cpf or 'Sem CPF' }}</small>
+                </td>
+                <td>
+                    <span class="text-nowrap">{{ p.telefone | fmt_tel or '—' }}</span>
+                    {{ ui.aviso_numero_compartilhado(p.outras_pessoas_numero, compacto=true) }}
+                </td>
+                <td>{{ p.data_nascimento | fmt_data or '—' }}</td>
+                <td>
+                    {% if p.ativo %}
+                    <span class="badge badge-success">Ativo</span>
+                    {% else %}
+                    <span class="badge badge-muted">Inativo</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="table-actions">
+                        <a href="/pacientes/{{ p.id }}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}" class="btn btn-ghost btn-sm">Ver</a>
+                        <a href="/pacientes/{{ p.id }}/editar?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}" class="btn btn-ghost btn-sm">Editar</a>
+                        {% if p.telefone %}
+                        <button class="btn btn-ghost btn-sm"
+                                hx-get="/pessoas/{{ p.pessoa_id }}/optin-widget"
+                                hx-target="#modal-optin-corpo"
+                                hx-swap="innerHTML">
+                            WhatsApp
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/pacientes/buscar" %}
+{% set _pag_target = "#tabela-pacientes" %}
+{% set _pag_include = "#busca" %}
+{% set _pag_base_url = "/pacientes/" %}
+{% set _pag_q = q | default('') %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum paciente encontrado.</div>
+{% endif %}

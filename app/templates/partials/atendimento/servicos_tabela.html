@@ -1,0 +1,38 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% call ui.tabela_ou_vazio(servicos, "Nenhum serviço vinculado.", "table-empilhada") %}
+        <thead>
+            <tr>
+                <th>Serviço</th>
+                <th class="w-90">Quantidade</th>
+                <th class="w-110 text-right">Valor unit.</th>
+                <th class="w-120"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sv in servicos %}
+            <tr>
+                <td>{{ sv.codigo }} — {{ sv.descricao }}</td>
+                <td data-rotulo="Qtd.">{{ sv.quantidade }}</td>
+                <td class="text-right" data-rotulo="Valor unit.">R$ {{ sv.valor_unitario | fmt_brl }}</td>
+                <td>
+                    <div class="table-actions">
+                        {% if sc.pode_editar %}
+                        <button class="btn btn-ghost btn-sm"
+                                hx-get="/atendimento/{{ agendamento_id }}/servicos/{{ sv.id }}/editar"
+                                hx-target="#modal-servico-corpo"
+                                hx-swap="innerHTML">
+                            Editar
+                        </button>
+                        {% endif %}
+                        {% if sc.pode_remover %}
+                        <button class="btn btn-danger btn-sm"
+                                data-acao="confirmarRemoverServico" data-acao-args='{{ [sv.id | int, sv.descricao] | tojson }}'>
+                            Remover
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+{% endcall %}

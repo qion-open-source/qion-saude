@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sem conexão</title>
+    <link rel="icon" type="image/png" href="/static/img/marca/favicon.png">
+    <link rel="stylesheet" href="/static/css/tokens.css">
+    <link rel="stylesheet" href="/static/css/components.css">
+    <link rel="stylesheet" href="/static/css/layout.css">
+    <link rel="stylesheet" href="/static/css/utilities.css">
+    <link rel="stylesheet" href="/static/css/tables.css">
+    <link rel="stylesheet" href="/static/css/offline.css">
+</head>
+<body>
+<header class="offline-header">
+    <span class="logo"><img src="/static/img/marca/icone.png" alt="" width="28" height="28"></span>
+    <span class="badge badge-warning">Offline</span>
+</header>
+<main class="offline-main">
+    <div class="card mb-4">
+        <h2 class="offline-section-title">Agenda de hoje</h2>
+        <div id="agenda-container"><p class="text-muted text-sm">Carregando dados em cache…</p></div>
+    </div>
+    <div class="card">
+        <h2 class="offline-section-title">Pacientes</h2>
+        <div id="pacientes-container"><p class="text-muted text-sm">Carregando dados em cache…</p></div>
+    </div>
+    <p class="text-muted text-sm text-right mt-4" id="sync-info"></p>
+</main>
+
+<script src="/static/js/qion.js"></script>
+<script src="/static/js/modules/constants.js"></script>
+<script src="/static/js/modules/format.js"></script>
+<script src="/static/js/offline-cache.js"></script>
+<script src="/static/js/pages/offline.js"></script>
+</body>
+</html>

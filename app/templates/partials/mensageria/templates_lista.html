@@ -1,0 +1,25 @@
+{% if templates %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Idioma</th>
+                <th>Categoria</th>
+                <th>Status</th>
+                <th>Variáveis</th>
+                <th>Finalidade</th>
+                <th>Sincronizado em</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in templates %}
+            {% include "partials/mensageria/template_linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Nenhum modelo sincronizado. Clique em Sincronizar para importar os modelos do Meta Business Manager.</p>
+{% endif %}

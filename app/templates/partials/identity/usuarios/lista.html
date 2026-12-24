@@ -1,0 +1,22 @@
+{% if usuarios %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Situação</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for u in usuarios %}
+            {% include "partials/identity/usuarios/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/identity/usuarios/buscar" %}
+{% set _pag_target = "#tabela-usuario" %}
+{% set _pag_include = "#busca" %}
+{% set _pag_base_url = "/identity/usuarios/" %}
+{% set _pag_q = q | default('') %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum usuário encontrado.</div>
+{% endif %}

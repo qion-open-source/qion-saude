@@ -1,0 +1,22 @@
+/* Estilos específicos das páginas de mensageria — classes .status-* também
+   usadas pelo badge de mensagem do chat (ui.status_badge), por isso carregado
+   globalmente em base.html; extra_head redundante em fila/opt-in é inofensivo. */
+
+/* ── Status da fila ──────────────────────────────────────────────────────── */
+.status-pendente    { background: var(--color-fila-pendente-bg);    color: var(--color-fila-pendente); }
+.status-processando { background: var(--color-fila-processando-bg); color: var(--color-fila-processando); }
+.status-enviado     { background: var(--color-fila-enviado-bg);     color: var(--color-fila-enviado); }
+.status-falhou      { background: var(--color-fila-falhou-bg);      color: var(--color-fila-falhou); }
+/* Sobrescreve a cor de cancelado dos agendamentos para mensagens canceladas */
+.status-cancelado   { background: var(--color-fila-cancelado-bg);   color: var(--color-fila-cancelado); }
+.status-entregue    { background: var(--color-fila-entregue-bg);    color: var(--color-fila-entregue); }
+.status-lido        { background: var(--color-fila-lido-bg);        color: var(--color-fila-lido); }
+
+/* ── Situação opt-in ─────────────────────────────────────────────────────── */
+.situacao-ativo    { background: var(--color-optin-ativo-bg);    color: var(--color-optin-ativo); }
+.situacao-revogado { background: var(--color-optin-revogado-bg); color: var(--color-optin-revogado); }
+
+/* ── Detalhe de mensagem ──────────────────────────────────────────────────── */
+.detalhe-grid  { display: grid; grid-template-columns: 160px 1fr; gap: var(--space-2) var(--space-4); }
+.detalhe-label { color: var(--color-muted); font-size: var(--text-label); }
+.detalhe-value { font-size: var(--text-base); }

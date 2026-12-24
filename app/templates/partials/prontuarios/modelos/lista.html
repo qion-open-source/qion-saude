@@ -1,0 +1,26 @@
+{% if modelos %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Título</th><th>Descrição</th><th>Situação</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for m in modelos %}
+            {% include "partials/prontuarios/modelos/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/prontuarios/modelos/buscar-lista" %}
+{% set _pag_target = "#tabela-modelos" %}
+{% set _pag_include = "#busca" %}
+{% set _pag_base_url = "/prontuarios/modelos/" %}
+{% set _pag_q = q | default('') %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum modelo encontrado.</div>
+{% endif %}
+{% if request.headers.get("HX-Request") %}
+{% import "partials/_macros/ui.html" as ui %}
+{{ ui.link_novo("link-novo-modelo", "/prontuarios/modelos/novo", "+ Novo modelo", paginacao, oob=true, q=q) }}
+{% endif %}

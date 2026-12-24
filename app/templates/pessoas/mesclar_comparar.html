@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Mesclar cadastros{% endblock %}
+
+{% macro valor(p, campo) -%}
+{%- if campo == 'cpf' -%}{{ p.cpf | fmt_cpf or '—' }}
+{%- elif campo == 'data_nascimento' -%}{{ p.data_nascimento | fmt_data or '—' }}
+{%- elif campo == 'sexo' -%}{{ {'M':'Masculino','F':'Feminino','X':'Outro'}.get(p.sexo, '—') }}
+{%- elif campo == 'telefone' -%}{{ p.telefone | fmt_tel or '—' }}
+{%- elif campo == 'logomarca_foto' -%}{{ 'Com imagem' if p.logomarca_foto else '—' }}
+{%- elif campo == 'endereco' -%}
+{{ [p.logradouro, p.numero, p.complemento, p.bairro, p.cidade, p.estado, p.cep] | select | join(', ') or '—' }}
+{%- else -%}{{ p[campo] or '—' }}
+{%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+{% call ui.page_header("Mesclar cadastros") %}
+    <a href="{{ voltar_url or ('/pessoas/' ~ mantida.id ~ '/mesclar') }}" class="btn btn-ghost">← Voltar</a>
+    <a href="/pessoas/{{ absorvida.id }}/mesclar/{{ mantida.id }}{{ ('?' ~ ret_qs) if ret_qs }}" class="btn btn-ghost">Trocar qual fica</a>
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+{% if bloqueios and bloqueios | join(' ') != erro %}
+<div class="alert alert-error">{% for b in bloqueios %}<span class="d-block">{{ b }}</span>{% endfor %}</div>
+{% endif %}
+
+<form method="post" action="/pessoas/{{ mantida.id }}/mesclar/{{ absorvida.id }}">
+    <input type="hidden" name="ret_page" value="{{ ret_page }}">
+    <input type="hidden" name="ret_q" value="{{ ret_q }}">
+    <input type="hidden" name="ret_page_size" value="{{ ret_page_size }}">
+    <div class="card">
+        <div class="table-wrapper">
+            <table class="table table-empilhada">
+                <thead>
+                    <tr>
+                        <th>Campo</th>
+                        <th>Fica</th>
+                        <th>Sai</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set _escolhiveis = [('nome_completo', 'Nome'), ('data_nascimento', 'Data de nascimento'),
+                                           ('sexo', 'Sexo'), ('email', 'E-mail'), ('telefone', 'Telefone'),
+                                           ('endereco', 'Endereço')] %}
+                    {% for campo, rotulo in _escolhiveis %}
+                    <tr>
+                        <td>{{ rotulo }}</td>
+                        {% for lado, p, titulo in [('mantida', mantida, 'Fica:'), ('absorvida', absorvida, 'Sai:')] %}
+                        <td data-rotulo="{{ titulo }}">
+                            {% if bloqueios %}
+                            {{ valor(p, campo) }}
+                            {% else %}
+                            <div class="radio-group-col">
+                                <label class="radio-label">
+                                    <input type="radio" name="escolha_{{ campo }}" value="{{ lado }}"
+                                        {% if marcados[campo] == lado %}checked{% endif %}>
+                                    <span>{{ valor(p, campo) }}</span>
+                                </label>
+                            </div>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                    {% set _sem_escolha = [('cpf', 'CPF'), ('idioma', 'Idioma'), ('logomarca_foto', 'Foto ou logomarca')] %}
+                    {% for campo, rotulo in _sem_escolha %}
+                    <tr>
+                        <td>{{ rotulo }}
+                            {% if not bloqueios %}
+                            <small class="d-block text-sm text-muted">Resultado:
+                                {{ valor(mantida if marcados[campo] == 'mantida' else absorvida, campo) }}</small>
+                            {% endif %}
+                        </td>
+                        <td data-rotulo="Fica:">{{ valor(mantida, campo) }}</td>
+                        <td data-rotulo="Sai:">{{ valor(absorvida, campo) }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td>Vínculos</td>
+                        {% for p, titulo in [(mantida, 'Fica:'), (absorvida, 'Sai:')] %}
+                        <td data-rotulo="{{ titulo }}">
+                            {%- if p.eh_paciente %}paciente{% endif -%}
+                            {%- if p.eh_paciente and p.usuario_papel %} · {% endif -%}
+                            {%- if p.usuario_papel %}usuário — {{ p.usuario_papel | fmt_status('papel') }}{% endif -%}
+                            {%- if not p.eh_paciente and not p.usuario_papel %}—{% endif -%}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if not bloqueios %}
+    <div class="card mt-4">
+        <div class="section-title"><i class="fa-solid fa-right-left"></i> Passam para o cadastro que fica</div>
+        {% if resumo %}
+        <p class="mb-3">
+            {% for item in resumo %}<span class="d-block">{{ item }}</span>{% endfor %}
+        </p>
+        {% else %}
+        <p class="text-muted mb-3">Nenhum vínculo muda de dono.</p>
+        {% endif %}
+        <div class="alert alert-warning">
+            O cadastro que sai fica inativo, marcado como mesclado. A mesclagem não se desfaz pela tela.
+        </div>
+        <div class="checkbox-group">
+            <input type="checkbox" id="confirmar" name="confirmar" value="1" required>
+            <label for="confirmar">Conferi os dois cadastros e quero mesclar.</label>
+        </div>
+        <div class="form-actions">
+            <a href="{{ voltar_url or ('/pessoas/' ~ mantida.id) }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Mesclar</button>
+        </div>
+    </div>
+    {% endif %}
+</form>
+{% endblock %}

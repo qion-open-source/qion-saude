@@ -1,0 +1,37 @@
+{% from "partials/_macros/ui.html" import ativo_badge %}
+<tr id="cal-row-{{ e.id }}">
+    <td>
+        {% if e.tipo == 'FIXO' %}
+        <span class="badge badge-info">Fixo</span>
+        {% elif e.tipo == 'MOVEL' %}
+        <span class="badge badge-warning">Móvel</span>
+        {% else %}
+        <span class="badge badge-muted">Pontual</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if e.tipo == 'FIXO' %}
+        Anual: {{ e.padrao }}
+        {% elif e.tipo == 'MOVEL' %}
+        {{ e.padrao }}
+        {% else %}
+        {{ e.data_programada | fmt_data }}
+        {% endif %}
+    </td>
+    <td>{{ e.titulo }}</td>
+    <td>{{ ativo_badge(e.ativo) }}</td>
+    <td>
+        <div class="table-actions">
+            <a href="/calendario/{{ e.id }}/editar{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Editar</a>
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/calendario/{{ e.id }}/{{ 'desativar' if e.ativo else 'ativar' }}"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-cal-toggle-{{ e.id }}">
+                {{ 'Desativar' if e.ativo else 'Ativar' }}
+            </button>
+            <span id="ind-cal-toggle-{{ e.id }}" class="htmx-indicator text-xs text-muted">{{ 'Desativando…' if e.ativo else 'Ativando…' }}</span>
+        </div>
+    </td>
+</tr>

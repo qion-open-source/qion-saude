@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{% if transacao %}Editar Lançamento{% else %}{{ 'Nova Receita' if tipo == 'receita' else 'Nova Despesa' }}{% endif %}{% endblock %}
+
+{% block content %}
+{% set _titulo = "Editar Lançamento" if transacao else ("Nova Receita" if tipo == "receita" else "Nova Despesa") %}
+{% call ui.page_header(_titulo) %}
+    <a href="{{ cancel_url }}" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+{% if cobranca_em_aberto %}
+<div class="alert alert-warning">Este lançamento tem uma cobrança em aberto no Asaas: o valor e o vencimento só mudam depois de "Limpar cobrança", na tela do lançamento.</div>
+{% endif %}
+
+<div class="card">
+    <form method="post" action="{{ action_url }}">
+        <input type="hidden" name="tipo" value="{{ tipo }}">
+        <input type="hidden" name="ret_page" value="{{ ret_page | default(0) }}">
+        <input type="hidden" name="ret_q" value="{{ ret_q | default('') }}">
+        <input type="hidden" name="ret_tipo" value="{{ ret_tipo | default('') }}">
+        <input type="hidden" name="ret_status" value="{{ ret_status | default('') }}">
+        <input type="hidden" name="ret_categoria_id" value="{{ ret_categoria_id | default('') }}">
+        <input type="hidden" name="ret_data_inicio" value="{{ ret_data_inicio | default('') }}">
+        <input type="hidden" name="ret_data_fim" value="{{ ret_data_fim | default('') }}">
+        <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+        <div class="form-row">
+            <div class="form-group relative">
+                <label class="required" for="categoria_id-busca">Categoria</label>
+                <div class="field-clear-wrap">
+                    <input type="text" id="categoria_id-busca" data-escolha-id="#categoria_id" autocomplete="off"
+                        placeholder="Digite para buscar (mín. 2 letras)"
+                        value="{{ categoria_nome_inicial | default('') }}"
+                        hx-get="/financeiro/categorias/buscar-filtro"
+                        hx-trigger="input changed delay:300ms"
+                        hx-target="#categoria_id-resultados"
+                        hx-include="closest form"
+                        name="q">
+                    <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                            data-clear="#categoria_id-busca, #categoria_id" aria-label="Limpar categoria">
+                        <i class="fa-solid fa-eraser"></i>
+                    </button>
+                </div>
+                <input type="hidden" name="categoria_id" id="categoria_id" required
+                    value="{{ categoria_id_inicial if dados else (transacao.categoria_id if transacao else '') }}">
+                <div id="categoria_id-resultados" class="dropdown-results"></div>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label class="required" for="valor">Valor (R$)</label>
+                <input type="number" id="valor" name="valor" step="0.01" min="0.01"
+                    value="{{ ('%.2f'|format(dados.valor) if dados.valor is number else '') if dados else ('%.2f'|format(transacao.valor) if transacao else '') }}" required>
+                <span class="error-msg"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="required" for="descricao">Descrição</label>
+            <input type="text" id="descricao" name="descricao"
+                value="{{ dados.descricao if dados else (transacao.descricao if transacao else '') }}" required>
+            <span class="error-msg"></span>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="data_vencimento">Vencimento</label>
+                <input type="date" id="data_vencimento" name="data_vencimento"
+                    value="{{ dados.data_vencimento if dados else (transacao.data_vencimento if transacao else '') }}" required>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label for="forma_pagamento">Forma de pagamento</label>
+                {% set _forma_atual = dados.forma_pagamento if dados else (transacao.forma_pagamento if transacao else '') %}
+                {# fonte: _FORMAS_VALIDAS em app/services/financeiro.py -- enum fixo, não é consulta ao banco #}
+                <select id="forma_pagamento" name="forma_pagamento">
+                    <option value="">Não definida</option>
+                    {% for val, label in [('dinheiro','Dinheiro'), ('pix','PIX'), ('boleto','Boleto'), ('debito','Débito'), ('credito','Crédito'), ('convenio','Convênio'), ('outros','Outros')] %}
+                    <option value="{{ val }}" {% if _forma_atual == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a href="{{ cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

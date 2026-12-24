@@ -1,0 +1,90 @@
+{% import "partials/_macros/ui.html" as ui -%}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ nome_sistema() }} - Aceitar Convite</title>
+    <link rel="icon" type="image/png" href="/static/img/marca/favicon.png?v={{ marca_v() }}">
+    <link rel="stylesheet" href="/static/css/tokens.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/components.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/forms.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/utilities.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/auth.css?v={{ _sv }}">
+    <script src="/static/js/qion.js?v={{ _sv }}"></script>
+    <script src="/static/js/modules/validation.js?v={{ _sv }}"></script>
+</head>
+<body class="auth-tall">
+<div class="setup-box">
+    <img src="/static/img/marca/logo.png?v={{ marca_v() }}" alt="{{ nome_sistema() }}" class="auth-logo-img" width="116" height="40">
+    <div class="setup-title">Aceitar Convite</div>
+    {% if convite %}
+    <div class="setup-sub">Complete seu cadastro como {{ convite.papel | fmt_status('papel') | lower }} para acessar o sistema.</div>
+    {% if convite.pessoa_id %}
+    <div class="setup-sub">Seu acesso será ligado ao cadastro que a clínica já tem.</div>
+    {% endif %}
+    {% endif %}
+
+    {% if erro %}
+    <div class="alert">{{ erro }}</div>
+    {% endif %}
+
+    {% if convite %}
+    <form method="post" action="/identity/aceitar-convite/{{ token }}" data-validate="false">
+
+        <div class="section-label">Dados Pessoais</div>
+
+        <div class="form-group">
+            <label for="email">E-mail do convite</label>
+            <input type="email" id="email" value="{{ convite.email }}" disabled autocomplete="email">
+        </div>
+        <div class="form-group">
+            <label for="nome_completo">Nome completo</label>
+            <input type="text" id="nome_completo" name="nome_completo"
+                   value="{{ form.nome_completo if form else '' }}" required autofocus autocomplete="name">
+        </div>
+        <div class="form-group">
+            <label for="cpf">CPF</label>
+            <input type="text" id="cpf" name="cpf" data-validate="cpf"
+                   value="{{ form.cpf if form else '' }}"
+                   placeholder="000.000.000-00" required autocomplete="off">
+            <span class="hint-error" id="cpf-err"></span>
+        </div>
+        <div class="form-group">
+            <label for="telefone">Telefone (WhatsApp)</label>
+            <input type="tel" id="telefone" name="telefone" data-validate="telefone"
+                   value="{{ form.telefone if form else '' }}"
+                   placeholder="(00) 00000-0000" required autocomplete="tel">
+            <span class="hint-error" id="tel-err"></span>
+        </div>
+
+        <div class="section-label">Acesso ao Sistema</div>
+
+        <div class="form-group">
+            <label for="senha">Senha</label>
+            <div class="campo-senha">
+                <input type="password" id="senha" name="senha" required minlength="8" autocomplete="new-password">
+                {{ ui.botao_mostrar_senha("senha") }}
+            </div>
+            <div class="hint">Mínimo 8 caracteres.</div>
+        </div>
+        <div class="form-group">
+            <label for="senha_confirm">Confirmar senha</label>
+            <div class="campo-senha">
+                <input type="password" id="senha_confirm" name="senha_confirm" required minlength="8" autocomplete="new-password">
+                {{ ui.botao_mostrar_senha("senha_confirm") }}
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Criar conta e entrar</button>
+    </form>
+    {% else %}
+    <div class="mt-4">
+        <a href="/identity/login" class="btn btn-ghost btn-block">Ir para o login</a>
+    </div>
+    {% endif %}
+</div>
+<script src="/static/js/pages/identity-aceitar-convite.js?v={{ _sv }}"></script>
+<script src="/static/js/modules/mostrar-senha.js?v={{ _sv }}"></script>
+</body>
+</html>

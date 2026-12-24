@@ -1,0 +1,27 @@
+{% from "partials/_macros/ui.html" import ativo_badge %}
+<tr id="operadora-row-{{ o.id }}">
+    <td>{{ o.nome }}</td>
+    <td>{{ ativo_badge(o.ativo) }}</td>
+    <td>
+        <div class="table-actions">
+            <a href="/financeiro/operadoras/{{ o.id }}/editar{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Editar</a>
+            {% if o.ativo %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/financeiro/operadoras/{{ o.id }}/desativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-operadora-toggle-{{ o.id }}">Desativar</button>
+            <span id="ind-operadora-toggle-{{ o.id }}" class="htmx-indicator text-xs text-muted">Desativando…</span>
+            {% else %}
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/financeiro/operadoras/{{ o.id }}/ativar"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-operadora-toggle-{{ o.id }}">Ativar</button>
+            <span id="ind-operadora-toggle-{{ o.id }}" class="htmx-indicator text-xs text-muted">Ativando…</span>
+            {% endif %}
+        </div>
+    </td>
+</tr>

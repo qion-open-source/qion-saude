@@ -1,0 +1,49 @@
+{% if paginacao is defined and paginacao.total > 0 %}
+{% set _inicio = paginacao.offset + 1 %}
+{% set _fim = paginacao.offset + paginacao.por_pagina if paginacao.offset + paginacao.por_pagina <= paginacao.total else paginacao.total %}
+{% set _push = _pag_base_url is defined %}
+{% if _push %}
+{% set _qs = ("&q=" ~ (_pag_q | urlencode)) if (_pag_q is defined and _pag_q) else "" %}
+{% set _qs = _qs ~ (_pag_extra_qs | default("")) %}
+{% set _qs = _qs ~ "&page_size=" ~ paginacao.por_pagina %}
+{% endif %}
+{% set _pag_tamanho_id = "pag-tamanho-" ~ (_pag_target | replace('#','')) %}
+<div class="paginacao">
+    <div class="pag-tamanho-wrap">
+        <label for="{{ _pag_tamanho_id }}" class="sr-only">Itens por página</label>
+        <select id="{{ _pag_tamanho_id }}" name="page_size" class="pag-tamanho" aria-label="Itens por página"
+            data-primeiro-visivel="{{ _inicio }}"
+            hx-get="{{ _pag_url }}" hx-target="{{ _pag_target }}" hx-include="{{ _pag_include }}"
+            hx-trigger="change">
+            {% for opcao in PAGE_SIZE_OPCOES %}
+            <option value="{{ opcao }}" {% if paginacao.por_pagina == opcao %}selected{% endif %}>{{ opcao }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <span class="pag-info">
+        Mostrando {{ _inicio }}–{{ _fim }} de {{ paginacao.total }}
+        {% if paginacao.total == 1 %}registro{% else %}registros{% endif %}
+    </span>
+    <div class="pag-nav">
+        <button class="btn-pag" title="Primeira página" aria-label="Primeira página"
+            hx-get="{{ _pag_url }}"
+            hx-target="{{ _pag_target }}"
+            hx-include="{{ _pag_include }}"
+            hx-vals='{"page": 1, "page_size": {{ paginacao.por_pagina }}}'
+            {% if _push %}hx-push-url="{{ _pag_base_url }}?page=1{{ _qs }}"{% endif %}
+            {% if paginacao.pagina <= 1 %}disabled aria-disabled="true"{% endif %}>
+            <i class="fa-solid fa-angles-left"></i>
+        </button>
+    {% include "partials/paginacao_prev_next.html" %}
+        <button class="btn-pag" title="Última página" aria-label="Última página"
+            hx-get="{{ _pag_url }}"
+            hx-target="{{ _pag_target }}"
+            hx-include="{{ _pag_include }}"
+            hx-vals='{"page": {{ paginacao.total_paginas }}, "page_size": {{ paginacao.por_pagina }}}'
+            {% if _push %}hx-push-url="{{ _pag_base_url }}?page={{ paginacao.total_paginas }}{{ _qs }}"{% endif %}
+            {% if paginacao.pagina >= paginacao.total_paginas %}disabled aria-disabled="true"{% endif %}>
+            <i class="fa-solid fa-angles-right"></i>
+        </button>
+    </div>
+</div>
+{% endif %}

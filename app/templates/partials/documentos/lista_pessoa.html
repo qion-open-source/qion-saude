@@ -1,0 +1,40 @@
+{% if documentos %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Status</th>
+                <th>Data</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in documentos %}
+            <tr id="doc-row-{{ d.id }}">
+                {% set _rp = paginacao.pagina if paginacao is defined else 1 %}
+                {% set _rps = paginacao.por_pagina if paginacao is defined else 5 %}
+                {% set _qs_extra %}&ret_pessoa_id={{ pessoa_id }}{% if ret_source | default('') %}&ret_source={{ ret_source }}&ret_id={{ ret_id }}{% endif %}{% endset %}
+                {% include "partials/documentos/lista_celulas_comuns.html" %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/documentos/pessoa/" ~ pessoa_id ~ "/buscar" %}
+{% set _pag_target = "#tabela-documentos-pessoa" %}
+{% set _pag_include = "#form-filtros-documentos-pessoa" %}
+{% set _pag_base_url = "/documentos/pessoa/" ~ pessoa_id %}
+{% set _pag_q = q | default('') %}
+{% set _pag_extra_pairs = [] %}
+{% for s in status_selecionados | default([]) %}{% set _ = _pag_extra_pairs.append(("status", s)) %}{% endfor %}
+{% if data_inicio %}{% set _ = _pag_extra_pairs.append(("data_inicio", data_inicio)) %}{% endif %}
+{% if data_fim %}{% set _ = _pag_extra_pairs.append(("data_fim", data_fim)) %}{% endif %}
+{% if status_tocado %}{% set _ = _pag_extra_pairs.append(("status_tocado", "1")) %}{% endif %}
+{% if ret_source | default('') %}{% set _ = _pag_extra_pairs.append(("ret_source", ret_source)) %}{% set _ = _pag_extra_pairs.append(("ret_id", ret_id)) %}{% endif %}
+{% set _pag_extra_qs = ("&" ~ (_pag_extra_pairs | urlencode)) if _pag_extra_pairs else "" %}
+{% include "partials/paginacao.html" %}
+
+{% else %}
+<div class="empty-state">Nenhum documento encontrado.</div>
+{% endif %}

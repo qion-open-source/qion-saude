@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo }} — {{ nome_sistema() }}</title>
+    <link rel="icon" type="image/png" href="/static/img/marca/favicon.png?v={{ marca_v() }}">
+    <link rel="stylesheet" href="/static/css/tokens.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/components.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/utilities.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/auth.css?v={{ _sv }}">
+</head>
+<body>
+<div class="box">
+    <img src="/static/img/marca/logo.png?v={{ marca_v() }}" alt="{{ nome_sistema() }}" class="auth-logo-img" width="116" height="40">
+    <div class="sub">{{ titulo }}</div>
+    <div class="alert" role="alert">{{ mensagem }}</div>
+    <a href="{{ voltar_url }}" class="btn btn-primary btn-block">← Voltar</a>
+    <div class="back">
+        <a href="/">Ir para a página inicial</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre — {{ nome_sistema() }}</title>
+    <link rel="icon" type="image/png" href="/static/img/marca/favicon.png?v={{ marca_v() }}">
+    <link rel="stylesheet" href="/static/css/tokens.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/components.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/layout.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/utilities.css?v={{ _sv }}">
+</head>
+<body>
+{% import "partials/_macros/ui.html" as ui %}
+<div class="page-standalone">
+{% call ui.page_header("Sobre") %}
+    <a href="/" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+<div class="card mb-4">
+    <div class="meta-row">
+        <span>Sistema: <strong class="text-default">{{ nome_sistema() }}</strong></span>
+        <span>Versão: <strong class="text-default">{{ versao }}</strong></span>
+        <span>Suporte: <strong class="text-default">{{ nome_suporte }}</strong></span>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <p class="mb-4">Este sistema é software livre, distribuído sob a GNU Affero General Public License, versão 3
+        ou posterior. Quem o usa pela rede pode obter o código-fonte em:</p>
+    <p><a href="{{ codigo_fonte_url }}" rel="noopener">{{ codigo_fonte_url }}</a></p>
+</div>
+
+{% if aviso %}
+<div class="card mb-4">
+    <pre class="whitespace-pre font-mono text-sm">{{ aviso }}</pre>
+</div>
+{% endif %}
+
+<div class="card">
+    <a href="/sobre/licenca">Texto da licença</a>
+    · <a href="/sobre/terceiros">Componentes de terceiros</a>
+    · <a href="/sobre/marca">Uso da marca</a>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<div id="optin-widget-{{ pessoa_id }}">
+
+    {# ── Cabeçalho ─────────────────────────────────────────────────────────── #}
+    <div class="flex items-center justify-between mb-4">
+        <strong class="text-md">Consentimento do WhatsApp</strong>
+        {% if not inline %}
+        <button type="button" class="btn btn-ghost btn-sm"
+                data-modal-close="modal-optin">✕</button>
+        {% endif %}
+    </div>
+
+    {# ── Corpo ─────────────────────────────────────────────────────────────── #}
+    {% if not telefone %}
+    <p class="text-muted text-base mb-5">
+        Cadastre um telefone para gerenciar o consentimento.
+    </p>
+    {% else %}
+    {% if nome %}
+    <div class="mb-2 text-md">
+        <strong>{{ nome }}</strong>
+    </div>
+    {% endif %}
+    <div class="flex items-center gap-2 flex-wrap mb-2">
+        <span class="text-muted">Telefone:</span>
+        <span class="text-base">{{ telefone | fmt_tel }}</span>
+        {% if optin_status and optin_status.optin == 1 %}
+        <span class="badge badge-success">Consentimento ativo</span>
+        {% elif optin_status and optin_status.optin == 0 %}
+        <span class="badge badge-warning">Revogado</span>
+        {% else %}
+        <span class="badge badge-muted">Sem registro</span>
+        {% endif %}
+    </div>
+    {% if optin_status and optin_status.optin == 1 %}
+    <div class="text-xs text-muted mt-1">
+        Concedido em {{ optin_status.data_consentimento | utc_local | fmt_data }}
+        {% if optin_status.origem == 'sistema' %}
+        · <em>Registrado pelo sistema — confirme que o consentimento foi coletado previamente do titular.</em>
+        {% endif %}
+    </div>
+    {% elif optin_status and optin_status.optin == 0 %}
+    <div class="text-xs text-muted mt-1">
+        Revogado em {{ optin_status.data_revogacao | utc_local | fmt_data }}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {# ── Rodapé ────────────────────────────────────────────────────────────── #}
+    {# Sem elemento form: o widget também entra dentro de form#form-msg (item 3.14 do painel WhatsApp). #}
+    <div class="flex justify-end items-center gap-2 section-divider">
+        {% if telefone %}
+            {% set _optin_vals = {"numero": telefone, "nome": nome or "", "inline": "1" if inline else "0"} %}
+            {% if optin_status and optin_status.optin == 1 %}
+            {% if not inline %}
+            <button type="button" class="btn btn-ghost"
+                    data-modal-close="modal-optin">Fechar</button>
+            {% endif %}
+            <button type="button" class="btn btn-danger"
+                    hx-post="/pessoas/{{ pessoa_id }}/optout"
+                    hx-vals='{{ _optin_vals | tojson }}'
+                    hx-params="numero,nome,inline"
+                    hx-target="#optin-widget-{{ pessoa_id }}"
+                    hx-swap="outerHTML"
+                    hx-indicator="#ind-optout-{{ pessoa_id }}"
+                    hx-disabled-elt="this">Revogar</button>
+            <span id="ind-optout-{{ pessoa_id }}" class="htmx-indicator text-xs text-muted">Revogando…</span>
+            {% else %}
+            {% if not inline %}
+            <button type="button" class="btn btn-ghost"
+                    data-modal-close="modal-optin">Fechar</button>
+            {% endif %}
+            <button type="button" class="btn btn-success"
+                    hx-post="/pessoas/{{ pessoa_id }}/optin"
+                    hx-vals='{{ _optin_vals | tojson }}'
+                    hx-params="numero,nome,inline"
+                    hx-target="#optin-widget-{{ pessoa_id }}"
+                    hx-swap="outerHTML"
+                    hx-indicator="#ind-optin-{{ pessoa_id }}"
+                    hx-disabled-elt="this">Conceder</button>
+            <span id="ind-optin-{{ pessoa_id }}" class="htmx-indicator text-xs text-muted">Salvando…</span>
+            {% endif %}
+        {% else %}
+        {% if not inline %}
+        <button type="button" class="btn btn-ghost"
+                data-modal-close="modal-optin">Fechar</button>
+        {% endif %}
+        {% endif %}
+    </div>
+
+</div>

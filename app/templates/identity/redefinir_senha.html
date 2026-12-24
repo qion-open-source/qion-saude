@@ -1,0 +1,48 @@
+{% import "partials/_macros/ui.html" as ui -%}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redefinir Senha — {{ nome_sistema() }}</title>
+    <link rel="icon" type="image/png" href="/static/img/marca/favicon.png?v={{ marca_v() }}">
+    <link rel="stylesheet" href="/static/css/tokens.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/components.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/forms.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/utilities.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/auth.css?v={{ _sv }}">
+</head>
+<body>
+<div class="box box-narrow">
+    <img src="/static/img/marca/logo.png?v={{ marca_v() }}" alt="{{ nome_sistema() }}" class="auth-logo-img" width="116" height="40">
+
+    <div class="aviso">
+        Por segurança, você deve definir uma nova senha antes de continuar.
+    </div>
+
+    {% if erro %}
+    <div class="alert">{{ erro }}</div>
+    {% endif %}
+
+    <form method="post" action="/identity/redefinir-senha">
+        <div class="form-group">
+            <label for="senha_nova">Nova senha</label>
+            <div class="campo-senha">
+                <input type="password" id="senha_nova" name="senha_nova" required minlength="8" autofocus autocomplete="new-password">
+                {{ ui.botao_mostrar_senha("senha_nova") }}
+            </div>
+            <div class="hint">Mínimo 8 caracteres.</div>
+        </div>
+        <div class="form-group">
+            <label for="senha_nova_confirm">Confirmar nova senha</label>
+            <div class="campo-senha">
+                <input type="password" id="senha_nova_confirm" name="senha_nova_confirm" required minlength="8" autocomplete="new-password">
+                {{ ui.botao_mostrar_senha("senha_nova_confirm") }}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Salvar nova senha</button>
+    </form>
+</div>
+<script src="/static/js/modules/mostrar-senha.js?v={{ _sv }}"></script>
+</body>
+</html>

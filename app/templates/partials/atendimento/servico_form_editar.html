@@ -1,0 +1,32 @@
+<div class="section-title mb-3">Editar Serviço</div>
+{% if erro %}
+<div class="alert-danger-soft">{{ erro }}</div>
+{% endif %}
+<form hx-post="/atendimento/{{ agendamento_id }}/servicos/{{ rel_id }}/editar"
+      hx-target="#modal-servico-corpo"
+      hx-swap="innerHTML"
+      hx-indicator="#ind-servico-editar"
+      hx-disabled-elt="find button[type='submit']">
+    <div class="form-group">
+        <label for="sv-edit-servico-display">Serviço</label>
+        <input type="text" id="sv-edit-servico-display" value="{{ codigo }} — {{ descricao }}" disabled>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label class="required" for="sv-edit-qtd">Quantidade</label>
+            <input type="number" id="sv-edit-qtd" name="quantidade"
+                   value="{{ quantidade }}" min="1" required>
+        </div>
+        <div class="form-group">
+            <label class="required" for="sv-edit-valor">Valor unit. (R$)</label>
+            <input type="text" id="sv-edit-valor" name="valor_unitario"
+                   value="{{ valor_enviado if valor_enviado is defined else (valor_unitario | fmt_brl) }}"
+                   inputmode="decimal" placeholder="0,00" required autofocus>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="button" class="btn btn-ghost" data-modal-close="modal-servico">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <span id="ind-servico-editar" class="htmx-indicator text-xs text-muted">Salvando…</span>
+    </div>
+</form>

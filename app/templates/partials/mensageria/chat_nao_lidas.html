@@ -1,0 +1,4 @@
+{% if total %}
+<span class="badge badge-success sb-wapp-badge">{{ total if total < 100 else "99+" }}</span>
+<span class="sr-only">mensagens não lidas</span>
+{% endif %}

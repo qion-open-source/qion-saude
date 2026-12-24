@@ -1,0 +1,5 @@
+{% if mensagem %}
+<div class="alert alert-{{ tipo|default('info') }} notification">
+    {{ mensagem }}
+</div>
+{% endif %}

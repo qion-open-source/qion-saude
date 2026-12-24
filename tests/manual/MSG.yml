@@ -1,0 +1,119 @@
+modulo: MSG
+onda: 5
+casos:
+  - id: MSG-01
+    titulo: Mensagens por papel
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - Um usuário de cada papel.
+    passos:
+      - Veja o item Mensagens no menu e abra o endereço /mensageria/chat.
+      - Abra o endereço /mensageria/templates/ e procure Excluir num modelo sem finalidade.
+    esperado:
+      - Profissional não vê o item e recebe acesso recusado.
+      - Colaborador usa o chat, e só o administrador exclui modelo.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: MSG-02
+    titulo: Sem consentimento não envia
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_mensageria_tipos_mensagem.md
+    pre_condicoes:
+      - WhatsApp configurado com número de teste da Meta.
+      - Modelo aprovado para mensagem livre.
+      - Uma pessoa fictícia com o telefone de teste e sem consentimento.
+    passos:
+      - No chat, use Nova mensagem para essa pessoa.
+      - Registre o consentimento e envie de novo.
+      - Revogue o consentimento e tente mais uma vez.
+    esperado:
+      - A primeira e a terceira tentativas são recusadas, com a orientação de registrar o consentimento.
+      - A segunda entra na fila e chega ao aparelho.
+    criticidade: bloqueante
+    automatizavel: false
+
+  - id: MSG-03
+    titulo: Janela de 24 horas
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_mensageria_tipos_mensagem.md
+    pre_condicoes:
+      - WhatsApp configurado com número de teste.
+      - Uma conversa com mensagem recebida há menos de 24 horas e outra há mais.
+    passos:
+      - Responda na primeira conversa.
+      - Abra a segunda.
+    esperado:
+      - A resposta da primeira chega ao aparelho e muda de situação na conversa.
+      - Na segunda, o campo de resposta fica desabilitado, com o motivo e o botão Nova mensagem.
+    criticidade: alta
+    automatizavel: false
+
+  - id: MSG-04
+    titulo: Mensagem na fila
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_mensageria_tipos_mensagem.md
+    pre_condicoes:
+      - Uma mensagem programada para daqui a uma hora.
+    passos:
+      - Abra a fila e edite o horário.
+      - Cancele a mensagem.
+      - Abra uma mensagem já enviada.
+    esperado:
+      - O horário novo aparece na lista.
+      - A cancelada não é enviada.
+      - A enviada não pode ser editada nem cancelada.
+    criticidade: alta
+    automatizavel: true
+
+  - id: MSG-05
+    titulo: Conversa não lida
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/routers/mensageria.py
+    pre_condicoes:
+      - WhatsApp configurado com número de teste.
+    passos:
+      - Mande uma mensagem do aparelho de teste para o número do sistema.
+      - Sem abrir a conversa, veja o botão do WhatsApp no rodapé do menu e a lista de conversas.
+      - Abra a conversa.
+    esperado:
+      - O contador aumenta e a conversa aparece em destaque.
+      - Ao abrir, o contador diminui e o destaque some.
+    criticidade: media
+    automatizavel: false
+
+  - id: MSG-06
+    titulo: Número que não está no cadastro
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/pessoas.py
+    pre_condicoes:
+      - WhatsApp configurado com número de teste.
+      - O telefone do aparelho fora do cadastro.
+    passos:
+      - Mande uma mensagem do aparelho e abra a conversa.
+      - Use a opção de salvar o contato.
+    esperado:
+      - A conversa avisa que o número não está cadastrado.
+      - Depois de salvar, a conversa passa a mostrar a pessoa.
+      - O consentimento não é dado sozinho.
+    criticidade: alta
+    automatizavel: false

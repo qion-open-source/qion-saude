@@ -1,0 +1,53 @@
+{% if erro_arquivo %}
+<div class="card">
+    <div class="alert alert-error">{{ erro_arquivo }}</div>
+    <div class="mt-4">
+        <button class="btn btn-ghost" data-acao="cancelarImportacao">Tentar novamente</button>
+    </div>
+</div>
+{% else %}
+<div class="card">
+
+    <div class="grid-3 mb-6">
+        <div class="stat-card stat-card-success">
+            <div class="stat-label">Novos registros</div>
+            <div class="stat-value text-success">{{ novos }}</div>
+        </div>
+        <div class="stat-card stat-card-warning">
+            <div class="stat-label">{{ rotulo_atualizados | default("Registros atualizados") }}</div>
+            <div class="stat-value stat-value-warning">{{ atualizados }}</div>
+        </div>
+        <div class="stat-card stat-card-danger">
+            <div class="stat-label">Linhas com erro</div>
+            <div class="stat-value text-danger">{{ erros|length }}</div>
+        </div>
+    </div>
+
+    {% if avisos %}
+    <div class="alert alert-warning mb-5">
+        <strong>{{ avisos|length }} aviso(s):</strong>
+        {% for a in avisos %}
+            <div class="mt-1 text-sm">Linha {{ a.numero }}: {{ a.motivo }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if erros %}
+    <div class="mb-6">
+        <p class="section-title mb-3">Linhas com erro — serão ignoradas</p>
+        {% include "partials/importacao/tabela_erros.html" %}
+    </div>
+    {% endif %}
+
+    {% if total_validas > 0 %}
+    <div class="flex gap-2 pt-4 border-t">
+        <button class="btn btn-primary" data-acao="confirmarImportacao">Confirmar importação</button>
+        <button class="btn btn-ghost" data-acao="cancelarImportacao">Cancelar</button>
+    </div>
+    {% else %}
+    <div class="alert alert-error mb-4">Nenhuma linha válida para importar.</div>
+    <button class="btn btn-ghost" data-acao="cancelarImportacao">Tentar novamente</button>
+    {% endif %}
+
+</div>
+{% endif %}

@@ -1,0 +1,25 @@
+{# Barra de busca + container de resultados dos índices de "modelos", idêntica
+   em documentos/modelos/index.html e prontuarios/modelos/index.html exceto pelos
+   textos e pela rota. O caller define antes do include:
+     _busca_label        -- texto do <label class="sr-only">
+     _busca_placeholder  -- placeholder do input
+     _busca_aria         -- aria-label do input
+     _busca_hx_get       -- rota do hx-get da busca
+     _lista_partial      -- caminho do partial de lista para o {% include %} #}
+<div class="search-bar">
+    <label for="busca" class="sr-only">{{ _busca_label }}</label>
+    <input type="search" id="busca" placeholder="{{ _busca_placeholder }}"
+           aria-label="{{ _busca_aria }}"
+           hx-get="{{ _busca_hx_get }}"
+           hx-trigger="input changed delay:300ms"
+           hx-target="#tabela-modelos"
+           hx-indicator="#busca-indicador"
+           hx-include="[name='page_size']"
+           name="q"
+           value="{{ q | default('') }}">
+    <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+    <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+</div>
+<div id="tabela-modelos" aria-live="polite">
+    {% include _lista_partial %}
+</div>

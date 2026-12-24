@@ -1,0 +1,116 @@
+/* Painel flutuante global do WhatsApp (drawer) — gatilho no rodapé do sidebar
+   (#btn-wapp-drawer), sobreposto ao conteúdo atual sem navegar. Carregado
+   globalmente em base.html: o gatilho existe em toda página. Reaproveita as
+   classes .chat-* de mensageria-chat.css (também global — o drawer pode
+   aparecer em qualquer tela). Fora de escopo em mobile (≤768px). */
+
+#global-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    width: var(--wapp-drawer-w);
+    min-width: var(--wapp-drawer-w-min);
+    max-width: min(var(--wapp-drawer-w-max-abs), 80vw);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-modal);
+    z-index: var(--z-wapp-drawer);
+    display: flex;
+    flex-direction: column;
+    border-top-left-radius: var(--radius);
+    border-bottom-left-radius: var(--radius);
+    overflow: hidden;
+    transform: translateX(100%);
+    transition: transform .25s ease;
+}
+
+#global-drawer.wapp-drawer-open {
+    transform: translateX(0);
+}
+
+/* ── Overlay (dimming + clique-fora) ──────────────────────────────────────── */
+.global-drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--color-overlay);
+    z-index: var(--z-wapp-drawer-overlay);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease;
+}
+
+.global-drawer-overlay.wapp-drawer-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ── Handle de redimensionamento (borda esquerda do drawer) ──────────────── */
+.global-drawer-resizer {
+    position: fixed;
+    top: 0;
+    right: var(--wapp-drawer-w);
+    height: 100vh;
+    width: var(--wapp-drawer-resizer-w);
+    z-index: var(--z-wapp-drawer-resizer);
+    cursor: col-resize;
+    background: transparent;
+    display: none;
+}
+
+.global-drawer-resizer.wapp-drawer-open {
+    display: block;
+}
+
+.global-drawer-resizer:hover {
+    background: var(--color-primary-08);
+}
+
+.global-drawer-resizer:focus-visible {
+    outline: 3px solid var(--color-primary);
+}
+
+#global-drawer .chat-shell {
+    flex: 1;
+    height: auto;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* ── Indicador de ativo no gatilho do sidebar ─────────────────────────────── */
+#btn-wapp-drawer.sb-wapp-ativo {
+    background: var(--color-nav-item-hover-bg);
+    color: var(--color-nav-text);
+}
+
+/* ── Contador global de mensagens não lidas no gatilho do sidebar (W9) ───── */
+#wapp-nao-lidas {
+    margin-left: auto;
+}
+
+/* ── Estado de arraste (durante o redimensionamento manual) ──────────────── */
+body.wapp-drawer-resizing {
+    cursor: col-resize;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+#global-drawer.wapp-drawer-resizing {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #global-drawer,
+    .global-drawer-overlay {
+        transition: none;
+    }
+}
+
+@media (max-width: 768px) {
+    #global-drawer,
+    .global-drawer-overlay,
+    .global-drawer-resizer,
+    #btn-wapp-drawer {
+        display: none;
+    }
+}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Certificado Digital ICP-Brasil{% endblock %}
+{% block content %}
+{% call ui.page_header("Certificado Digital ICP-Brasil") %}
+    <a href="/identity/configuracoes" class="btn btn-ghost">← Voltar</a>
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Certificado importado com sucesso.</div>
+{% endif %}
+{% if request.query_params.get('revogado') %}
+<div class="alert alert-success">Certificado revogado.</div>
+{% endif %}
+
+{% if certificado %}
+
+{% if certificado.eh_auto_assinado %}
+<div class="alert alert-warning">
+    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+    Este certificado não é emitido por uma Autoridade Certificadora ICP-Brasil reconhecida.
+    Documentos assinados com ele não possuem validade jurídica plena.
+    Utilize um certificado A1 ICP-Brasil para garantir eficácia probatória.
+</div>
+{% endif %}
+{% if certificado.vencido %}
+<div class="alert alert-error">
+    <i class="fa-solid fa-circle-xmark mr-1"></i>
+    Certificado vencido em {{ certificado.validade_ate }}. Importe um novo certificado.
+</div>
+{% elif certificado.alerta_vencimento %}
+<div class="alert alert-warning">
+    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+    Certificado vence em {{ certificado.dias_restantes }} dia{{ 's' if certificado.dias_restantes != 1 else '' }}
+    ({{ certificado.validade_ate }}). Providencie a renovação.
+</div>
+{% endif %}
+
+<div class="card mb-4">
+    <div class="section-title">Certificado ativo</div>
+    <div class="meta-row">
+        <span>Titular: <strong class="text-default">{{ certificado.titular }}</strong></span>
+        <span>Tipo: <strong class="text-default">{{ certificado.tipo | upper }}</strong></span>
+        <span>Válido até: <strong class="text-default">{{ certificado.validade_ate }}</strong></span>
+    </div>
+    <div class="meta-row mt-2">
+        <span>Alias: <strong class="text-default">{{ certificado.alias or '—' }}</strong></span>
+        <span>Thumbprint: <code class="text-xs">{{ certificado.thumbprint[:16] }}…</code></span>
+    </div>
+    <div class="mt-4">
+        <button type="button" class="btn btn-danger btn-sm" data-modal-open="modal-revogar">Revogar certificado</button>
+    </div>
+</div>
+
+<div id="modal-revogar" class="modal-overlay" data-modal-close="modal-revogar">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-ban text-danger mr-2"></i>Revogar certificado</h3>
+        <p>Revogar o certificado <strong>{{ certificado.alias or certificado.titular }}</strong>?
+           Documentos já assinados permanecem válidos. Não será possível assinar novos documentos
+           digitalmente até importar um novo certificado.</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-revogar">← Cancelar</button>
+            <form method="post" action="/identity/certificado/revogar">
+                <input type="hidden" name="cert_id" value="{{ certificado.id }}">
+                <button type="submit" class="btn btn-danger">Revogar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="alert alert-warning">
+    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+    Nenhum certificado ativo. Importe um certificado A1 (.pfx) para habilitar a assinatura digital de documentos.
+</div>
+{% endif %}
+
+<div class="card mb-4">
+    <div class="section-title">{{ 'Substituir certificado A1' if certificado else 'Importar certificado A1' }}</div>
+    <p class="text-muted mb-4">
+        Selecione o arquivo <strong>.pfx</strong> do seu certificado ICP-Brasil (A1) e informe a senha de acesso.
+        O arquivo é cifrado e armazenado apenas localmente — nunca é enviado para nenhum servidor externo.
+    </p>
+    <form method="post" action="/identity/certificado/importar" enctype="multipart/form-data">
+        {% if erro_importar %}
+        <div class="alert alert-error">{{ erro_importar }}</div>
+        {% endif %}
+        <div class="form-group">
+            <label class="required" for="pfx_arquivo">Arquivo .pfx / .p12</label>
+            <label for="pfx_arquivo" id="dropzone-pfx" class="dropzone"
+                   data-dropzone-single data-dropzone-nome="dropzone-pfx-nome"
+                   data-dropzone-max-bytes="{{ LIMITES_ARQUIVO_UNICO.certificado }}">
+                <i class="fa-solid fa-file-shield dropzone-icon"></i>
+                <span class="dropzone-label">Arraste o arquivo aqui ou clique para selecionar</span>
+                <span class="dropzone-hint">.pfx ou .p12 — máximo 1&nbsp;MB</span>
+                <span id="dropzone-pfx-nome" class="dropzone-nome d-none"></span>
+            </label>
+            <input type="file" id="pfx_arquivo" name="pfx_arquivo" accept=".pfx,.p12" required class="d-none">
+        </div>
+        <div class="form-group">
+            <label class="required" for="pfx_senha">Senha do certificado</label>
+            <input type="password" id="pfx_senha" name="pfx_senha" required autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label for="alias">Nome amigável (opcional)</label>
+            <input type="text" id="alias" name="alias" value="{{ alias | default('') }}"
+                placeholder="Ex.: Certificado válido até 2026">
+            <span class="form-hint">Identificação exibida na interface. Padrão: nome do titular.</span>
+        </div>
+        <div class="form-actions">
+            <a href="/identity/configuracoes" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Importar</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

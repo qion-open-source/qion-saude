@@ -1,0 +1,22 @@
+{% if eventos %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Tipo</th><th>Data / Padrão</th><th>Título</th><th>Situação</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for e in eventos %}
+            {% include "partials/calendario/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/calendario/buscar" %}
+{% set _pag_target = "#tabela-calendario" %}
+{% set _pag_include = "#busca" %}
+{% set _pag_base_url = "/calendario/" %}
+{% set _pag_q = q | default('') %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum evento encontrado.</div>
+{% endif %}

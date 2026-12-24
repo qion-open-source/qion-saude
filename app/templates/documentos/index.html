@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Documentos{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Documentos") %}<a href="/documentos/novo" class="btn btn-primary">+ Novo documento</a>{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Documento atualizado.</div>
+{% endif %}
+
+<div class="card">
+    {{ ui.filter_bar(
+        form_id="form-filtros-documentos",
+        hx_get="/documentos/buscar",
+        hx_target="#tabela-documentos",
+        indicator_id="busca-indicador",
+        clear="#doc-data-inicio, #doc-data-fim, #doc-q-profissional, #doc-q",
+        text_fields=[
+            {"name": "q", "id": "doc-q", "label": "Pessoa / Título",
+             "placeholder": "Buscar por nome ou título", "value": q},
+            {"name": "q_profissional", "id": "doc-q-profissional", "label": "Profissional",
+             "placeholder": "Buscar por nome ou registro", "value": q_profissional},
+        ],
+        status_chips=[
+            ("rascunho", "Rascunho"), ("finalizado", "Finalizado"),
+            ("assinado", "Assinado"), ("cancelado", "Cancelado"), ("importado", "Importado"),
+        ],
+        status_selecionados=status_selecionados,
+        status_tocado=status_tocado,
+        data_inicio=data_inicio,
+        data_fim=data_fim,
+        date_inicio_id="doc-data-inicio",
+        date_fim_id="doc-data-fim",
+        date_inicio_label="De",
+        date_fim_label="Até",
+    ) }}
+
+    <div id="tabela-documentos" aria-live="polite">
+        {% include "partials/documentos/lista.html" %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/js/pages/documentos.js?v={{ _sv }}"></script>
+{% endblock %}

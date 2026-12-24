@@ -1,0 +1,61 @@
+{# Rodapé da conversa e polling de 30 s (item 3.15). Variáveis: conversa; oob (resposta do polling); corpo_guardado (texto digitado quando a janela fechou, itens 1.116 e 1.118). #}
+{% set _corpo = corpo_guardado if corpo_guardado is defined and corpo_guardado else "" %}
+<div id="chat-rodape-bloco"{% if oob is defined and oob %} hx-swap-oob="true"{% endif %}>
+<div id="chat-painel-autorefresh" class="d-none"
+     hx-post="/mensageria/chat/conversa"
+     hx-vals='{{ dict(({"bsuid": conversa.bsuid} if conversa.bsuid else {"numero": conversa.numero, "pessoa_id": conversa.pessoa_id or ""}), parcial="1", janela=("1" if conversa.janela_aberta else "0")) | tojson }}'{% if conversa.janela_aberta %} hx-include="#chat-corpo-resposta"{% elif _corpo %} hx-include="#chat-corpo-guardado"{% endif %}
+     hx-trigger="pollVisivel" data-poll-visivel="30s" data-poll-so-drawer-aberto
+     hx-target="#chat-thread"
+     hx-swap="innerHTML"></div>
+{% if conversa.bsuid and not conversa.janela_aberta %}
+{# Item 3.28: sem número, fora da janela não há modelo nem "Nova mensagem": espera a pessoa escrever de novo. #}
+<div class="chat-rodape chat-rodape-fechado">
+    <label for="chat-corpo-fechado" class="sr-only">Mensagem (janela fechada)</label>
+    <textarea id="chat-corpo-fechado" {{ 'readonly' if _corpo else 'disabled' }} rows="2" placeholder="Mensagem desabilitada">{{ _corpo }}</textarea>
+    {% if _corpo %}<input type="hidden" id="chat-corpo-guardado" name="corpo" value="{{ _corpo }}">{% endif %}
+    <p class="text-muted text-sm">Fora da janela de atendimento de 24 horas. Esta pessoa usa nome de usuário no WhatsApp: a resposta e o pedido do número voltam quando ela escrever de novo.{% if _corpo %} O texto digitado não foi enviado.{% endif %}</p>
+</div>
+{% elif conversa.janela_aberta %}
+<form id="form-chat-responder" class="chat-rodape"
+      hx-post="/mensageria/chat/responder"
+      hx-target="#chat-thread"
+      hx-swap="beforeend"
+      hx-include="[name='page_size']"
+      hx-indicator="#ind-chat-responder"
+      hx-disabled-elt="find button[type='submit']">
+    <input type="hidden" name="pessoa_id" value="{{ conversa.pessoa_id or '' }}">
+    <input type="hidden" name="numero_destino" value="{{ conversa.numero }}">
+    {% if conversa.bsuid %}<input type="hidden" name="bsuid" value="{{ conversa.bsuid }}">{% endif %}
+    <label for="chat-corpo-resposta" class="sr-only">Mensagem</label>
+    <textarea id="chat-corpo-resposta" name="corpo" rows="2" required placeholder="Digite uma mensagem...">{{ _corpo }}</textarea>
+    <button type="submit" class="btn btn-primary">Enviar</button>
+    <span id="ind-chat-responder" class="htmx-indicator text-xs text-muted">Enviando…</span>
+</form>
+{% if conversa.bsuid %}
+<div class="chat-rodape">
+    <button type="button" class="btn btn-secondary btn-sm"
+        hx-post="/mensageria/chat/pedir-numero" hx-disabled-elt="this"
+        hx-vals='{{ {"bsuid": conversa.bsuid} | tojson }}'
+        hx-include="[name='page_size']"
+        hx-target="#chat-thread" hx-swap="beforeend">
+        <i class="fa-solid fa-address-card"></i> Pedir o número
+    </button>
+    <span class="text-muted text-sm">A pessoa recebe um botão do WhatsApp para compartilhar o número.</span>
+</div>
+{% endif %}
+{% else %}
+<div class="chat-rodape chat-rodape-fechado">
+    <label for="chat-corpo-fechado" class="sr-only">Mensagem (janela fechada)</label>
+    <textarea id="chat-corpo-fechado" {{ 'readonly' if _corpo else 'disabled' }} rows="2" placeholder="Mensagem desabilitada">{{ _corpo }}</textarea>
+    {% if _corpo %}<input type="hidden" id="chat-corpo-guardado" name="corpo" value="{{ _corpo }}">{% endif %}
+    <p class="text-muted text-sm">Fora da janela de atendimento de 24 horas.{% if _corpo %} O texto digitado não foi enviado; ele vai junto para a Nova mensagem.{% endif %}</p>
+    <button type="button" class="btn btn-secondary btn-sm"
+        data-modal-open="modal-nova-mensagem"
+        hx-post="/mensageria/chat/nova-mensagem/abrir" hx-disabled-elt="this"
+        hx-vals='{{ {"numero": conversa.numero, "pessoa_id": conversa.pessoa_id or "", "corpo": _corpo} | tojson }}'
+        hx-target="#modal-nova-mensagem-corpo">
+        <i class="fa-solid fa-pen-to-square"></i> Nova mensagem
+    </button>
+</div>
+{% endif %}
+</div>

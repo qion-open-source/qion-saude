@@ -1,0 +1,152 @@
+modulo: ATD
+onda: 2
+casos:
+  - id: ATD-01
+    titulo: Caminho do atendimento
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/atendimento.py
+    pre_condicoes:
+      - Um agendamento de hoje do próprio profissional, com um serviço.
+    passos:
+      - Na tela do agendamento, use Confirmar, Paciente chegou e Iniciar atendimento.
+      - Escreva e assine a Ficha de Evolução.
+      - Conclua o atendimento.
+    esperado:
+      - Cada passo mostra só as ações que valem naquela situação.
+      - Iniciar atendimento leva à Ficha de Evolução.
+      - Concluído, o agendamento não volta a ser editado.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: ATD-02
+    titulo: Atendimento sem serviço
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/atendimento.py
+    pre_condicoes:
+      - Um agendamento de hoje, do tipo atendimento, sem serviço.
+    passos:
+      - Use Paciente chegou e depois Iniciar atendimento.
+    esperado:
+      - O início é recusado e o aviso pede pelo menos um serviço.
+    criticidade: media
+    automatizavel: true
+
+  - id: ATD-03
+    titulo: Agendamento de outro profissional
+    papeis: [profissional, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_crud_lista_gerenciavel.md §4.7
+    pre_condicoes:
+      - Um agendamento de outro profissional, para amanhã ou depois, com o endereço copiado.
+    passos:
+      - Abra o endereço.
+      - Se abrir, use Desmarcar.
+    esperado:
+      - Profissional recebe acesso recusado.
+      - Colaborador abre e desmarca.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: ATD-04
+    titulo: Remarcar
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/atendimento.py
+    pre_condicoes:
+      - Um agendamento futuro agendado.
+    passos:
+      - Use Remarcar, mude o início e veja o campo Novo fim.
+      - Escolha um horário fora do expediente e confirme.
+      - Escolha um horário livre e confirme.
+    esperado:
+      - O fim se ajusta sozinho quando o início muda.
+      - O horário fora do expediente é recusado.
+      - A agenda mostra o novo horário, e o antigo fica como remarcado.
+    criticidade: alta
+    automatizavel: true
+
+  - id: ATD-05
+    titulo: Reabrir atendimento concluído
+    papeis: [profissional, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/prontuarios.py
+    pre_condicoes:
+      - Um atendimento concluído, com ficha assinada.
+    passos:
+      - Use a ação de reabrir e leia a confirmação.
+      - Confirme e abra a Ficha de Evolução.
+    esperado:
+      - A confirmação avisa que as assinaturas das fichas serão removidas.
+      - O atendimento volta para Em atendimento e a ficha fica sem assinatura.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: ATD-06
+    titulo: Anexos do atendimento
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/arquivos_util.py
+    pre_condicoes:
+      - Um atendimento em andamento.
+      - "Arquivos fictícios: uma foto, um PDF, um vídeo MP4 de mais de 20 MB, um PDF de mais de 20 MB e um arquivo .svg."
+    passos:
+      - Envie a foto, o PDF pequeno e o vídeo.
+      - Envie o PDF grande.
+      - Envie o .svg.
+      - Abra a foto e o PDF por Visualizar.
+    esperado:
+      - Os três primeiros são aceitos e o envio mostra o progresso.
+      - O PDF grande e o .svg são recusados, com o motivo.
+      - A foto e o PDF abrem sem baixar.
+    criticidade: alta
+    automatizavel: false
+
+  - id: ATD-07
+    titulo: Foto pela câmera do celular
+    papeis: [profissional]
+    ambiente: qualquer
+    viewport: celular
+    regra:
+      - app/static/css/components.css
+    pre_condicoes:
+      - Um atendimento em andamento, aberto num celular.
+    passos:
+      - Use o botão de foto da câmera.
+      - Tire a foto e envie.
+    esperado:
+      - O botão só aparece na tela de celular.
+      - A foto entra na lista de anexos, na posição certa.
+    criticidade: media
+    automatizavel: false
+
+  - id: ATD-08
+    titulo: Reaproveitar Horário de outro profissional
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/routers/atendimento.py
+    pre_condicoes:
+      - Um agendamento futuro de um profissional, cancelado.
+    passos:
+      - No detalhe do agendamento cancelado, use Reaproveitar Horário.
+      - Veja o profissional, o início e o fim do agendamento novo.
+    esperado:
+      - O agendamento novo abre com o profissional do agendamento cancelado, não com quem está logado.
+      - O início e o fim são os do horário cancelado.
+    criticidade: media
+    automatizavel: true

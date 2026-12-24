@@ -1,0 +1,212 @@
+name: Deploy Cliente Clássico (rsync)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ip:
+        description: "IP do VPS do cliente clássico (app.qion.site)"
+        required: true
+        type: string
+      versao:
+        description: "Tag a implantar (ex.: v1.52.0) — também usada no checkout"
+        required: true
+        type: string
+      requirements_changed:
+        description: "requirements.txt mudou desde a versão implantada nesse cliente?"
+        required: true
+        type: boolean
+        default: false
+      purge_cache:
+        description: "Purgar cache Cloudflare após o restart?"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-classico-${{ github.event.inputs.ip }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment: producao
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validar entradas
+        env:
+          IP: ${{ inputs.ip }}
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          [[ "$IP" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]] || { echo "ip invalido"; exit 1; }
+          [[ "$VERSAO" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "versao invalida (esperado vX.Y.Z)"; exit 1; }
+
+      - name: Checkout na tag informada
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.versao }}
+
+      - name: Instalar rsync (se ausente na imagem do runner)
+        run: which rsync || (sudo apt-get update && sudo apt-get install -y rsync)
+
+      - name: Configurar chave SSH e known_hosts
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_CI_SSH_KEY }}
+          IP: ${{ inputs.ip }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/qion_deploy
+          chmod 600 ~/.ssh/qion_deploy
+          ssh-keyscan -H "$IP" >> ~/.ssh/known_hosts
+
+      - name: Conferir usuario de deploy (qion-ci) e regras de sudo
+        env:
+          IP: ${{ inputs.ip }}
+        run: |
+          ssh -i ~/.ssh/qion_deploy "qion-ci@$IP" "sudo -n -u qion true && sudo -n -l /usr/bin/systemctl restart qion >/dev/null" \
+            || { echo "usuario qion-ci sem acesso ou sem as regras de sudo: como root, rode deploy/criar-usuario-deploy.sh (docs/runbook_usuario_deploy.md)"; exit 1; }
+
+      - name: Conferir usuario qion no servidor
+        env:
+          IP: ${{ inputs.ip }}
+        run: |
+          ssh -i ~/.ssh/qion_deploy "qion-ci@$IP" "id -u qion >/dev/null" \
+            || { echo "usuario qion ausente no servidor: o QiON nao esta instalado nesse IP"; exit 1; }
+
+      - name: Recusar instancia de cliente com Git
+        env:
+          IP: ${{ inputs.ip }}
+        run: |
+          rc=0
+          ssh -i ~/.ssh/qion_deploy "qion-ci@$IP" "sudo -n -u qion test -e /opt/qion/.git" || rc=$?
+          if [ "$rc" = "0" ]; then
+            echo "/opt/qion/.git existe: instancia de cliente com Git; use deploy-multicliente.yml"
+            exit 1
+          fi
+          if [ "$rc" != "1" ]; then
+            echo "nao foi possivel conferir /opt/qion/.git no servidor (ssh saiu com $rc)"
+            exit 1
+          fi
+
+      - name: Conferir dono dos arquivos em /opt/qion
+        env:
+          IP: ${{ inputs.ip }}
+        run: |
+          # O envio roda como qion: arquivo de outro dono fora das partes protegidas faria o rsync falhar no fim.
+          # "cd /" antes do sudo: o ssh parte de /home/qion-ci, que o qion não lê, e o find falharia ao voltar para ela.
+          protegidos="\( -path '/opt/qion/.*' -o -path /opt/qion/venv -o -name .env -o -name .git -o -name .github"
+          protegidos="$protegidos -o -name .venv -o -name __pycache__ -o -name '*.pyc' -o -name data -o -name dist"
+          protegidos="$protegidos -o -name build \) -prune"
+          outros=$(ssh -i ~/.ssh/qion_deploy "qion-ci@$IP" "cd / && sudo -n -u qion find /opt/qion -mindepth 1 $protegidos -o ! -user qion -print") \
+            || { echo "nao foi possivel conferir o dono dos arquivos em /opt/qion"; exit 1; }
+          if [ -n "$outros" ]; then
+            echo "Arquivos em /opt/qion que nao sao do usuario qion (o envio nao conseguiria apaga-los):"
+            echo "$outros"
+            echo "como root, rode chown -R qion:qion /opt/qion e acione o workflow de novo"
+            exit 1
+          fi
+
+      - name: Conferir segredo de sessão no .env do servidor
+        env:
+          IP: ${{ inputs.ip }}
+        run: |
+          # Item 19.165: com o segredo ausente, de exemplo ou curto a versão nova não sobe; para antes do envio.
+          # O conferidor vem da tag do checkout; tag anterior a ele segue sem a conferência.
+          if [ ! -f deploy/conferir_segredo_de_sessao.py ]; then
+            echo "Versao sem deploy/conferir_segredo_de_sessao.py: segredo de sessao nao conferido"
+            exit 0
+          fi
+          ssh -i ~/.ssh/qion_deploy "qion-ci@$IP" "cd / && sudo -n -u qion /opt/qion/venv/bin/python -I - /opt/qion/.env" \
+            < deploy/conferir_segredo_de_sessao.py
+
+      - name: Enviar código via rsync (apaga no servidor o que saiu do código)
+        id: envio
+        env:
+          IP: ${{ inputs.ip }}
+        run: |
+          # As opções ficam aqui, no workflow lido da main: a volta para uma tag antiga usa as mesmas regras.
+          # --delete-after apaga no fim o que não existe mais no código. Os --exclude e as regras "P" protegem do
+          # apagamento o que só existe no servidor: .env, venv/, data/ e a pasta pessoal do qion (/.cache, /.config).
+          opcoes=(
+            --delete-after
+            --filter='P /.*'
+            --filter='P /venv/'
+            --exclude='.env'
+            --exclude='*.pyc'
+            --exclude='__pycache__'
+            --exclude='.git'
+            --exclude='.github/'
+            --exclude='dist/'
+            --exclude='build/'
+            --exclude='data/'
+            --exclude='.venv/'
+            -e "ssh -i ~/.ssh/qion_deploy"
+          )
+          echo "Arquivos que este envio apaga em /opt/qion (ensaio sem efeito):"
+          rsync -n -az --itemize-changes --rsync-path="sudo -n -u qion rsync" "${opcoes[@]}" \
+            ./ "qion-ci@$IP:/opt/qion/" > "$RUNNER_TEMP/rsync-ensaio.txt"
+          grep '^\*deleting' "$RUNNER_TEMP/rsync-ensaio.txt" || echo "nenhum"
+          rsync -az --rsync-path="sudo -n -u qion rsync" \
+            "${opcoes[@]}" \
+            ./ \
+            "qion-ci@$IP:/opt/qion/"
+
+      - name: Reinstalar dependências (requirements.txt mudou)
+        if: ${{ inputs.requirements_changed }}
+        env:
+          IP: ${{ inputs.ip }}
+        run: |
+          ssh -i ~/.ssh/qion_deploy "qion-ci@$IP" \
+            "sudo -n -u qion -H bash -c 'cd /opt/qion && venv/bin/pip install -r requirements.txt'"
+
+      - name: Reiniciar serviço e verificar localmente
+        env:
+          IP: ${{ inputs.ip }}
+        run: |
+          ssh -i ~/.ssh/qion_deploy "qion-ci@$IP" "
+            set -e
+            sudo -n /usr/bin/systemctl restart qion
+            systemctl status qion --no-pager
+            ok=0
+            for i in \$(seq 1 20); do
+              code=\$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/) && ok=1 && break
+              sleep 1
+            done
+            if [ \"\$ok\" != \"1\" ]; then
+              echo 'Servico nao respondeu em ate 20s apos o restart'
+              exit 1
+            fi
+            echo \"local: \$code (tentativa \$i)\"
+          "
+
+      - name: Conferir configuração do nginx
+        env:
+          IP: ${{ inputs.ip }}
+        run: |
+          ssh -i ~/.ssh/qion_deploy "qion-ci@$IP" "
+            if ! sudo -n -u qion test -f /opt/qion/deploy/atualizar-nginx-conf.sh; then
+              echo 'Versao sem deploy/atualizar-nginx-conf.sh: nginx nao conferido'
+            elif sudo -n -u qion cmp -s /opt/qion/deploy/nginx-http.conf /etc/nginx/conf.d/qion.conf; then
+              echo 'nginx-http.conf igual ao instalado'
+            else
+              echo 'nginx-http.conf mudou nesta versao: como root, rode bash /opt/qion/deploy/atualizar-nginx-conf.sh'
+              exit 1
+            fi
+          "
+
+      - name: Purgar cache Cloudflare
+        if: ${{ !cancelled() && steps.envio.outcome == 'success' && inputs.purge_cache }}
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: |
+          resp=$(curl -s -X POST \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}')
+          echo "$resp"
+          echo "$resp" | grep -q '"success":true' || (echo "Purga de cache Cloudflare falhou" && exit 1)

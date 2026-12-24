@@ -1,0 +1,34 @@
+{% import "partials/_macros/ui.html" as ui %}
+<div class="card mt-4">
+    {{ ui.filter_bar(
+        form_id="form-filtros-agendamentos-pc",
+        hx_get="/pacientes/" ~ paciente_id ~ "/perfil-clinico/agendamentos/buscar",
+        hx_target="#agendamentos-conteudo",
+        indicator_id="busca-indicador-agendamentos-pc",
+        clear="#data-inicio-agendamentos-pc, #data-fim-agendamentos-pc, #busca-agendamentos-pc",
+        text_fields=[
+            {"name": "busca", "id": "busca-agendamentos-pc", "label": "Buscar",
+             "placeholder": "Buscar por profissional ou observações...", "value": busca | default(''),
+             "aria_label": "Buscar em agendamentos", "label_for": True},
+        ],
+        status_chips=[
+            ("concluido", "Concluído"), ("faltou", "Falta"), ("remarcado", "Remarcado"),
+            ("desmarcado", "Desmarcado"), ("cancelado", "Cancelado"),
+        ],
+        status_selecionados=status_selecionados,
+        status_tocado=status_tocado,
+        data_inicio=data_inicio | default(''),
+        data_fim=data_fim | default(''),
+        date_inicio_id="data-inicio-agendamentos-pc",
+        date_fim_id="data-fim-agendamentos-pc",
+        date_inicio_label="Data inicial",
+        date_fim_label="Data final",
+        dates_grouped=True,
+        text_trigger="input changed delay:300ms",
+        status_tocado_id="status-tocado-agendamentos-pc",
+    ) }}
+
+    <div id="agendamentos-conteudo" aria-live="polite">
+        {% include "partials/pacientes/perfil_clinico/agendamentos_lista.html" %}
+    </div>
+</div>

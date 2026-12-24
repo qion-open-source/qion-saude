@@ -1,0 +1,98 @@
+{% import "partials/_macros/ui.html" as ui -%}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ nome_instalacao() }} - Configuração Inicial</title>
+    <link rel="icon" type="image/png" href="/static/img/marca/favicon.png?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/tokens.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/components.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/forms.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/utilities.css?v={{ _sv }}">
+    <link rel="stylesheet" href="/static/css/auth.css?v={{ _sv }}">
+    <script src="/static/js/qion.js?v={{ _sv }}"></script>
+    <script src="/static/js/modules/validation.js?v={{ _sv }}"></script>
+</head>
+<body class="auth-tall">
+<div class="setup-box">
+    <img src="/static/img/marca/logo.png?v={{ _sv }}" alt="{{ nome_instalacao() }}" class="auth-logo-img" width="116" height="40">
+    <div class="setup-title">Configuração Inicial</div>
+    <div class="setup-sub">Cadastre o administrador do sistema para começar.</div>
+
+    {% if erro %}
+    <div class="alert">{{ erro }}</div>
+    {% endif %}
+
+    {% if bloqueado %}
+    <div class="alert">Esta instalação ainda não tem código de primeiro acesso configurado. Fale com o responsável técnico pela instalação.</div>
+    {% else %}
+    <form method="post" action="/identity/setup" data-validate="false">
+
+        <div class="section-label">Liberação</div>
+
+        <div class="form-group">
+            <label for="codigo_primeiro_acesso">Código de primeiro acesso</label>
+            <input type="text" id="codigo_primeiro_acesso" name="codigo_primeiro_acesso"
+                   autocomplete="off" spellcheck="false"
+                   placeholder="XXXX-XXXX-XXXX-XXXX" required autofocus>
+            <div class="hint">Recebido do responsável técnico pela instalação. Vale para um único cadastro.</div>
+        </div>
+
+        <div class="section-label">Dados Pessoais</div>
+
+        <div class="form-group">
+            <label for="nome_completo">Nome completo</label>
+            <input type="text" id="nome_completo" name="nome_completo"
+                   value="{{ form.nome_completo if form else '' }}" required>
+        </div>
+        <div class="form-group">
+            <label for="cpf">CPF</label>
+            <input type="text" id="cpf" name="cpf" data-validate="cpf"
+                   value="{{ form.cpf if form else '' }}"
+                   placeholder="000.000.000-00" required>
+            <span class="hint-error" id="cpf-err"></span>
+        </div>
+        <div class="form-group">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" data-validate="email"
+                   value="{{ form.email if form else '' }}" required>
+            <span class="hint-error" id="email-err"></span>
+        </div>
+        <div class="form-group">
+            <label for="telefone">Telefone (WhatsApp)</label>
+            <input type="tel" id="telefone" name="telefone" data-validate="telefone"
+                   value="{{ form.telefone if form else '' }}"
+                   placeholder="(00) 00000-0000" required>
+            <span class="hint-error" id="tel-err"></span>
+            <div class="hint">Usado para recuperação de senha via WhatsApp.</div>
+        </div>
+
+        <div class="section-label">Acesso ao Sistema</div>
+
+        <div class="form-group">
+            <label for="senha">Senha</label>
+            <div class="campo-senha">
+                <input type="password" id="senha" name="senha" required minlength="8">
+                {{ ui.botao_mostrar_senha("senha") }}
+            </div>
+            <div class="hint">Mínimo 8 caracteres.</div>
+        </div>
+        <div class="form-group">
+            <label for="senha_confirm">Confirmar senha</label>
+            <div class="campo-senha">
+                <input type="password" id="senha_confirm" name="senha_confirm" required minlength="8">
+                {{ ui.botao_mostrar_senha("senha_confirm") }}
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Criar conta e entrar</button>
+    </form>
+    {% endif %}
+</div>
+{% if not bloqueado %}
+<script src="/static/js/pages/identity-setup.js?v={{ _sv }}"></script>
+{% endif %}
+<script src="/static/js/modules/mostrar-senha.js?v={{ _sv }}"></script>
+</body>
+</html>

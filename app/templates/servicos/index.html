@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Serviços{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Catálogo de Serviços") %}
+    <a href="/servicos/importar" class="btn btn-ghost">Importar CSV</a>
+    <a href="/servicos/novo" class="btn btn-primary">+ Novo serviço</a>
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Serviço salvo com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar flex gap-2">
+        <label for="busca" class="sr-only">Buscar serviço</label>
+        <input type="search" id="busca" placeholder="Buscar por código ou descrição..."
+            aria-label="Buscar serviço"
+            hx-get="/servicos/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-servicos"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}"
+            class="flex-1">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-servicos" aria-live="polite">
+        {% include "partials/servicos/lista.html" %}
+    </div>
+</div>
+{% endblock %}

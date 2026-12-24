@@ -1,0 +1,26 @@
+{% if categorias %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Nome</th><th>Tipo</th><th>Situação</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for c in categorias %}
+            {% include "partials/financeiro/categorias/linha.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/financeiro/categorias/buscar" %}
+{% set _pag_target = "#tabela-categorias" %}
+{% set _pag_include = "#busca" %}
+{% set _pag_base_url = "/financeiro/categorias/" %}
+{% set _pag_q = q | default('') %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma categoria encontrada.</div>
+{% endif %}
+{% if request.headers.get("HX-Request") %}
+{% import "partials/_macros/ui.html" as ui %}
+{{ ui.link_novo("link-novo-categoria", "/financeiro/categorias/nova", "+ Nova categoria", paginacao, oob=true, q=q) }}
+{% endif %}

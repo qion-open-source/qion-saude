@@ -1,0 +1,41 @@
+modulo: SRV
+onda: 1
+casos:
+  - id: SRV-01
+    titulo: Cadastro de serviço
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/servicos.py
+    pre_condicoes:
+      - Um serviço cadastrado.
+    passos:
+      - Abra Serviços pelo menu ou pelo endereço /servicos/.
+      - Crie um serviço com um código que já existe.
+      - Crie um serviço com valor negativo.
+    esperado:
+      - Profissional não vê o item e recebe acesso recusado.
+      - Os dois cadastros são recusados, com o que foi digitado na tela.
+    criticidade: media
+    automatizavel: true
+
+  - id: SRV-02
+    titulo: Serviço na agenda
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/servicos.py
+    pre_condicoes:
+      - Serviços ativos, um deles fora da agenda.
+    passos:
+      - Use Adicionar à agenda num serviço.
+      - Abra Novo agendamento.
+      - Volte e use Remover da agenda.
+      - Adicione serviços até passar de 10.
+    esperado:
+      - O serviço aparece entre as opções do agendamento enquanto está na agenda.
+      - O décimo primeiro é recusado com um aviso.
+    criticidade: media
+    automatizavel: true

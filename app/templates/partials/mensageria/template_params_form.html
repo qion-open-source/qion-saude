@@ -1,0 +1,13 @@
+{% if params %}
+<div class="section-title mt-4">Variáveis do modelo</div>
+{% for n in params %}
+<div class="form-group">
+    <label for="param_body_{{ n }}">Variável {{ "{{" }}{{ n }}{{ "}}" }}</label>
+    <input type="text" id="param_body_{{ n }}" name="param_body_{{ n }}" required>
+</div>
+{% endfor %}
+{% else %}
+<p class="text-muted text-sm mt-2">Este modelo não possui variáveis configuráveis.</p>
+{% endif %}
+<input type="hidden" name="template_idioma" value="{{ idioma }}">
+<div id="tpl-body-text" data-text="{{ body_text | e }}" hidden></div>

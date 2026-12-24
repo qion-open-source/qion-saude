@@ -1,0 +1,16 @@
+{# Radio-group "Dados Variáveis" (fonte do cabeçalho: auto/PF/PJ), compartilhado
+   por documentos/modelos/form.html e pops/form.html. O guard de exibição
+   ({% if tem_pj ... %}) fica em cada chamador -- este partial só desenha o campo
+   e depende de `modelo` no contexto (presente nos dois). #}
+<div class="form-group">
+    <label>Dados Variáveis</label>
+    <div class="radio-group">
+        {% for val, lbl in [('auto','Automático'), ('pf','Pessoa Física'), ('pj','Pessoa Jurídica')] %}
+        <label class="radio-label">
+            <input type="radio" name="fonte_cabecalho" value="{{ val }}"
+                   {% if (modelo.fonte_cabecalho if modelo else 'auto') == val %}checked{% endif %}>
+            {{ lbl }}
+        </label>
+        {% endfor %}
+    </div>
+</div>

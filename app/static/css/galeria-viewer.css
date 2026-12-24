@@ -1,0 +1,156 @@
+/* Visualizador de imagens em tela cheia — aba Galeria do Perfil Clínico.
+   Carregado via extra_head apenas em pacientes/perfil_clinico.html. */
+
+.galeria-viewer {
+    position: fixed;
+    inset: 0;
+    background: var(--color-viewer-bg);
+    display: none; /* aberto via QiON.GaleriaViewer, que ajusta display:flex */
+    flex-direction: column;
+    z-index: 1001;
+}
+
+.galeria-viewer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-nav-text);
+    flex-wrap: wrap;
+}
+.galeria-viewer-info { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-size: var(--text-sm); }
+.galeria-viewer-paciente { font-weight: var(--fw-semibold); }
+.galeria-viewer-actions { display: flex; gap: var(--space-2); }
+
+.galeria-viewer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--galeria-viewer-btn-size);
+    height: var(--galeria-viewer-btn-size);
+    background: none;
+    border: 1px solid var(--color-nav-divider);
+    border-radius: var(--radius);
+    color: var(--color-nav-text);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+.galeria-viewer-btn:hover { background: var(--color-nav-item-hover-bg); }
+.galeria-viewer-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.galeria-viewer-btn.active { background: var(--color-primary); border-color: var(--color-primary); }
+
+.galeria-viewer-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    overflow: hidden;
+    padding: 0 var(--space-4);
+}
+.galeria-viewer-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--galeria-viewer-btn-size);
+    height: var(--galeria-viewer-btn-size);
+    flex: 0 0 auto;
+    background: var(--color-nav-item-hover-bg);
+    border: none;
+    border-radius: var(--radius-pill);
+    color: var(--color-nav-text);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+.galeria-viewer-nav:hover { background: var(--color-nav-toggle-hover-bg); }
+.galeria-viewer-nav:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+.galeria-viewer-canvas {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+/* especificidade igual à de .d-none (utilities.css); :not(.d-none) garante que a
+   utilidade global sempre prevaleça para esconder, independente da ordem de carga do CSS */
+.galeria-viewer-canvas:not(.d-none) { display: flex; }
+.galeria-viewer-canvas-compare { border-left: 1px solid var(--color-nav-divider); }
+.galeria-viewer-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.galeria-viewer-img:active { cursor: grabbing; }
+.galeria-viewer-pdf {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--color-surface);
+}
+.galeria-viewer-pdf:not(.d-none) { display: block; }
+.galeria-viewer-video {
+    max-width: 100%;
+    max-height: 100%;
+}
+.galeria-viewer-filmstrip-pdf {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--color-nav-text);
+    font-size: var(--text-xl);
+}
+.galeria-viewer-img-erro {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-nav-text-muted);
+    font-size: var(--text-sm);
+}
+.galeria-viewer-img-erro:not(.d-none) { display: flex; }
+.galeria-viewer-img-erro i { font-size: var(--text-3xl); }
+
+.galeria-viewer-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+}
+.galeria-viewer-slider-label { color: var(--color-nav-text-muted); font-size: var(--text-sm); }
+.galeria-viewer-slider { width: var(--galeria-viewer-slider-w); }
+
+.galeria-viewer-filmstrip {
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    overflow-x: auto;
+    height: var(--galeria-filmstrip-h);
+}
+.galeria-viewer-filmstrip-item {
+    flex: 0 0 auto;
+    width: var(--galeria-filmstrip-thumb-size);
+    height: var(--galeria-filmstrip-thumb-size);
+    background: none;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    overflow: hidden;
+    padding: 0;
+    cursor: pointer;
+    opacity: .6;
+}
+/* thumb do filmstrip usa a classe canônica .galeria-img (layout.css) -- ver R13 */
+.galeria-viewer-filmstrip-item.active { border-color: var(--color-primary); opacity: 1; }
+.galeria-viewer-filmstrip-item:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .galeria-viewer-btn, .galeria-viewer-nav { transition: none; }
+}

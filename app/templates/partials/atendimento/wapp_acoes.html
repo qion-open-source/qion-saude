@@ -1,0 +1,72 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% set b = permissoes.botoes %}
+{% set avisos_wapp = permissoes.avisos_wapp %}
+<div id="wapp-acoes">
+
+    {% if b.reenviar_confirmacao or b.reenviar_lembrete %}
+    <div class="section-divider">
+        <div class="section-title text-xs mb-2">Mensagens WhatsApp</div>
+        <div class="flex gap-2 flex-wrap">
+            {% if b.reenviar_confirmacao %}
+            <button class="btn btn-ghost btn-sm"
+                    data-acao="reenviarMensagem" data-acao-args='["agendamento"]' type="button">
+                Reenviar confirmação
+            </button>
+            {% endif %}
+            {% if b.reenviar_lembrete %}
+            <button class="btn btn-ghost btn-sm"
+                    data-acao="reenviarMensagem" data-acao-args='["lembrete"]' type="button">
+                Reenviar lembrete
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% elif b.mostrar_widget_optin %}
+    <div class="section-divider">
+        <div class="section-title text-xs mb-2">Mensagens WhatsApp</div>
+        <div class="bordered-box">
+            <p class="text-muted text-sm mb-3">
+                Para enviar mensagens a este paciente é necessário registrar o consentimento WhatsApp.
+            </p>
+            <div class="flex items-center gap-2 flex-wrap mb-3">
+                <span class="text-muted text-sm">Telefone:</span>
+                <span class="text-base">{{ agendamento.paciente_telefone | fmt_tel }}</span>
+                {{ ui.aviso_numero_compartilhado(outras_pessoas_numero | default([]), compacto=true) }}
+                {% if optin_status and optin_status.optin == 0 %}
+                <span class="badge badge-warning">Revogado em {{ optin_status.data_revogacao | utc_local | fmt_data }}</span>
+                {% else %}
+                <span class="badge badge-muted">Sem registro</span>
+                {% endif %}
+            </div>
+            <form hx-post="/atendimento/{{ agendamento.id }}/optin-conceder"
+                  hx-target="#wapp-acoes"
+                  hx-swap="outerHTML"
+                  hx-indicator="#ind-optin-conceder"
+                  hx-disabled-elt="find button[type='submit']"
+                  class="m-0">
+                <button type="submit" class="btn btn-success btn-sm">Conceder consentimento</button>
+                <span id="ind-optin-conceder" class="htmx-indicator text-xs text-muted">Salvando…</span>
+            </form>
+        </div>
+    </div>
+
+    {% elif avisos_wapp.template_confirmacao_ausente or avisos_wapp.template_lembrete_ausente %}
+    <div class="section-divider">
+        <div class="section-title text-xs mb-2">Mensagens WhatsApp</div>
+        {% if avisos_wapp.template_confirmacao_ausente %}
+        <div class="alert alert-warning">
+            Nenhum modelo aprovado vinculado a "{{ 'confirmacao_agendamento' | finalidade_label }}".
+            Configure em <a href="/mensageria/templates/">Mensagens → Modelos</a> para habilitar o reenvio.
+        </div>
+        {% endif %}
+        {% if avisos_wapp.template_lembrete_ausente %}
+        <div class="alert alert-warning">
+            Nenhum modelo aprovado vinculado a "{{ 'lembrete_consulta' | finalidade_label }}".
+            Configure em <a href="/mensageria/templates/">Mensagens → Modelos</a> para habilitar o reenvio.
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>

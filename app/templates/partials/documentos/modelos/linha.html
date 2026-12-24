@@ -1,0 +1,22 @@
+{% from "partials/_macros/ui.html" import ativo_badge %}
+<tr id="modelo-row-{{ m.id }}">
+    <td class="text-truncate" title="{{ m.titulo }}">{{ m.titulo }}</td>
+    <td class="text-muted">{{ m.descricao or '—' }}</td>
+    <td class="text-muted">{{ m.tipos_compativeis or '—' }}</td>
+    <td class="text-muted">{{ m.fonte_cabecalho | fmt_fonte_cabecalho }}</td>
+    <td>{{ ativo_badge(m.ativo) }}</td>
+    <td>
+        <div class="table-actions">
+            <a href="/documentos/modelos/{{ m.id }}/editar{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}"
+               class="btn btn-ghost btn-sm">Editar</a>
+            <button class="btn btn-ghost btn-sm"
+                    hx-post="/documentos/modelos/{{ m.id }}/{{ 'desativar' if m.ativo else 'ativar' }}"
+                    hx-target="closest tr"
+                    hx-swap="outerHTML"
+                    hx-indicator="#htmx-indicator"
+                    hx-disabled-elt="this">
+                {{ 'Desativar' if m.ativo else 'Ativar' }}
+            </button>
+        </div>
+    </td>
+</tr>

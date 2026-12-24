@@ -1,0 +1,105 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% if erro %}
+<div class="alert alert-error mb-3">{{ erro }}</div>
+{% endif %}
+
+{% if responsaveis %}
+<div class="table-wrapper">
+    <table class="table mb-4">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Grau</th>
+                <th>Telefone</th>
+                <th>E-mail</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in responsaveis %}
+            <tr>
+                <td>
+                    {{ r.nome_completo }}
+                    {% if r.principal %}
+                    <span class="badge badge-success text-xs ml-1">Principal</span>
+                    {% endif %}
+                </td>
+                <td>{{ {"pai": "Pai", "mae": "Mãe", "avo": "Avó/Avô", "tutor": "Tutor", "outros": "Outros"}.get(r.grau_proximidade, r.grau_proximidade) }}</td>
+                <td>{{ r.telefone | fmt_tel or '—' }}{{ ui.aviso_numero_compartilhado(r.outras_pessoas_numero) }}</td>
+                <td>{{ r.email or '—' }}</td>
+                <td>
+                    <div class="table-actions">
+                        {% if not r.principal %}
+                        <button class="btn btn-ghost btn-sm"
+                            hx-post="/pacientes/{{ paciente_id }}/responsaveis/{{ r.id }}/principal"
+                            hx-target="#responsaveis-lista"
+                            hx-swap="innerHTML"
+                            hx-disabled-elt="this"
+                            hx-indicator="#ind-resp-principal-{{ r.id }}">
+                            Definir como principal
+                        </button>
+                        <span id="ind-resp-principal-{{ r.id }}" class="htmx-indicator text-xs text-muted">Salvando…</span>
+                        {% endif %}
+                        <button class="btn btn-ghost btn-sm"
+                            data-action="open-remover-resp"
+                            data-remove-url="/pacientes/{{ paciente_id }}/responsaveis/{{ r.id }}">
+                            Remover
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted text-base mb-3">Nenhum responsável cadastrado.</p>
+{% endif %}
+
+<form hx-post="/pacientes/{{ paciente_id }}/responsaveis"
+      hx-target="#responsaveis-lista"
+      hx-indicator="#htmx-indicator"
+      hx-disabled-elt="find button[type='submit']"
+      hx-disinherit="hx-disabled-elt"
+      data-validate-resp
+      class="flex gap-2 items-end flex-wrap">
+    <div class="form-group m-0 flex-1 min-w-180 relative">
+        <label for="resp-busca">Responsável</label>
+        <div class="field-clear-wrap">
+            <input type="text" id="resp-busca" data-escolha-id="#resp-pessoa-id" data-resp-search autocomplete="off"
+                   placeholder="Buscar por nome ou CPF"
+                   name="q" value="{{ dados.q if dados is defined else '' }}"
+                   hx-post="/pessoas/buscar-pessoa" hx-params="q"
+                   hx-trigger="input changed delay:300ms"
+                   hx-target="#resp-resultados"
+                   hx-include="this">
+            <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                    data-clear="#resp-busca, #resp-pessoa-id" aria-label="Limpar responsável">
+                <i class="fa-solid fa-eraser"></i>
+            </button>
+        </div>
+        <input type="hidden" name="pessoa_id" id="resp-pessoa-id" value="{{ dados.pessoa_id if dados is defined else '' }}">
+        <div id="resp-resultados" class="dropdown-results"></div>
+        <small data-resp-hint class="text-danger text-sm d-none">Selecione um resultado da busca</small>
+    </div>
+    <div class="form-group m-0 w-140">
+        <label for="resp-grau">Grau</label>
+        <select id="resp-grau" name="grau" required>
+            {% for valor, rotulo in [('pai', 'Pai'), ('mae', 'Mãe'), ('avo', 'Avó/Avô'), ('tutor', 'Tutor'), ('outros', 'Outros')] %}
+            <option value="{{ valor }}" {% if dados is defined and dados.grau == valor %}selected{% endif %}>{{ rotulo }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-ghost shrink-0">+ Adicionar</button>
+</form>
+
+<div id="modal-remover-resp" class="modal-overlay" data-modal-close="modal-remover-resp">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-user-minus text-danger mr-2"></i>Remover responsável</h3>
+        <p>Remover este responsável do paciente?</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" data-modal-close="modal-remover-resp">Cancelar</button>
+            <button class="btn btn-danger" data-action="confirmar-remover-resp">Remover</button>
+        </div>
+    </div>
+</div>

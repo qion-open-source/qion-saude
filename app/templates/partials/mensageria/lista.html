@@ -1,0 +1,74 @@
+{% from "partials/_macros/ui.html" import status_mensagem %}
+{% if mensagens %}
+{% set _ret_pairs = [("ret_page", paginacao.pagina), ("ret_page_size", paginacao.por_pagina)] %}
+{% if q %}{% set _ = _ret_pairs.append(("ret_q", q)) %}{% endif %}
+{% if q_profissional %}{% set _ = _ret_pairs.append(("ret_q_profissional", q_profissional)) %}{% endif %}
+{% for s in status_selecionados | default([]) %}{% set _ = _ret_pairs.append(("ret_status", s)) %}{% endfor %}
+{% if status_tocado %}{% set _ = _ret_pairs.append(("ret_status_tocado", "1")) %}{% endif %}
+{% if data_inicio %}{% set _ = _ret_pairs.append(("ret_data_inicio", data_inicio)) %}{% endif %}
+{% if data_fim %}{% set _ = _ret_pairs.append(("ret_data_fim", data_fim)) %}{% endif %}
+{% set _ret_qs = _ret_pairs | urlencode %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Destinatário</th>
+                <th>Programado para</th>
+                <th>Enviado em</th>
+                <th>Finalidade</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mf in mensagens %}
+            <tr id="msg-row-{{ mf.id }}">
+                <td>
+                    {% if mf.pessoa_nome %}
+                    <strong class="text-truncate">{{ mf.pessoa_nome }}</strong>
+                    {% else %}
+                    {{ mf.numero_destino | fmt_tel or '—' }}
+                    {% endif %}
+                    {% if mf.profissional_nome %}
+                    <span class="d-block text-muted text-sm">{{ mf.profissional_nome | nome_curto }}{% if mf.profissional_identidade %} — {{ mf.profissional_identidade }}{% endif %}</span>
+                    {% endif %}
+                </td>
+                <td class="text-nowrap">{{ mf.agendado_para | fmt_dt }}</td>
+                <td class="text-nowrap">{{ mf.enviado_em | utc_local | fmt_dt }}</td>
+                <td>
+                    {% if mf.finalidade %}{{ mf.finalidade | finalidade_label }}
+                    {% elif mf.tipo == 'template' and mf.template_nome %}{{ mf.template_nome }}
+                    {% else %}{{ mf.tipo }}{% endif %}
+                </td>
+                <td>
+                    {{ status_mensagem(mf) }}
+                </td>
+                <td>
+                    <div class="table-actions">
+                        <a href="/mensageria/fila/{{ mf.id }}/ver?{{ _ret_qs }}" class="btn btn-ghost btn-sm">Ver</a>
+                        {% if mf.status == 'pendente' and not mf.wamid %}
+                        <a href="/mensageria/fila/{{ mf.id }}/editar?{{ _ret_qs }}" class="btn btn-ghost btn-sm">Editar</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/mensageria/fila/buscar" %}
+{% set _pag_target = "#lista-fila" %}
+{% set _pag_include = "#form-filtros" %}
+{% set _pag_base_url = "/mensageria/fila" %}
+{% set _pag_q = q | default('') %}
+{% set _pag_extra_pairs = [] %}
+{% for s in status_selecionados | default([]) %}{% set _ = _pag_extra_pairs.append(("status", s)) %}{% endfor %}
+{% if data_inicio %}{% set _ = _pag_extra_pairs.append(("data_inicio", data_inicio)) %}{% endif %}
+{% if data_fim %}{% set _ = _pag_extra_pairs.append(("data_fim", data_fim)) %}{% endif %}
+{% if status_tocado %}{% set _ = _pag_extra_pairs.append(("status_tocado", "1")) %}{% endif %}
+{% if q_profissional %}{% set _ = _pag_extra_pairs.append(("q_profissional", q_profissional)) %}{% endif %}
+{% set _pag_extra_qs = ("&" ~ (_pag_extra_pairs | urlencode)) if _pag_extra_pairs else "" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma mensagem encontrada.</div>
+{% endif %}

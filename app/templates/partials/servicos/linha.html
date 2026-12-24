@@ -1,0 +1,30 @@
+{% from "partials/_macros/ui.html" import ativo_badge %}
+<tr id="svc-row-{{ s.id }}">
+    <td><code>{{ s.codigo }}</code></td>
+    <td class="text-truncate" title="{{ s.descricao }}">{{ s.descricao }}</td>
+    <td>{{ ativo_badge(s.ativo) }}</td>
+    <td>{{ ativo_badge(s.exibir_agendamento, label_ativo="Na agenda", label_inativo="—", extra_class="text-xs") }}</td>
+    <td>
+        <div class="table-actions">
+            <a href="/servicos/{{ s.id }}/editar{% if paginacao is defined %}?ret_page={{ paginacao.pagina }}&ret_q={{ q | default('') | urlencode }}&ret_page_size={{ paginacao.por_pagina }}{% endif %}" class="btn btn-ghost btn-sm">Editar</a>
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/servicos/{{ s.id }}/{{ 'desativar' if s.ativo else 'ativar' }}"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-svc-toggle-{{ s.id }}">
+                {{ 'Desativar' if s.ativo else 'Ativar' }}
+            </button>
+            <span id="ind-svc-toggle-{{ s.id }}" class="htmx-indicator text-xs text-muted">{{ 'Desativando…' if s.ativo else 'Ativando…' }}</span>
+            <button class="btn btn-ghost btn-sm"
+                hx-post="/servicos/{{ s.id }}/agenda/{{ 'remover' if s.exibir_agendamento else 'adicionar' }}"
+                hx-target="closest tr"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this"
+                hx-indicator="#ind-svc-agenda-{{ s.id }}">
+                {{ 'Remover da agenda' if s.exibir_agendamento else 'Adicionar à agenda' }}
+            </button>
+            <span id="ind-svc-agenda-{{ s.id }}" class="htmx-indicator text-xs text-muted">Atualizando…</span>
+        </div>
+    </td>
+</tr>

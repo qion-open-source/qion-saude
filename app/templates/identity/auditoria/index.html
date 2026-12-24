@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Auditoria{% endblock %}
+
+{% block content %}
+{{ ui.page_header("Auditoria") }}
+
+<div class="card">
+    <form id="form-filtros-auditoria" class="filter-bar">
+        <input type="hidden" name="page" value="{{ paginacao.pagina }}">
+
+        <div class="w-full">
+            <div class="filter-bar-group relative">
+                <label class="filter-label" for="filtro-usuario-busca">Usuário</label>
+                <div class="field-clear-wrap">
+                    <input type="text" id="filtro-usuario-busca" autocomplete="off"
+                        {# noqa: CR6 -- busca de sugestões (target #filtro-usuario-resultados), não afeta a lista paginada; quem rebusca a auditoria é #filtro-usuario-id (hx-trigger=change, já com page_size no hx-include) #}
+                        placeholder="Todos (digite para buscar)"
+                        value="{{ f_usuario_nome }}"
+                        hx-get="/identity/usuarios/auditoria/buscar-usuario"
+                        hx-trigger="input changed delay:300ms"
+                        hx-target="#filtro-usuario-resultados"
+                        hx-include="this"
+                        name="q">
+                    <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                            data-clear="#filtro-usuario-busca, #filtro-usuario-id" aria-label="Limpar filtro de usuário">
+                        <i class="fa-solid fa-eraser"></i>
+                    </button>
+                </div>
+                <input type="hidden" name="usuario_id_filtro" id="filtro-usuario-id" value="{{ f_usuario_id }}"
+                    hx-get="/identity/usuarios/auditoria/buscar"
+                    hx-trigger="change"
+                    hx-target="#tabela-auditoria"
+                    hx-include="#form-filtros-auditoria, [name='page_size']"
+                    hx-indicator="#busca-indicador"
+                    hx-vals='{"page": 1}'>
+                <div id="filtro-usuario-resultados" class="dropdown-results"></div>
+            </div>
+        </div>
+
+        <div class="filter-bar-group">
+            <label class="filter-label" for="filtro-entidade">Entidade</label>
+            <select id="filtro-entidade" name="entidade"
+                {# noqa: CR5 -- enum fixo em _ENTIDADES_AUDITORIA (app/routers/identity_usuarios.py), não é consulta ao banco #}
+                hx-get="/identity/usuarios/auditoria/buscar"
+                hx-trigger="change"
+                hx-target="#tabela-auditoria"
+                hx-include="#form-filtros-auditoria, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+                <option value="">Todas</option>
+                {% for e in entidades %}
+                <option value="{{ e }}" {% if f_entidade == e %}selected{% endif %}>{{ e }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-bar-group">
+            <label class="filter-label" for="filtro-acao">Ação</label>
+            <select id="filtro-acao" name="acao"
+                {# noqa: CR5 -- enum fixo em _ACOES_AUDITORIA (app/routers/identity_usuarios.py), não é consulta ao banco #}
+                hx-get="/identity/usuarios/auditoria/buscar"
+                hx-trigger="change"
+                hx-target="#tabela-auditoria"
+                hx-include="#form-filtros-auditoria, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+                <option value="">Todas</option>
+                {% for a in acoes %}
+                <option value="{{ a }}" {% if f_acao == a %}selected{% endif %}>{{ a }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-bar-group">
+            <label class="filter-label" for="filtro-origem">Origem</label>
+            <select id="filtro-origem" name="origem"
+                {# noqa: CR5 -- enum fixo em _ORIGENS_AUDITORIA (app/routers/identity_usuarios.py), não é consulta ao banco #}
+                hx-get="/identity/usuarios/auditoria/buscar"
+                hx-trigger="change"
+                hx-target="#tabela-auditoria"
+                hx-include="#form-filtros-auditoria, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+                <option value="">Todas</option>
+                {% for o in origens %}
+                <option value="{{ o }}" {% if f_origem == o %}selected{% endif %}>{{ o }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-bar-group">
+            <label class="filter-label" for="filtro-data-inicio">Data inicial</label>
+            <input type="date" id="filtro-data-inicio" name="data_inicio" value="{{ f_data_inicio }}"
+                hx-get="/identity/usuarios/auditoria/buscar"
+                hx-trigger="change"
+                hx-target="#tabela-auditoria"
+                hx-include="#form-filtros-auditoria, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <div class="filter-bar-group">
+            <label class="filter-label" for="filtro-data-fim">Data final</label>
+            <input type="date" id="filtro-data-fim" name="data_fim" value="{{ f_data_fim }}"
+                hx-get="/identity/usuarios/auditoria/buscar"
+                hx-trigger="change"
+                hx-target="#tabela-auditoria"
+                hx-include="#form-filtros-auditoria, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <button type="button" class="btn btn-ghost self-end" data-clear="#filtro-usuario-busca, #filtro-usuario-id, #filtro-entidade, #filtro-acao, #filtro-origem, #filtro-data-inicio, #filtro-data-fim" aria-label="Limpar filtros">
+            Limpar
+        </button>
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+    </form>
+
+    <div id="tabela-auditoria" aria-live="polite">
+        {% include "partials/identity/auditoria/lista.html" %}
+    </div>
+</div>
+{% endblock %}

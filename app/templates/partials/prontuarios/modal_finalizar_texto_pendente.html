@@ -1,0 +1,12 @@
+{# Modal de prontuarios/editor.html para finalizar com texto não salvo; os handlers ficam no editor. #}
+<div id="modal-finalizar-pendente" class="modal-overlay" data-modal-close="modal-finalizar-pendente">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-triangle-exclamation text-muted mr-2"></i>Ficha com texto não salvo</h3>
+        <p>O texto desta ficha de evolução ainda não foi salvo. Escolha como finalizar o atendimento:</p>
+        <div class="modal-actions flex-col">
+            <button type="button" class="btn btn-primary w-full" id="btn-finalizar-salvar-assinar">Salvar, assinar e finalizar</button>
+            <button type="button" class="btn btn-ghost w-full" id="btn-finalizar-salvar">Salvar e finalizar</button>
+            <button type="button" class="btn btn-ghost w-full" data-modal-close="modal-finalizar-pendente">Cancelar</button>
+        </div>
+    </div>
+</div>

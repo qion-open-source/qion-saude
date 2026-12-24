@@ -1,0 +1,28 @@
+{% from "partials/_macros/ui.html" import status_badge %}
+{% if itens %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr><th>Descrição</th><th>Vencimento</th><th>Valor</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            {% for c in itens %}
+            <tr id="comissao-row-{{ c.id }}">
+                <td>{{ c.descricao }}</td>
+                <td>{{ c.data_vencimento | fmt_data }}</td>
+                <td>R$ {{ c.valor | fmt_brl }}</td>
+                <td>{{ status_badge(c.status, 'financeiro') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/financeiro/comissoes/minhas/buscar" %}
+{% set _pag_target = "#tabela-comissoes" %}
+{% set _pag_include = "#status" %}
+{% set _pag_base_url = "/financeiro/comissoes/minhas" %}
+{% set _pag_extra_qs = "&status=" ~ (status | default('')) %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhuma comissão encontrada.</div>
+{% endif %}

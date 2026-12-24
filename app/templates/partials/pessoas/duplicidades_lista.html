@@ -1,0 +1,79 @@
+{# Item 3.6: pares de possíveis duplicidades, ou os marcados como "Não é duplicidade" (marcados = "1").
+   Não mostra CPF, e-mail nem telefone. #}
+{% macro cadastro(p) -%}
+<div class="mb-2">
+    <a href="/pessoas/{{ p.id }}" target="_blank" rel="noopener">{{ p.nome_completo }}</a>
+    <small class="d-block text-sm text-muted">
+        {%- if p.data_nascimento %}Nascimento: {{ p.data_nascimento | fmt_data }}{% endif -%}
+        {%- if p.paciente_id %}{{ " · " if p.data_nascimento }}paciente{% endif -%}
+        {%- if p.usuario_papel %}{{ " · " if p.data_nascimento or p.paciente_id }}usuário — {{ p.usuario_papel | fmt_status('papel') }}{% endif -%}
+    </small>
+</div>
+{%- endmacro %}
+{% macro retorno() -%}
+<input type="hidden" name="ret_page" value="{{ paginacao.pagina }}">
+<input type="hidden" name="ret_q" value="{{ q | default('') }}">
+<input type="hidden" name="ret_page_size" value="{{ paginacao.por_pagina }}">
+{%- endmacro %}
+{% set _ret_qs = "ret_page=" ~ paginacao.pagina ~ "&ret_page_size=" ~ paginacao.por_pagina ~ ("&ret_q=" ~ (q | urlencode) if q else "") %}
+{% if itens %}
+<div class="table-wrapper">
+    <table class="table table-empilhada">
+        <thead>
+            <tr>
+                <th>Cadastros</th>
+                <th>{{ "Marcado em" if marcados else "Coincidência" }}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in itens %}
+            <tr id="duplicidade-row-{{ item.id if marcados else item.a.id ~ '-' ~ item.b.id }}">
+                <td>
+                    {{ cadastro(item.a) }}
+                    {{ cadastro(item.b) }}
+                </td>
+                {% if marcados %}
+                <td data-rotulo="Marcado em:">{{ item.criado_em | utc_local | fmt_data }}</td>
+                <td>
+                    <div class="table-actions">
+                        <form method="post" action="/pessoas/duplicidades/{{ item.id }}/desfazer">
+                            {{ retorno() }}
+                            <button type="submit" class="btn btn-ghost btn-sm">Voltar a mostrar</button>
+                        </form>
+                    </div>
+                </td>
+                {% else %}
+                <td>
+                    <span class="badge {{ 'badge-warning' if item.forte else 'badge-muted' }}">{{ "Forte" if item.forte else "Médio" }}</span>
+                    <small class="d-block text-sm">
+                        {%- for m in item.motivos %}{{ rotulos[m] }}{{ ", " if not loop.last }}{% endfor -%}
+                    </small>
+                </td>
+                <td>
+                    <div class="table-actions">
+                        <a href="/pessoas/{{ item.a.id }}/mesclar/{{ item.b.id }}?{{ _ret_qs }}" class="btn btn-ghost btn-sm">Comparar</a>
+                        <form method="post" action="/pessoas/duplicidades/nao-duplicidade">
+                            <input type="hidden" name="pessoa_a_id" value="{{ item.a.id }}">
+                            <input type="hidden" name="pessoa_b_id" value="{{ item.b.id }}">
+                            {{ retorno() }}
+                            <button type="submit" class="btn btn-ghost btn-sm">Não é duplicidade</button>
+                        </form>
+                    </div>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url = "/pessoas/duplicidades/lista" %}
+{% set _pag_target = "#tabela-duplicidades" %}
+{% set _pag_include = "#busca, #duplicidades-marcados" %}
+{% set _pag_base_url = "/pessoas/duplicidades" %}
+{% set _pag_q = q | default('') %}
+{% set _pag_extra_qs = "&marcados=1" if marcados else "" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">{{ "Nenhum par marcado como não duplicidade." if marcados else "Nenhuma possível duplicidade encontrada." }}</div>
+{% endif %}

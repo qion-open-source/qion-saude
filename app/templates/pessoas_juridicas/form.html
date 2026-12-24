@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{% if pj %}Editar Empresa{% else %}Nova Empresa{% endif %}{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Editar Empresa" if pj else "Nova Empresa") %}
+    <a href="{{ cancel_url }}" class="btn btn-ghost">← Voltar</a>
+    {% if pj %}<a href="/pessoas-juridicas/nova" class="btn btn-primary">+ Nova Empresa</a>{% endif %}
+{% endcall %}
+
+{% call ui.form_shell(action_url=action_url, erro=erro, ret_page=ret_page, ret_q=ret_q, ret_page_size=ret_page_size) %}
+        <div class="section-title">Dados da Empresa</div>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label class="required" for="cnpj">CNPJ</label>
+                <input type="text" id="cnpj" name="cnpj" data-mask-cnpj
+                    placeholder="00.000.000/0000-00"
+                    value="{{ dados.cnpj if dados else (pj.cnpj | fmt_cnpj if pj else '') }}" required>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label class="required" for="nome_fantasia">Nome Fantasia</label>
+                <input type="text" id="nome_fantasia" name="nome_fantasia" data-uppercase
+                    value="{{ dados.nome_fantasia if dados else (pj.nome_fantasia if pj else '') }}" required>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label for="codigo">Código</label>
+                <input type="text" id="codigo" name="codigo"
+                    value="{{ dados.codigo or '' if dados else (pj.codigo or '' if pj else '') }}">
+                <span class="error-msg"></span>
+            </div>
+        </div>
+
+        <div class="section-title mt-6">Contato</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" data-validate="email"
+                    value="{{ dados.email or '' if dados else (pj.email or '' if pj else '') }}">
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label for="telefone">Telefone</label>
+                <input type="tel" id="telefone" name="telefone" data-validate="telefone" data-format-phone
+                    placeholder="(00) 00000-0000"
+                    value="{{ dados.telefone or '' if dados else (pj.telefone | fmt_tel if pj and pj.telefone else '') }}">
+                <span class="error-msg"></span>
+            </div>
+        </div>
+
+        <div class="section-title mt-6">Endereço</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cep">CEP</label>
+                <input type="text" id="cep" name="cep" data-cep
+                    placeholder="00000-000"
+                    value="{{ dados.cep or '' if dados else (pj.cep or '' if pj else '') }}">
+            </div>
+            <div class="form-group">
+                <label for="logradouro">Logradouro</label>
+                <input type="text" id="logradouro" name="logradouro" data-uppercase
+                    value="{{ dados.logradouro or '' if dados else (pj.logradouro or '' if pj else '') }}">
+            </div>
+        </div>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label for="numero">Número</label>
+                <input type="text" id="numero" name="numero"
+                    value="{{ dados.numero or '' if dados else (pj.numero or '' if pj else '') }}">
+            </div>
+            <div class="form-group">
+                <label for="complemento">Complemento</label>
+                <input type="text" id="complemento" name="complemento"
+                    value="{{ dados.complemento or '' if dados else (pj.complemento or '' if pj else '') }}">
+            </div>
+            <div class="form-group">
+                <label for="bairro">Bairro</label>
+                <input type="text" id="bairro" name="bairro" data-uppercase
+                    value="{{ dados.bairro or '' if dados else (pj.bairro or '' if pj else '') }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" name="cidade" data-uppercase
+                    value="{{ dados.cidade or '' if dados else (pj.cidade or '' if pj else '') }}">
+            </div>
+            <div class="form-group">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado">
+                    <option value="">Selecione</option>
+                    {% set current_estado = dados.estado if dados else (pj.estado if pj else '') %}
+                    {% for uf, nome in [('AC','Acre'),('AL','Alagoas'),('AP','Amapá'),('AM','Amazonas'),('BA','Bahia'),('CE','Ceará'),('DF','Distrito Federal'),('ES','Espírito Santo'),('GO','Goiás'),('MA','Maranhão'),('MT','Mato Grosso'),('MS','Mato Grosso do Sul'),('MG','Minas Gerais'),('PA','Pará'),('PB','Paraíba'),('PR','Paraná'),('PE','Pernambuco'),('PI','Piauí'),('RJ','Rio de Janeiro'),('RN','Rio Grande do Norte'),('RS','Rio Grande do Sul'),('RO','Rondônia'),('RR','Roraima'),('SC','Santa Catarina'),('SP','São Paulo'),('SE','Sergipe'),('TO','Tocantins')] %}
+                    <option value="{{ uf }}" {% if current_estado == uf %}selected{% endif %}>{{ nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+{% endcall %}
+{% endblock %}

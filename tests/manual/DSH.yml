@@ -1,0 +1,21 @@
+modulo: DSH
+onda: continuo
+casos:
+  - id: DSH-01
+    titulo: Painel inicial por papel
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/routers/dashboard.py
+    pre_condicoes:
+      - Agendamentos, documentos e mensagens de dois profissionais.
+    passos:
+      - Abra Dashboard e passe por todas as abas.
+      - Clique num número de cada aba.
+    esperado:
+      - Profissional não vê a aba Mensagens, e os números são só dos registros dele.
+      - Os outros papéis veem os números de todos.
+      - O número clicado abre a lista com a mesma quantidade.
+    criticidade: alta
+    automatizavel: true

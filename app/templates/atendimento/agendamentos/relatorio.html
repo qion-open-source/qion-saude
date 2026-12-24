@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Relatório de Atendimentos{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Relatório de Atendimentos") %}<a href="/atendimento/" class="btn btn-ghost">← Voltar</a>{% endcall %}
+
+<div class="card">
+    <form id="form-filtros-relatorio" class="filter-bar">
+
+        <div class="filter-bar-group">
+            <label class="filter-label">Paciente</label>
+            <input type="text" name="q" id="relatorio-q" value="{{ q }}"
+                placeholder="Buscar por nome..."
+                hx-get="/atendimento/relatorio/buscar"
+                hx-trigger="input changed delay:350ms"
+                hx-target="#tabela-relatorio"
+                hx-include="#form-filtros-relatorio, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <div class="filter-bar-group">
+            <label class="filter-label" for="relatorio-data-inicio">De</label>
+            <input type="date" name="data_inicio" id="relatorio-data-inicio" value="{{ data_inicio }}"
+                hx-get="/atendimento/relatorio/buscar"
+                hx-trigger="change"
+                hx-target="#tabela-relatorio"
+                hx-include="#form-filtros-relatorio, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <div class="filter-bar-group">
+            <label class="filter-label" for="relatorio-data-fim">Até</label>
+            <input type="date" name="data_fim" id="relatorio-data-fim" value="{{ data_fim }}"
+                hx-get="/atendimento/relatorio/buscar"
+                hx-trigger="change"
+                hx-target="#tabela-relatorio"
+                hx-include="#form-filtros-relatorio, [name='page_size']"
+                hx-indicator="#busca-indicador"
+                hx-vals='{"page": 1}'>
+        </div>
+
+        <button type="button" class="btn btn-ghost self-end" data-clear="#relatorio-data-inicio, #relatorio-data-fim, #relatorio-q" aria-label="Limpar filtros">
+            Limpar
+        </button>
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+
+    </form>
+
+    <p class="text-muted mb-4">
+        {{ paginacao.total }} atendimento(s) concluído(s) no período.
+    </p>
+
+    <div id="tabela-relatorio" aria-live="polite">
+        {% include "partials/atendimento/relatorio_lista.html" %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}{% endblock %}

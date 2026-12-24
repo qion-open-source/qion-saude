@@ -1,0 +1,114 @@
+modulo: AGE
+onda: 2
+casos:
+  - id: AGE-01
+    titulo: Profissional sem dados ou sem horários
+    papeis: [profissional, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_agendamento_multiusuario.md
+    pre_condicoes:
+      - Um profissional sem dados profissionais e outro sem horários.
+    passos:
+      - Com cada profissional, abra a agenda.
+      - Com colaborador, abra a agenda e o Novo agendamento e procure os dois.
+    esperado:
+      - O sistema leva o profissional ao cadastro que falta, com um aviso.
+      - Para o colaborador, os dois não aparecem como opção.
+    criticidade: alta
+    automatizavel: true
+
+  - id: AGE-02
+    titulo: Escolha da agenda
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_agendamento_multiusuario.md
+    pre_condicoes:
+      - Dois profissionais com dados e horários.
+    passos:
+      - Abra a agenda.
+    esperado:
+      - Administrador e colaborador escolhem de quem é a agenda.
+      - Profissional vai direto para a própria agenda e não consegue abrir a de outro pelo endereço.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: AGE-03
+    titulo: Lista de agendamentos por papel
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_agendamento_multiusuario.md
+    pre_condicoes:
+      - Agendamentos de dois profissionais.
+    passos:
+      - Abra Agendamentos.
+      - Busque pelo nome do outro profissional.
+    esperado:
+      - Administrador e colaborador veem os dois.
+      - Profissional vê só os próprios, também na busca.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: AGE-04
+    titulo: Dia bloqueado no calendário
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/calendario.py
+    pre_condicoes:
+      - Um evento ativo no Calendário, numa data futura em que o profissional atende.
+    passos:
+      - Abra a agenda na semana do evento.
+      - Tente criar um agendamento nessa data.
+      - Desative o evento e tente de novo.
+    esperado:
+      - O dia aparece marcado na agenda.
+      - A criação é recusada com o motivo.
+      - Com o evento desativado, o agendamento é criado.
+    criticidade: alta
+    automatizavel: true
+
+  - id: AGE-05
+    titulo: Conflito de horário
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/atendimento.py
+    pre_condicoes:
+      - Um agendamento amanhã, dentro do expediente.
+    passos:
+      - Crie outro para o mesmo profissional no mesmo horário.
+      - Crie outro para o mesmo paciente, com outro profissional, no mesmo horário.
+      - Crie um fora do expediente.
+    esperado:
+      - Os três são recusados, cada um com o seu motivo.
+      - O que foi digitado continua na tela.
+    criticidade: alta
+    automatizavel: true
+
+  - id: AGE-06
+    titulo: Esticar o fim no calendário
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/atendimento.py
+    pre_condicoes:
+      - Um agendamento confirmado amanhã, de paciente com telefone.
+    passos:
+      - No calendário, arraste a borda de baixo do agendamento para aumentar o fim.
+      - Abra o agendamento e veja as mensagens.
+      - Volte ao calendário e arraste o agendamento para outro horário.
+      - Abra o agendamento e veja as mensagens de novo.
+    esperado:
+      - Ao esticar só o fim, as mensagens continuam as mesmas; nenhuma confirmação nova é agendada.
+      - Ao mudar o início, as mensagens pendentes são canceladas e as novas ficam com o horário novo.
+    criticidade: alta
+    automatizavel: true

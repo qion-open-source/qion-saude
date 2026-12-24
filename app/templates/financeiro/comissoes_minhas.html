@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Minhas Comissões{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Minhas Comissões") %}{% endcall %}
+
+<div class="card">
+    <div class="filter-bar-group mb-4">
+        <label class="filter-label" for="status">Status</label>
+        <select id="status" name="status"
+            hx-get="/financeiro/comissoes/minhas/buscar" hx-trigger="change" hx-target="#tabela-comissoes"
+            hx-include="[name='page_size']" hx-vals='{"page": 1}'>
+            <option value="">Todos</option>
+            <option value="pendente" {% if status == 'pendente' %}selected{% endif %}>Pendente</option>
+            <option value="pago" {% if status == 'pago' %}selected{% endif %}>Pago</option>
+            <option value="cancelado" {% if status == 'cancelado' %}selected{% endif %}>Cancelado</option>
+        </select>
+    </div>
+    <div id="tabela-comissoes" aria-live="polite">
+        {% include "partials/financeiro/comissoes_minhas_lista.html" %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Ficha de Evolução — {{ prontuario.paciente_nome }}{% endblock %}
+
+{% block content %}
+{% set pode_editar = eh_responsavel and agendamento.status == 'em_atendimento' and not prontuario.assinado %}
+
+<div class="page-header page-header-quebra">
+    <div class="page-header-titulo">
+        <h1>Ficha de Evolução</h1>
+        <p class="page-header-subtitulo">{{ prontuario.paciente_nome }}</p>
+    </div>
+    <div class="page-actions">
+        <a href="/prontuarios/agendamento/{{ agendamento.id }}" class="btn btn-ghost">← Voltar</a>
+        <a href="/atendimento/{{ agendamento.id }}" class="btn btn-ghost">Agenda</a>
+        <a href="{{ url_calendario }}" class="btn btn-ghost">Calendário</a>
+        <a href="/pacientes/{{ agendamento.paciente_id }}/perfil-clinico?ret_source=atendimento&ag_id={{ agendamento.id }}" class="btn btn-ghost">Perfil Clínico</a>
+        {% if pode_editar %}
+        <a href="/prontuarios/{{ prontuario.id }}/editar" class="btn btn-ghost">Editar</a>
+        <a href="/prontuarios/{{ prontuario.id }}/assinar" class="btn btn-ghost">Assinar</a>
+        {% endif %}
+        {% if agendamento.status == 'em_atendimento' %}
+        <button type="button" class="btn btn-danger"
+                data-modal-open="modal-finalizar">
+            Finalizar Atendimento
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="meta-row">
+        <span>Data: <strong class="text-default">{{ prontuario.data_atendimento | fmt_data }}</strong></span>
+        <span>
+            Assinatura:
+            {% if prontuario.assinado %}
+            <span class="badge badge-success">Assinado em {{ prontuario.assinado_em | utc_local | fmt_data }}</span>
+            {% else %}
+            <span class="badge badge-warning">Não assinado</span>
+            {% endif %}
+        </span>
+    </div>
+</div>
+
+<div class="card">
+    {% if prontuario.conteudo and prontuario.conteudo.startswith('<') %}
+    <div class="rich-content text-base line-height-relaxed">{{ prontuario.conteudo | sanitize_html | safe }}</div>
+    {% else %}
+    <pre class="content-viewer">{{ prontuario.conteudo }}</pre>
+    {% endif %}
+</div>
+
+{% if prontuario.hash_assinatura %}
+<div class="card mt-4">
+    <div class="text-xs text-muted">Hash de assinatura</div>
+    <code class="text-sm word-break-all">{{ prontuario.hash_assinatura }}</code>
+</div>
+{% endif %}
+
+{# ── Modal: Finalizar Atendimento ──────────────────────────────────────── #}
+{% if agendamento.status == 'em_atendimento' %}
+{% include "partials/prontuarios/modal_finalizar_atendimento.html" %}
+{% endif %}
+
+{% endblock %}
+{% block extra_scripts %}
+{% if agendamento.status == 'em_atendimento' %}
+<script src="/static/js/pages/finalizar-atendimento.js?v={{ _sv }}"></script>
+<script type="application/json" id="dados-prontuarios-finalizar">{{ {"agendamento_id": agendamento.id, "reabrir_se_falhar": false} | tojson }}</script>
+<script src="/static/js/pages/prontuarios-finalizar.js?v={{ _sv }}"></script>
+{% endif %}
+{% endblock %}

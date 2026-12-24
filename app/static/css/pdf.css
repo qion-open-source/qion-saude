@@ -1,0 +1,570 @@
+/* QiON — PDF document stylesheet (WeasyPrint)
+   Isolated from the web design system. Not listed in COMPONENT_CSS.
+   Uses @page running elements: #cabecalho-pdf e #rodape-pdf.
+
+   Conformance note: this file is a PRINT sheet, intentionally uses pt/mm/cm,
+   raw hex values, and serif fonts outside the web design-system token set.
+   See docs/design_system.md § "Folha de Impressão".
+*/
+
+/* ── Tokens de impressão ─────────────────────────────────────────────────────
+   Fonte única de verdade para estilos de papelaria.
+   Alterar aqui reflete em todo o documento.
+*/
+
+:root {
+    --pdf-font-serif:      "Georgia", "Times New Roman", "Liberation Serif", serif;
+    --pdf-font-mono:       "Courier New", monospace;
+    --pdf-divisoria-cor:   #333333;
+    --pdf-divisoria-peso:  0.5pt;
+    --pdf-qr-tamanho:      57pt;   /* ≈ 2 cm (1 cm ≈ 28.35 pt); 2 QR lado a lado */
+    --pdf-qr-celula:       170pt;  /* largura de cada QR com a nota abaixo */
+    --pdf-ass-img-altura:  34pt;
+    --pdf-ass-img-largura: 120pt;
+    --pdf-ass-espaco-topo: 18pt;
+    --pdf-cor-principal:   #1a1a1a;
+    --pdf-cor-secundaria:  #444444;
+    --pdf-cor-terciaria:   #555555;
+    --pdf-cor-nota:        #777777;
+    --pdf-cor-borda-leve:  #cccccc;
+    --pdf-fonte-arial:      "Liberation Sans", "Arial", sans-serif;          /* fontes do editor de texto */
+    --pdf-fonte-times:      "Liberation Serif", "Times New Roman", serif;
+    --pdf-fonte-courier:    "Liberation Mono", "Courier New", monospace;
+    --pdf-tam-pequeno:      0.75em;  /* tamanhos do editor: mesma proporção da tela */
+    --pdf-tam-grande:       1.5em;
+    --pdf-tam-muito-grande: 2.5em;
+    --pdf-recuo:            3em;     /* um nível de recuo (ql-indent-N) */
+    --pdf-tabela-titulo-fundo: #f2f2f2;  /* linha de título da tabela do editor */
+}
+
+/* ── Página A4 ───────────────────────────────────────────────────────────── */
+
+@page {
+    size: A4 portrait;
+    margin: 4cm 2cm 2.5cm 2cm;
+
+    @top-center {
+        content: element(cabecalho-pdf);
+        vertical-align: bottom;
+    }
+
+    @bottom-center {
+        content: element(rodape-pdf);
+        vertical-align: top;
+    }
+}
+
+/* ── Reset / Base ─────────────────────────────────────────────────────────── */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 11pt;
+}
+
+body {
+    font-family: var(--pdf-font-serif);
+    font-size: 11pt;
+    color: var(--pdf-cor-principal);
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+}
+
+/* ── Cabeçalho (running header) ──────────────────────────────────────────── */
+
+#cabecalho-pdf {
+    position: running(cabecalho-pdf);
+    width: 100%;
+    padding-bottom: 15pt;
+}
+
+.cab-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.8cm;
+}
+
+.cab-logo img {
+    max-height: 55pt;
+    max-width: 110pt;
+    object-fit: contain;
+}
+
+.cab-info {
+    flex: 1;
+}
+
+.cab-nome {
+    font-size: 13pt;
+    font-weight: 700;
+    color: var(--pdf-cor-principal);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.cab-ocupacao {
+    font-size: 9.5pt;
+    color: var(--pdf-cor-secundaria);
+    margin-top: 1pt;
+}
+
+.cab-identidade {
+    font-size: 9pt;
+    color: var(--pdf-cor-terciaria);
+}
+
+.cab-doc {
+    font-size: 9pt;
+    color: var(--pdf-cor-terciaria);
+}
+
+.cab-contato {
+    font-size: 9pt;
+    color: var(--pdf-cor-terciaria);
+}
+
+.cab-linha {
+    border-top: var(--pdf-divisoria-peso) solid var(--pdf-divisoria-cor);
+    margin-top: 4pt;
+}
+
+/* ── Rodapé (running footer) ─────────────────────────────────────────────── */
+
+#rodape-pdf {
+    position: running(rodape-pdf);
+    width: 100%;
+    font-size: 8pt;
+    color: var(--pdf-cor-nota);
+    padding-top: 15pt;
+}
+
+.rod-linha {
+    border-top: var(--pdf-divisoria-peso) solid var(--pdf-divisoria-cor);
+    margin-bottom: 3pt;
+}
+
+.rod-conteudo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rod-texto {
+    font-size: 8pt;
+}
+
+.rod-direito {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.rod-docnum {
+    font-size: 8pt;
+}
+
+.rod-pagina::after {
+    content: "Página " counter(page) " de " counter(pages);
+    font-size: 8pt;
+}
+
+/* ── Corpo do documento ──────────────────────────────────────────────────── */
+
+main {
+    padding-top: 4pt;
+}
+
+.doc-titulo {
+    font-size: 13pt;
+    font-weight: 700;
+    text-align: center;
+    margin: 0pt 0 16pt 0;
+    color: var(--pdf-cor-principal);
+    text-transform: uppercase;
+    letter-spacing: 0.5pt;
+    border-top: var(--pdf-divisoria-peso) solid var(--pdf-divisoria-cor);
+    border-bottom: var(--pdf-divisoria-peso) solid var(--pdf-divisoria-cor);
+    padding-top: 8pt;
+    padding-bottom: 8pt;
+}
+
+.doc-destinatario {
+    margin: 0 0 14pt 0;
+}
+
+.doc-pessoa-nome {
+    font-size: 11pt;
+    font-weight: 600;
+}
+
+.doc-pessoa-endereco {
+    font-size: 10pt;
+    color: var(--pdf-cor-secundaria);
+}
+
+.doc-pessoa-detalhes {
+    font-size: 10pt;
+    color: var(--pdf-cor-secundaria);
+}
+
+.doc-responsavel-label {
+    font-size: 10pt;
+    font-weight: 700;
+    color: var(--pdf-cor-secundaria);
+    margin-top: 4pt;
+}
+
+.doc-conteudo {
+    font-size: 11pt;
+    line-height: 1.6;
+    text-align: justify;
+    hyphens: auto;
+}
+
+.doc-conteudo p {
+    margin: 0 0 8pt 0;
+}
+
+.doc-conteudo h1 {
+    font-size: 13pt;
+    font-weight: 700;
+    margin: 12pt 0 6pt;
+}
+
+.doc-conteudo h2 {
+    font-size: 12pt;
+    font-weight: 700;
+    margin: 10pt 0 5pt;
+}
+
+.doc-conteudo h3 {
+    font-size: 11pt;
+    font-weight: 700;
+    margin: 8pt 0 4pt;
+}
+
+.doc-conteudo ul,
+.doc-conteudo ol {
+    margin: 4pt 0 8pt 20pt;
+    padding: 0;
+}
+
+.doc-conteudo li {
+    margin-bottom: 3pt;
+}
+
+.doc-conteudo blockquote {
+    margin: 8pt 0 8pt 20pt;
+    padding-left: 8pt;
+    border-left: 2pt solid var(--pdf-cor-borda-leve);
+    color: var(--pdf-cor-secundaria);
+}
+
+.doc-conteudo strong,
+.doc-conteudo b {
+    font-weight: 700;
+}
+
+.doc-conteudo em,
+.doc-conteudo i {
+    font-style: italic;
+}
+
+.doc-conteudo img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 12px auto;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.doc-conteudo img[style*="float: left"] {
+    margin: 0 9pt 6pt 0;
+}
+
+.doc-conteudo img[style*="float: right"] {
+    margin: 0 0 6pt 9pt;
+}
+
+.doc-conteudo::after {
+    content: "";
+    display: block;
+    clear: both;
+}
+
+/* ── Formatação do editor de texto (mesmas classes de .rich-content) ─────── */
+
+.doc-conteudo .ql-font-arial {
+    font-family: var(--pdf-fonte-arial);
+}
+
+.doc-conteudo .ql-font-times {
+    font-family: var(--pdf-fonte-times);
+}
+
+.doc-conteudo .ql-font-courier {
+    font-family: var(--pdf-fonte-courier);
+}
+
+.doc-conteudo .ql-size-small {
+    font-size: var(--pdf-tam-pequeno);
+}
+
+.doc-conteudo .ql-size-large {
+    font-size: var(--pdf-tam-grande);
+}
+
+.doc-conteudo .ql-size-huge {
+    font-size: var(--pdf-tam-muito-grande);
+}
+
+.doc-conteudo .ql-align-left {
+    text-align: left;
+}
+
+.doc-conteudo .ql-align-center {
+    text-align: center;
+}
+
+.doc-conteudo .ql-align-right {
+    text-align: right;
+}
+
+.doc-conteudo .ql-align-justify {
+    text-align: justify;
+}
+
+.doc-conteudo .ql-indent-1 {
+    padding-left: var(--pdf-recuo);
+}
+
+.doc-conteudo .ql-indent-2 {
+    padding-left: calc(var(--pdf-recuo) * 2);
+}
+
+.doc-conteudo .ql-indent-3 {
+    padding-left: calc(var(--pdf-recuo) * 3);
+}
+
+.doc-conteudo .ql-indent-4 {
+    padding-left: calc(var(--pdf-recuo) * 4);
+}
+
+.doc-conteudo .ql-indent-5 {
+    padding-left: calc(var(--pdf-recuo) * 5);
+}
+
+.doc-conteudo .ql-indent-6 {
+    padding-left: calc(var(--pdf-recuo) * 6);
+}
+
+.doc-conteudo .ql-indent-7 {
+    padding-left: calc(var(--pdf-recuo) * 7);
+}
+
+.doc-conteudo .ql-indent-8 {
+    padding-left: calc(var(--pdf-recuo) * 8);
+}
+
+.doc-conteudo ol ol {
+    list-style-type: lower-alpha;
+}
+
+.doc-conteudo ol ol ol {
+    list-style-type: lower-roman;
+}
+
+.doc-conteudo ol ol ol ol {
+    list-style-type: decimal;
+}
+
+.doc-conteudo ul ul {
+    list-style-type: disc;
+}
+
+/* ── Tabela do editor de texto (mesmo desenho de .rich-content) ──────────── */
+.doc-conteudo table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin: 0 0 8pt 0;
+}
+
+.doc-conteudo th,
+.doc-conteudo td {
+    border: 0.5pt solid var(--pdf-cor-principal);
+    padding: 2pt 4pt;
+    vertical-align: top;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.doc-conteudo th {
+    background: var(--pdf-tabela-titulo-fundo);
+    font-weight: 700;
+}
+
+.doc-conteudo th p,
+.doc-conteudo td p {
+    margin: 0;
+}
+
+.doc-conteudo tr {
+    break-inside: avoid;
+}
+
+/* ── Bloco de assinatura ─────────────────────────────────────────────────── */
+
+.bloco-assinatura {
+    margin-top: var(--pdf-ass-espaco-topo);
+    text-align: center;
+    page-break-inside: avoid;
+}
+
+.ass-img {
+    margin-bottom: 2pt;
+}
+
+.ass-img img {
+    max-height: var(--pdf-ass-img-altura);
+    max-width: var(--pdf-ass-img-largura);
+    object-fit: contain;
+}
+
+.ass-linha {
+    border-top: 1pt solid var(--pdf-cor-principal);
+    width: 200pt;
+    margin: 0 auto 4pt;
+}
+
+.ass-nome {
+    font-size: 11pt;
+    font-weight: 600;
+}
+
+.ass-cargo {
+    font-size: 10pt;
+    color: var(--pdf-cor-secundaria);
+}
+
+.ass-registro {
+    font-size: 9pt;
+    color: var(--pdf-cor-terciaria);
+}
+
+.ass-local {
+    font-size: 10pt;
+    color: var(--pdf-cor-secundaria);
+    margin-top: 4pt;
+}
+
+.ass-integridade {
+    margin-top: 10pt;
+    text-align: center;
+    page-break-inside: avoid;
+}
+
+.ass-integridade-titulo {
+    font-size: 7.5pt;
+    color: var(--pdf-cor-nota);
+    margin-bottom: 1pt;
+}
+
+.ass-integridade-hash {
+    font-family: var(--pdf-font-mono);
+    font-size: 6.5pt;
+    color: var(--pdf-cor-terciaria);
+    word-break: break-all;
+    display: block;
+}
+
+.ass-qr-linha {
+    display: table;
+    margin: 6pt auto 0;
+    page-break-inside: avoid;
+}
+
+.ass-qr {
+    display: table-cell;
+    width: var(--pdf-qr-celula);
+    padding: 0 6pt;
+    vertical-align: top;
+    text-align: center;
+}
+
+.ass-qr img {
+    width: var(--pdf-qr-tamanho);
+    height: var(--pdf-qr-tamanho);
+}
+
+.ass-qr-nota {
+    font-size: 7pt;
+    color: var(--pdf-cor-nota);
+    margin-top: 1pt;
+}
+
+.doc-nota-validade {
+    margin-top: 16pt;
+    font-size: 8pt;
+    color: var(--pdf-cor-nota);
+    text-align: center;
+    font-style: italic;
+}
+
+/* ── Caderno de POPs (sumário + quebra entre POPs) ───────────────────────── */
+
+.pop-sumario-categoria {
+    font-size: 11pt;
+    font-weight: 700;
+    margin: 14pt 0 4pt;
+}
+
+.pop-sumario-lista {
+    margin: 0 0 4pt 18pt;
+    padding: 0;
+    font-size: 10pt;
+}
+
+.pop-sumario-lista li {
+    margin-bottom: 4pt;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10pt;
+}
+
+.pop-sumario-link {
+    color: inherit;
+    text-decoration: none;
+    flex: 1 1 auto;
+    font-size: 9pt;
+}
+
+.pop-sumario-pagina {
+    flex: 0 0 auto;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* attr() só lê o atributo do próprio elemento ao qual content se aplica — por isso o
+   <span class="pop-sumario-pagina"> precisa do seu próprio href (duplicado do <a> irmão em
+   pdf.html), mesmo não sendo HTML semanticamente padrão. Não remover esse href. */
+.pop-sumario-pagina::after {
+    content: target-counter(attr(href url), page);
+    font-size: 9pt;
+}
+
+.pop-secao {
+    page-break-before: always;
+}
+
+.pop-secao-inicial {
+    page-break-before: auto;
+}

@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{% if paciente %}Editar Paciente{% else %}Novo Paciente{% endif %}{% endblock %}
+
+{% block content %}
+{% if ret_source == 'atendimento' and ag_id %}
+{% set _cancel_url = "/atendimento/" ~ ag_id %}
+{% elif ret_source == 'recebidas' and ret_page %}
+{% set _cancel_url = "/mensageria/mensagens-recebidas/?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&data_inicio=" ~ (ret_data_inicio | urlencode) if ret_data_inicio else "") ~ ("&data_fim=" ~ (ret_data_fim | urlencode) if ret_data_fim else "") %}
+{% elif ret_page %}
+{% set _cancel_url = "/pacientes/?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&q=" ~ (ret_q | urlencode) if ret_q else "") ~ (("&_anchor=pac-row-" ~ paciente.id) if paciente else "") %}
+{% else %}
+{% set _cancel_url = "/pacientes/" ~ (paciente.id if paciente else '') %}
+{% endif %}
+{% call ui.page_header("Editar Paciente" if paciente else "Novo Paciente") %}
+    <a href="{{ _cancel_url }}" class="btn btn-ghost">← Voltar</a>
+    {% if paciente %}
+    <button class="btn btn-ghost"
+            hx-get="/pessoas/{{ paciente.pessoa_id }}/optin-widget"
+            hx-target="#modal-optin-corpo"
+            hx-swap="innerHTML">
+        WhatsApp
+        {% if optin_status and optin_status.optin == 1 %}
+        <span class="badge badge-success ml-1 text-xs">ativo</span>
+        {% elif optin_status and optin_status.optin == 0 %}
+        <span class="badge badge-warning ml-1 text-xs">revogado</span>
+        {% endif %}
+    </button>
+    {% endif %}
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+<div class="card">
+    <form method="post" action="{% if paciente %}/pacientes/{{ paciente.id }}/editar{% else %}/pacientes/novo{% endif %}">
+        <input type="hidden" name="ret_page" value="{{ ret_page | default(0) }}">
+        <input type="hidden" name="ret_q" value="{{ ret_q | default('') }}">
+        <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+        <input type="hidden" name="ret_source" value="{{ ret_source | default('') }}">
+        <input type="hidden" name="ret_data_inicio" value="{{ ret_data_inicio | default('') }}">
+        <input type="hidden" name="ret_data_fim" value="{{ ret_data_fim | default('') }}">
+        <input type="hidden" name="ag_id" value="{{ ag_id | default(0) }}">
+
+        {% if not paciente %}
+        <div class="section-title">Pessoa</div>
+        <div class="form-group relative">
+            <label for="pessoa-existente-busca">Selecionar pessoa já cadastrada</label>
+            <div class="field-clear-wrap">
+                <input type="text" id="pessoa-existente-busca" data-pessoa-search autocomplete="off"
+                       placeholder="Buscar por nome ou CPF"
+                       name="q"
+                       value="{{ dados.get('q', (pessoa_presel.nome_completo ~ (' — ' ~ pessoa_presel.cpf if pessoa_presel.cpf else '')) if pessoa_presel else '') }}"
+                       hx-post="/pessoas/buscar-pessoa" hx-params="q"
+                       hx-trigger="input changed delay:300ms"
+                       hx-target="#pessoa-resultados"
+                       hx-include="this">
+                <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                        data-clear="#pessoa-existente-busca, #pessoa-existente-id" aria-label="Limpar seleção de pessoa">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+            </div>
+            <input type="hidden" name="pessoa_id_existente" id="pessoa-existente-id"
+                   value="{{ pessoa_presel.id if pessoa_presel else '' }}">
+            <div id="pessoa-resultados" class="dropdown-results"></div>
+            <span class="form-hint">Deixe vazio para cadastrar uma nova pessoa abaixo</span>
+        </div>
+        <div id="secao-nova-pessoa" class="{% if pessoa_presel %}hidden{% endif %}">
+        <div class="hr-label">
+            <span class="hr-label-text">ou preencha os dados de nova pessoa</span>
+        </div>
+        {% endif %}
+
+        <div class="section-title">Dados Pessoais</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="nome_completo">Nome completo</label>
+                <input type="text" id="nome_completo" name="nome_completo" class="text-uppercase"
+                    value="{{ paciente.nome_completo if paciente else dados.get('nome_completo', '') }}" {% if not pessoa_presel %}required{% endif %}>
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label for="cpf">CPF</label>
+                <input type="text" id="cpf" name="cpf" data-validate="cpf" placeholder="00000000000"
+                    value="{{ paciente.cpf if paciente else dados.get('cpf', '') }}">
+                <span class="error-msg"></span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required" for="data_nascimento">Data de nascimento</label>
+                <input type="date" id="data_nascimento" name="data_nascimento"
+                    value="{{ paciente.data_nascimento if paciente else dados.get('data_nascimento', '') }}" {% if not pessoa_presel %}required{% endif %}>
+            </div>
+            <div class="form-group">
+                <label class="required" for="sexo">Sexo</label>
+                <select id="sexo" name="sexo" {% if not pessoa_presel %}required{% endif %}>
+                    <option value="">Selecione</option>
+                    <option value="M" {% if (paciente and paciente.sexo == 'M') or dados.get('sexo') == 'M' %}selected{% endif %}>Masculino</option>
+                    <option value="F" {% if (paciente and paciente.sexo == 'F') or dados.get('sexo') == 'F' %}selected{% endif %}>Feminino</option>
+                    <option value="X" {% if (paciente and paciente.sexo == 'X') or dados.get('sexo') == 'X' %}selected{% endif %}>Outro</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="telefone">Telefone</label>
+                <input type="tel" id="telefone" name="telefone" data-validate="telefone" data-format-phone
+                    placeholder="(DDD) 99999-9999"
+                    value="{{ (paciente.telefone if paciente else dados.get('telefone', '')) | fmt_tel }}">
+                <span class="error-msg"></span>
+            </div>
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" data-validate="email"
+                    value="{{ paciente.email if paciente else dados.get('email', '') }}">
+                <span class="error-msg"></span>
+            </div>
+        </div>
+        {% if not paciente %}
+        <div id="aviso-duplicidade" hx-post="/pessoas/possiveis-duplicadas?contexto=paciente" hx-target="this"
+             hx-params="nome_completo,cpf,data_nascimento,email,telefone"
+             hx-trigger="change from:#nome_completo, change from:#cpf, change from:#data_nascimento, change from:#email, change from:#telefone"
+             hx-include="#nome_completo, #cpf, #data_nascimento, #email, #telefone">
+            {% include "partials/pessoas/aviso_duplicidade.html" %}
+        </div>
+        {% endif %}
+
+        <div class="section-title mt-6">Endereço</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cep">CEP</label>
+                <input type="text" id="cep" name="cep" data-cep value="{{ paciente.cep if paciente else dados.get('cep', '') }}" placeholder="00000-000">
+            </div>
+            <div class="form-group">
+                <label for="logradouro">Logradouro</label>
+                <input type="text" id="logradouro" name="logradouro" value="{{ paciente.logradouro if paciente else dados.get('logradouro', '') }}">
+            </div>
+        </div>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label for="numero">Número</label>
+                <input type="text" id="numero" name="numero" value="{{ paciente.numero if paciente else dados.get('numero', '') }}">
+            </div>
+            <div class="form-group">
+                <label for="complemento">Complemento</label>
+                <input type="text" id="complemento" name="complemento" value="{{ paciente.complemento if paciente else dados.get('complemento', '') }}">
+            </div>
+            <div class="form-group">
+                <label for="bairro">Bairro</label>
+                <input type="text" id="bairro" name="bairro" value="{{ paciente.bairro if paciente else dados.get('bairro', '') }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" name="cidade" value="{{ paciente.cidade if paciente else dados.get('cidade', '') }}">
+            </div>
+            <div class="form-group">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado">
+                    <option value="">Selecione</option>
+                    {% for uf, nome in [('AC','Acre'),('AL','Alagoas'),('AP','Amapá'),('AM','Amazonas'),('BA','Bahia'),('CE','Ceará'),('DF','Distrito Federal'),('ES','Espírito Santo'),('GO','Goiás'),('MA','Maranhão'),('MT','Mato Grosso'),('MS','Mato Grosso do Sul'),('MG','Minas Gerais'),('PA','Pará'),('PB','Paraíba'),('PR','Paraná'),('PE','Pernambuco'),('PI','Piauí'),('RJ','Rio de Janeiro'),('RN','Rio Grande do Norte'),('RS','Rio Grande do Sul'),('RO','Rondônia'),('RR','Roraima'),('SC','Santa Catarina'),('SP','São Paulo'),('SE','Sergipe'),('TO','Tocantins')] %}
+                    <option value="{{ uf }}" {% if (paciente and paciente.estado == uf) or dados.get('estado') == uf %}selected{% endif %}>{{ nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        {% if not paciente %}
+        </div>{# /secao-nova-pessoa #}
+        {% endif %}
+
+        <div class="section-title">Dados Clínicos</div>
+        <div class="form-group mt-6">
+            <label for="codigo">Código</label>
+            <input type="text" id="codigo" name="codigo"
+                value="{{ paciente.codigo if paciente else dados.get('codigo', '') }}">
+        </div>
+
+        <div class="form-group">
+            <label for="observacoes">Observações clínicas</label>
+            <textarea id="observacoes" name="observacoes" rows="3">{{ paciente.observacoes if paciente else dados.get('observacoes', '') }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ _cancel_url }}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+        {# Depois de "Salvar" no DOM: Enter num campo nunca confirma a duplicidade sozinho. #}
+        {% if pode_confirmar %}
+        <div class="form-actions">
+            <button type="submit" name="confirmar_nova" value="1" class="btn btn-ghost">É outra pessoa — cadastrar mesmo assim</button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% if paciente %}
+<div id="modal-optin" class="modal-overlay"
+     data-modal-close="modal-optin">
+    <div class="card modal-card-sm p-5">
+        <div id="modal-optin-corpo"
+             data-apos-troca-abrir-modal="modal-optin"></div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

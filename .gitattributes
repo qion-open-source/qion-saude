@@ -1,0 +1,20 @@
+# Normalização de fins de linha — QiON é multiplataforma (dev Windows + deploy VPS Linux).
+# Sem isto, arquivos de texto podem ser commitados com CRLF; scripts shell com CRLF falham
+# na VPS (bash não tolera \r), e diffs ficam ruidosos entre máquinas dev diferentes.
+
+* text=auto eol=lf
+
+# Scripts nativos do Windows — mantêm CRLF (comportamento inalterado, não rodam na VPS)
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binários — nunca normalizar/converter
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.db binary
+*.pdf binary

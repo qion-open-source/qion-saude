@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>{{ titulo_documento }}</title>
+<link rel="stylesheet" href="css/pdf.css">
+</head>
+<body>
+
+<div id="cabecalho-pdf">
+  <div class="cab-wrapper">
+    {% if cabecalho_logomarca %}
+    <div class="cab-logo">{{ cabecalho_logomarca | safe }}</div>
+    {% endif %}
+    <div class="cab-info">
+      <div class="cab-nome">{% if fonte_efetiva == 'pf' %}Doutor(a) {% endif %}{{ cabecalho_nome }}</div>
+      {% if fonte_efetiva == 'pj' and nome_usuario %}
+      <div class="cab-ocupacao">Doutor(a) {{ nome_usuario }}</div>
+      {% endif %}
+      {% if fonte_efetiva == 'pj' and cabecalho_cnpj_cpf %}
+      <div class="cab-doc">CNPJ: {{ cabecalho_cnpj_cpf }}</div>
+      {% endif %}
+      {% if fonte_efetiva == 'pj' and codigo_pessoa_juridica %}
+      <div class="cab-doc">Código: {{ codigo_pessoa_juridica }}</div>
+      {% endif %}
+      {% if cabecalho_telefone or cabecalho_email %}
+      <div class="cab-contato">
+        {%- if cabecalho_telefone %}{{ cabecalho_telefone }}{%- endif -%}
+        {%- if cabecalho_telefone and cabecalho_email %} | {% endif -%}
+        {%- if cabecalho_email %}{{ cabecalho_email }}{%- endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

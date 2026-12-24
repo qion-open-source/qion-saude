@@ -1,0 +1,41 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% if itens %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Emissão</th>
+                <th>Status</th>
+                <th>Assinatura</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in itens %}
+            <tr>
+                <td>{{ doc.titulo }}</td>
+                <td class="text-muted text-sm">{{ doc.data_referencia | utc_local | fmt_dt }}</td>
+                <td>{{ ui.status_badge('importado' if doc.importado else doc.status, 'doc') }}</td>
+                <td class="table-actions">
+                    {% if doc.importado %}
+                    <a href="/documentos/{{ doc.id }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Ver</a>
+                    {% endif %}
+                    {% if doc.status in ('finalizado', 'assinado') %}
+                    <a href="/documentos/{{ doc.id }}/imprimir" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">{{ nome_sistema() }}</a>
+                    {% endif %}
+                    {% if doc.status == 'assinado' and doc.tem_assinatura_icp %}
+                    <a href="/documentos/{{ doc.id }}/download-icp" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">ICP-Brasil</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% set _pag_url     = "/pacientes/" ~ paciente_id ~ "/perfil-clinico/documentos/buscar" %}
+{% set _pag_target  = "#documentos-conteudo" %}
+{% set _pag_include = "#form-filtros-documentos-pc" %}
+{% include "partials/paginacao.html" %}
+{% else %}
+<div class="empty-state">Nenhum documento encontrado.</div>
+{% endif %}

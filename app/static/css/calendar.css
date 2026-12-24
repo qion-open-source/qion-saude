@@ -1,0 +1,303 @@
+/* ── Animação de destaque de evento (drag & drop) ────────────────────────── */
+@keyframes ag-flash {
+    0%   { box-shadow: 0 0 0 3px var(--color-flash-ring); }
+    60%  { box-shadow: 0 0 0 7px var(--color-flash-glow); }
+    100% { box-shadow: none; }
+}
+.ag-highlight { animation: ag-flash 1.4s ease-out forwards; }
+
+/* ── Sticky header (agenda) ─────────────────────────────────────────────── */
+.agenda-sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: var(--color-bg);
+    padding-bottom: var(--cal-toolbar-py);
+}
+.agenda-sticky-header .page-header {
+    margin-bottom: 0;
+}
+
+/* ── Legenda vertical (mini-cal panel) ──────────────────────────────────── */
+.agenda-legenda {
+    margin-top: var(--cal-toolbar-py);
+    padding-top: var(--cal-item-py);
+    border-top: 1px solid var(--color-border);
+}
+.legenda-titulo {
+    font-size: var(--cal-font-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--color-muted);
+    margin-bottom: var(--table-actions-gap);
+}
+.legenda-item {
+    display: flex;
+    align-items: center;
+    gap: var(--radio-gap);
+    font-size: var(--cal-font-sm);
+    color: var(--color-text);
+    padding: var(--cal-chip-py) 0;
+}
+.legenda-dot {
+    width: var(--cal-icon-sm);
+    height: var(--cal-icon-sm);
+    border-radius: var(--radius-xs);
+    flex-shrink: 0;
+}
+
+/* ── Scrollbar minimalista (somente páginas de agenda) ───────────────── */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-disabled-bg) transparent;
+}
+::-webkit-scrollbar             { width: var(--cal-scrollbar-w); height: var(--cal-scrollbar-w); }
+::-webkit-scrollbar-track       { background: transparent; }
+::-webkit-scrollbar-thumb       { background: var(--color-disabled-bg); border-radius: var(--cal-scrollbar-r); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-disabled-fg); }
+
+/* ── Legenda: dots com cor sólida e overrides para eventos de fundo ─────── */
+/* A definição de .status-badge e .status-* está em tables.css (carregado globalmente). */
+.legenda-dot.status-agendado            { background: var(--color-agendado); }
+.legenda-dot.status-compromisso_agendado { background: var(--color-compromisso-agendado); }
+.legenda-dot.status-confirmado     { background: var(--color-confirmado); }
+.legenda-dot.status-em_espera      { background: var(--color-em-espera); }
+.legenda-dot.status-em_atendimento { background: var(--color-em-atendimento); }
+.legenda-dot.status-concluido      { background: var(--color-concluido); }
+.legenda-dot.status-faltou         { background: var(--color-faltou); }
+.legenda-dot.status-remarcado      { background: var(--color-remarcado); }
+.legenda-dot.status-desmarcado     { background: var(--color-desmarcado); }
+.legenda-dot.status-cancelado      { background: var(--color-cancelado); }
+
+/* Eventos de fundo do FullCalendar (não são status de agendamento) */
+.legenda-dot.expediente {
+    background: color-mix(in srgb, var(--color-confirmado) 40%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-confirmado) 60%, transparent);
+}
+.legenda-dot.feriado {
+    background: color-mix(in srgb, var(--color-faltou) 40%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-faltou) 60%, transparent);
+}
+
+/* ── Navegação da agenda ──────────────────────────────────────────────── */
+.agenda-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--cal-toolbar-gap);
+    margin-bottom: var(--cal-pad-v);
+    flex-wrap: wrap;
+}
+.agenda-nav .data-atual {
+    font-size: var(--text-md);
+    font-weight: 600;
+    min-width: var(--cal-control-min);
+    text-align: center;
+}
+.agenda-nav .view-tabs {
+    display: flex;
+    gap: var(--cal-cell-gap);
+    margin-left: auto;
+}
+.agenda-nav .view-tabs a {
+    padding: var(--cal-chip-px) var(--cal-chip-px-lg);
+    border-radius: var(--radius);
+    font-size: var(--cal-font-base);
+    color: var(--color-muted);
+    text-decoration: none;
+    border: 1px solid var(--color-border);
+}
+.agenda-nav .view-tabs a.active {
+    background: var(--color-primary);
+    color: var(--color-white);
+    border-color: var(--color-primary);
+}
+
+.agenda-nav .view-tabs a:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ── Movimento reduzido ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .ag-highlight { animation: none; }
+    #fc-container.is-loading .fc-event,
+    #fc-container.is-loading .fc-bg-event { transition: none; }
+}
+
+/* ── Layout agenda: mini cal + calendário principal ──────────────────── */
+.agenda-layout {
+    display: flex;
+    gap: var(--cal-pad-v);
+    align-items: flex-start;
+}
+.mini-cal-panel {
+    width: var(--cal-sidebar-w);
+    flex-shrink: 0;
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: var(--cal-mini-pad) var(--space-2) var(--space-2);
+}
+.agenda-main {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Mini calendário — overrides FullCalendar */
+#mini-cal .fc-toolbar                { padding: var(--cal-pad-btn) 0 var(--cal-chip-px); gap: var(--cal-cell-gap); }
+#mini-cal .fc-toolbar-title          { font-size: var(--cal-font-md) !important; font-weight: 600; }
+#mini-cal .fc-button                 { padding: var(--cal-pad-btn) var(--cal-pad-btn-h) !important; font-size: var(--cal-font-xs) !important; line-height: 1.4; }
+#mini-cal .fc-col-header-cell-cushion { font-size: var(--cal-font-xs); padding: var(--cal-pad-btn) var(--cal-chip-py); text-decoration: none; }
+#mini-cal .fc-daygrid-day-number     { font-size: var(--cal-font-sm); padding: var(--cal-pad-btn) var(--cal-chip-px); cursor: pointer; }
+#mini-cal .fc-daygrid-day            { height: var(--cal-mini-h); overflow: hidden; }
+#mini-cal .fc-daygrid-day-frame      { min-height: unset !important; height: var(--cal-mini-h); justify-content: center; }
+#mini-cal .fc-daygrid-day-top        { justify-content: center; flex: none; }
+#mini-cal .fc-daygrid-day            { cursor: pointer; }
+#mini-cal .fc-daygrid-day:hover .fc-daygrid-day-number { text-decoration: underline; }
+/* Destaque do período visível no calendário principal */
+#mini-cal .mini-cal-in-view          { background: var(--color-primary-10); }
+#mini-cal .fc-day-today              { background: var(--color-primary-18) !important; }
+
+/* ── FullCalendar overrides ───────────────────────────────────────────── */
+#fc-container {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: var(--cal-toolbar-py);
+}
+/* Oculta eventos da faixa de datas anterior enquanto a nova faixa é buscada — evita o flicker
+   de agendamentos exibidos em dia/horário errado durante a navegação (prev/next/troca de view). */
+#fc-container.is-loading .fc-event,
+#fc-container.is-loading .fc-bg-event {
+    opacity: 0;
+    transition: opacity .1s ease-out;
+}
+.fc .fc-toolbar-title      { font-size: var(--cal-font-title); font-weight: 600; }
+.fc .fc-button             { background: var(--color-primary); border: none; border-radius: var(--radius); font-size: var(--cal-font-base); }
+.fc .fc-button:hover       { background: var(--color-primary-hover); }
+.fc .fc-button-active,
+.fc .fc-button:not(:disabled):active { background: var(--color-primary-active); box-shadow: none; }
+.fc .fc-daygrid-event,
+.fc .fc-timegrid-event     { border-radius: var(--cal-event-radius); font-size: var(--cal-font-xs); cursor: pointer; }
+.fc .fc-event-title        { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Compacta conteúdo de eventos curtos (15 min = 1 slot de grade) ─────── */
+.fc .fc-timegrid-event .fc-event-main {
+    padding: var(--cal-event-pad-v) var(--cal-event-pad-h);
+    overflow: hidden;
+}
+.fc .fc-timegrid-event .fc-event-time {
+    font-size: var(--cal-font-xs);
+    line-height: 1.2;
+}
+.fc .fc-timegrid-event .fc-event-title {
+    font-size: var(--cal-font-sm);
+    line-height: 1.2;
+}
+.fc-timegrid-slot-label    { font-size: var(--cal-font-sm); color: var(--color-muted); }
+.fc-col-header-cell-cushion { font-size: var(--cal-font-base); color: var(--color-text); text-decoration: none; }
+.fc .fc-highlight          { background: var(--color-primary-08); }
+
+/* ── Background events (expediente / feriado) ────────────────────────── */
+.fc .fc-bg-event {
+    opacity: 1;   /* FullCalendar aplica opacity:.3 por padrão — mantemos o rgba que definimos */
+}
+/* Dia de hoje: highlight amarelo nativo mantido sobre a faixa verde/vermelha */
+.fc .fc-day-today .fc-bg-event {
+    mix-blend-mode: multiply;
+}
+
+/* ── Grade de slots (legado, ainda usada pelo partial) ────────────────── */
+.agenda-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cal-cell-gap);
+}
+.slot {
+    display: flex;
+    align-items: stretch;
+    min-height: var(--cal-slot-min-h);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+}
+.slot-hora {
+    width: var(--cal-day-col-w);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--cal-font-md);
+    color: var(--color-muted);
+    background: var(--color-surface-hover);
+    border-right: 1px solid var(--color-border);
+    font-weight: var(--fw-medium);
+}
+.slot-conteudo {
+    flex: 1;
+    padding: var(--space-2) var(--cal-toolbar-py);
+    display: flex;
+    align-items: center;
+}
+.slot-livre    { background: var(--color-surface); }
+.slot-ocupado  { background: color-mix(in srgb, var(--color-agendado) 10%, transparent); border-color: color-mix(in srgb, var(--color-agendado) 30%, transparent); }
+.slot-ocupado .slot-hora { background: color-mix(in srgb, var(--color-agendado) 15%, transparent); border-color: color-mix(in srgb, var(--color-agendado) 30%, transparent); }
+.slot-bloqueado { background: var(--color-surface-hover); opacity: .6; }
+.agendamento-card           { width: 100%; font-size: var(--cal-font-base); }
+.agendamento-card .paciente-nome { font-weight: 600; }
+.agendamento-card .horario  { font-size: var(--cal-font-md); color: var(--color-muted); }
+
+/* ── Responsivo (≤768px) ──────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    /* Empilhamento em blocos: (1) calendário, (2) mini-cal, (3) legenda — mesmo
+       card e mesma ordem no DOM; a ordem visual muda só por CSS `order`. */
+    .agenda-layout {
+        flex-direction: column;
+    }
+    .agenda-main { order: 1; width: 100%; }
+    .mini-cal-panel { order: 2; width: 100%; }
+
+    .agenda-sticky-header .page-header {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+    .agenda-sticky-header .page-actions {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    #fc-container {
+        padding: var(--cal-item-py-sm);
+        overflow-x: hidden;
+        /* Compensa a top bar fixa + o cabeçalho sticky ao rolar até aqui
+           (ver _rolarAteCalendario em calendario.html). */
+        scroll-margin-top: calc(var(--mob-topbar-h) + var(--cal-sticky-header-h-mobile));
+    }
+
+    .fc .fc-toolbar {
+        flex-wrap: wrap;
+        row-gap: var(--space-2);
+    }
+    .fc .fc-toolbar-title {
+        font-size: var(--cal-font-md);
+    }
+
+    /* Legenda em 2 colunas */
+    .agenda-legenda {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: var(--space-3);
+    }
+    .legenda-titulo {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ── Alvos de toque do mini-cal ───────────────────────────────────────────── */
+@media (pointer: coarse) {
+    #mini-cal .fc-button {
+        min-height: var(--touch-target);
+        min-width: var(--touch-target);
+    }
+}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{% if documento %}Editar Documento{% else %}Novo Documento{% endif %}{% endblock %}
+{% block extra_head %}
+<link href="/static/vendor/quill/quill.snow.min.css?v={{ _sv }}" rel="stylesheet">
+<link href="/static/vendor/quill-table-better/quill-table-better.css?v={{ _sv }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+{% set _pessoa_bloqueada = pessoa_bloqueada | default(false) %}
+{% set _ret_pessoa_id = ret_pessoa_id | default(0) %}
+{% set _ret_source = ret_source | default('') %}
+{% set _ret_id = ret_id | default(0) %}
+{% set _dados = dados | default({}) %}
+{% set _pessoa_nome_bloqueada = documento.pessoa_nome if documento else pessoa_nome_bloqueada | default('') %}
+{% set _pessoa_id_bloqueada = documento.pessoa_id if documento else pessoa_id_bloqueada | default('') %}
+{% call ui.page_header("Editar Documento" if documento else "Novo Documento", subtitulo=(_pessoa_nome_bloqueada if _pessoa_bloqueada else none)) %}
+    {% if _ret_pessoa_id %}
+    <a href="/documentos/pessoa/{{ _ret_pessoa_id }}{% if _ret_source %}?ret_source={{ _ret_source }}&ret_id={{ _ret_id }}{% endif %}" class="btn btn-ghost">← Voltar</a>
+    {% else %}
+    <a href="/documentos/?page={{ ret_page | default(1) }}&page_size={{ ret_page_size | default(0) | resolver_page_size }}{% if documento %}&_anchor=doc-row-{{ documento.id }}{% endif %}" class="btn btn-ghost">← Voltar</a>
+    {% endif %}
+    {% if documento and is_owner %}<a href="/documentos/{{ documento.id }}/finalizar?ret_page={{ ret_page | default(1) }}&ret_page_size={{ ret_page_size | default(0) }}{% if _ret_pessoa_id %}&ret_pessoa_id={{ _ret_pessoa_id }}{% if _ret_source %}&ret_source={{ _ret_source }}&ret_id={{ _ret_id }}{% endif %}{% endif %}" class="btn btn-primary">Finalizar</a>{% endif %}
+{% endcall %}
+
+{% if erro %}
+<div class="alert alert-error">{{ erro }}</div>
+{% endif %}
+
+<div class="card">
+    <form id="form-documento" method="post"
+          action="{% if documento %}/documentos/{{ documento.id }}/editar{% else %}/documentos/novo{% endif %}">
+        <input type="hidden" name="ret_page" value="{{ ret_page | default(1) }}">
+        <input type="hidden" name="ret_pessoa_id" value="{{ _ret_pessoa_id }}">
+        <input type="hidden" name="ret_source" value="{{ _ret_source }}">
+        <input type="hidden" name="ret_id" value="{{ _ret_id }}">
+        <input type="hidden" name="ret_page_size" value="{{ ret_page_size | default(0) }}">
+
+        {% if documento %}
+        <div class="form-group">
+            <label for="profissional-responsavel-display">Profissional responsável</label>
+            <input type="text" id="profissional-responsavel-display"
+                value="{{ documento.profissional_nome | nome_curto }}{% if documento.profissional_identidade %} — {{ documento.profissional_identidade }}{% endif %}"
+                disabled>
+        </div>
+        {% else %}
+        {% include 'partials/profissional/busca_responsavel_campo.html' %}
+        {% endif %}
+
+        {% if _pessoa_bloqueada %}
+        <div class="form-group">
+            <label>Pessoa</label>
+            <p class="text-base text-default fw-medium">{{ _pessoa_nome_bloqueada }}</p>
+            <input type="hidden" name="pessoa_id" id="pessoa-doc-id" value="{{ _pessoa_id_bloqueada }}">
+        </div>
+        {% else %}
+        <div class="form-group relative">
+            <label class="required" for="pessoa-busca">Pessoa</label>
+            <div class="field-clear-wrap">
+                <input type="text" id="pessoa-busca" data-escolha-id="#pessoa-doc-id" name="q" data-resp-search autocomplete="off"
+                       placeholder="Buscar por nome ou CPF"
+                       value="{{ pessoa_busca_digitada | default(documento.pessoa_nome if documento and documento.pessoa_id else (_dados.pessoa_nome | default(''))) }}"
+                       required
+                       hx-post="/pessoas/buscar-pessoa" hx-params="q"
+                       hx-trigger="input changed delay:300ms"
+                       hx-target="#resp-resultados"
+                       hx-include="this">
+                <button type="button" class="btn btn-ghost btn-sm field-clear-btn"
+                        data-clear="#pessoa-busca, #pessoa-doc-id" aria-label="Limpar pessoa">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+            </div>
+            <input type="hidden" name="pessoa_id" id="pessoa-doc-id"
+                   value="{{ documento.pessoa_id if documento else (_dados.pessoa_id | default('')) }}">
+            <div id="resp-resultados" class="dropdown-results"></div>
+            <span class="form-hint">
+                Digite para buscar ou
+                <button type="button" id="btn-nova-pessoa" class="btn-link">cadastre uma nova pessoa</button>
+            </span>
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="modelo-busca">Carregar modelo (opcional)</label>
+            <div class="flex gap-2 items-start">
+                <div class="flex-1 relative">
+                    <input type="text" id="modelo-busca" placeholder="Buscar por título ou descrição…"
+                           autocomplete="off">
+                    <div id="modelo-sugestoes" class="relative"></div>
+                </div>
+                <button type="button" class="btn btn-ghost" data-acao="carregarModelo">Carregar</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="required" for="titulo">Título</label>
+            <input type="text" id="titulo" name="titulo" required
+                   value="{{ documento.titulo if documento else (_dados.titulo | default('')) }}">
+        </div>
+
+        <div class="form-group">
+            <label class="required" for="conteudo">Conteúdo</label>
+            <div id="editor-quill" class="editor-quill" data-contexto-imagem="documentos" data-imagem-max-bytes="{{ LIMITES_ANEXOS.max_arquivo }}"></div>
+            <textarea id="conteudo" name="conteudo" class="d-none">{{ (documento.conteudo if documento else (_dados.conteudo | default(''))) | sanitize_html }}</textarea>
+            <p class="error-msg" id="erro-conteudo" role="alert"></p>
+        </div>
+
+        <input type="hidden" id="tipos_compativeis" name="tipos_compativeis"
+               value="{{ documento.tipos_compativeis if documento else (_dados.tipos_compativeis | default('')) }}">
+        <input type="hidden" id="modelo-id-selecionado" value="">
+
+        {% if tem_pj and papel == 'administrador' %}
+        <div class="form-group">
+            <label>Dados Variáveis</label>
+            <div class="radio-group">
+                {% for val, lbl in [('auto','Automático'), ('pf','Pessoa Física'), ('pj','Pessoa Jurídica')] %}
+                <label class="radio-label">
+                    <input type="radio" name="fonte_cabecalho" value="{{ val }}"
+                           {% if (documento.fonte_cabecalho if documento else (_dados.fonte_cabecalho | default('auto'))) == val %}checked{% endif %}>
+                    {{ lbl }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if documento %}Salvar{% else %}Salvar{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+{# ── Modal: Nova Pessoa ───────────────────────────────────────────────────── #}
+{% include "partials/modal_nova_pessoa.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/vendor/quill/quill.min.js?v={{ _sv }}"></script>
+<script src="/static/vendor/quill-resize-module/quill-resize-module.min.js?v={{ _sv }}"></script>
+<script src="/static/vendor/quill-table-better/quill-table-better.js?v={{ _sv }}"></script>
+<script src="/static/js/pages/documentos-editor.js?v={{ _sv }}"></script>
+{% endblock %}

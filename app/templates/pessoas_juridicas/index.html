@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Empresas{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Empresas") %}<a href="/pessoas-juridicas/nova" class="btn btn-primary">+ Nova Empresa</a>{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Operação realizada com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar">
+        <label for="busca" class="sr-only">Buscar empresa</label>
+        <input type="search" id="busca" placeholder="Buscar por nome, CNPJ ou código..."
+            aria-label="Buscar empresa"
+            hx-get="/pessoas-juridicas/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-pjs"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-pjs" aria-live="polite">
+        {% include "partials/pessoas_juridicas/lista.html" %}
+    </div>
+</div>
+{% endblock %}

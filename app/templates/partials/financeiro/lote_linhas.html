@@ -1,0 +1,9 @@
+{% for e in elegiveis %}
+<tr id="lote-row-{{ e.id }}">
+    <td><input type="checkbox" name="agendamento_id" value="{{ e.id }}" {% if marcados is not defined or e.id in marcados %}checked {% endif %}aria-label="Incluir atendimento de {{ e.paciente_nome }}"></td>
+    <td>{{ e.data_hora_inicio | fmt_dt }}</td>
+    <td>{{ e.paciente_nome }}</td>
+    <td>{{ e.profissional_nome }}</td>
+    <td>R$ {{ e.valor_servicos | fmt_brl }}</td>
+</tr>
+{% endfor %}

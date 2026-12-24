@@ -1,0 +1,95 @@
+modulo: FIN
+onda: 4
+casos:
+  - id: FIN-01
+    titulo: Financeiro por papel
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_financeiro.md
+    pre_condicoes:
+      - Comissões de dois profissionais.
+    passos:
+      - Veja o menu e abra o endereço /financeiro/.
+      - Com profissional, abra Minhas Comissões.
+    esperado:
+      - Administrador e colaborador abrem o painel.
+      - Profissional recebe acesso recusado no painel e, em Minhas Comissões, vê só as próprias.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: FIN-02
+    titulo: Baixa e estorno
+    papeis: [administrador, colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_financeiro.md
+    pre_condicoes:
+      - "Duas receitas pendentes: uma de um atendimento de profissional com percentual de comissão e outra avulsa."
+    passos:
+      - Dê baixa nos dois, informando a forma de pagamento.
+      - Estorne a avulsa.
+      - Em Comissões, pague a comissão da outra e tente estornar.
+    esperado:
+      - Só o administrador vê Estornar.
+      - A estornada deixa de contar como paga.
+      - Com a comissão já paga, o estorno é recusado com o motivo.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: FIN-03
+    titulo: Lançamento manual
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/financeiro.py
+    pre_condicoes:
+      - Uma categoria de receita e uma de despesa.
+    passos:
+      - Crie uma despesa com valor com centavos.
+      - Crie um lançamento com valor zero.
+      - Edite a despesa e depois dê baixa.
+      - Tente editar de novo.
+    esperado:
+      - O valor aparece com duas casas, igual ao digitado.
+      - O valor zero é recusado.
+      - Depois da baixa, o lançamento não pode mais ser editado.
+    criticidade: alta
+    automatizavel: true
+
+  - id: FIN-04
+    titulo: Cancelar parcelas
+    papeis: [colaborador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/financeiro.py
+    pre_condicoes:
+      - Uma receita em três parcelas, com a primeira paga.
+    passos:
+      - Cancele a segunda parcela pedindo para cancelar também as seguintes.
+      - Tente cancelar a primeira.
+    esperado:
+      - A segunda e a terceira ficam canceladas.
+      - A paga não pode ser cancelada.
+    criticidade: alta
+    automatizavel: true
+
+  - id: FIN-05
+    titulo: Categoria do sistema
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - app/services/financeiro.py
+    pre_condicoes:
+      - Nenhuma.
+    passos:
+      - Em Categorias, procure uma categoria do sistema, como a de comissões.
+    esperado:
+      - Ela não pode ser editada nem desativada.
+    criticidade: media
+    automatizavel: true

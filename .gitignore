@@ -1,0 +1,81 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.Python
+
+# ── Virtualenv ────────────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Banco de dados local ──────────────────────────────────────────────────────
+app/*.db
+app/*.db-wal
+app/*.db-shm
+data/
+app/static/uploads/
+
+# ── Variáveis de ambiente e segredos ─────────────────────────────────────────
+.env
+.env.*
+!.env.example
+!.env.*.enc
+*.pem
+*.key
+*.p12
+*.token
+*.secret
+
+# ── Sync / lock ───────────────────────────────────────────────────────────────
+.machine_id
+app/.machine_id
+lock_audit.jsonl
+app/sync/lock_audit.jsonl
+
+# ── Build / dist ──────────────────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/
+*.log
+
+# ── Deploy — artefatos gerados por cliente (deploy/provisionar_cliente.py) ─────
+deploy/_gerado_cloud-init-*.yaml
+deploy/_gerado_prova-*.json
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── OS — Windows ──────────────────────────────────────────────────────────────
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.lnk
+
+# ── OS — macOS ────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ── Testes / cobertura ────────────────────────────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# ── Ferramentas de análise ────────────────────────────────────────────────────
+.mypy_cache/
+.ruff_cache/
+
+# ── Claude Code (configuração local, nunca versionada) ────────────────────────
+# Pode conter permissions.allow com credenciais/alcance de produção (ex.: SSH ao VPS) —
+# concedidas deliberadamente pelo usuário fora do fluxo de release, nunca pelo agente.
+.claude/settings.local.json
+
+# ── Servidor — /opt/qion é também a pasta pessoal do usuário qion ─────────────
+# O rclone e outros programas gravam cache e configuração ali, fora do Git.
+/.cache/
+/.config/

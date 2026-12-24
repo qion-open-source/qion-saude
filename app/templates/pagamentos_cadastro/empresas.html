@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Empresas de pagamento{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Empresas de pagamento", "Provedores de cobrança em que o administrador tem conta.") %}
+    <a href="/identity/configuracoes" class="btn btn-ghost">← Voltar</a>
+    <a href="/identity/pagamentos/credenciais/" class="btn btn-ghost">Credenciais</a>
+    <a href="/identity/pagamentos/empresas/nova" class="btn btn-primary">+ Nova empresa de pagamento</a>
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Empresa de pagamento salva.</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar">
+        <label for="busca" class="sr-only">Buscar empresa de pagamento</label>
+        <input type="search" id="busca" placeholder="Buscar por nome ou CNPJ..."
+            aria-label="Buscar empresa de pagamento"
+            hx-get="/identity/pagamentos/empresas/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-empresas-pag"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-empresas-pag" aria-live="polite">
+        {% include "partials/pagamentos_cadastro/empresas_lista.html" %}
+    </div>
+</div>
+{% endblock %}

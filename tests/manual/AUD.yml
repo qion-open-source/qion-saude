@@ -1,0 +1,38 @@
+modulo: AUD
+onda: continuo
+casos:
+  - id: AUD-01
+    titulo: Só o administrador abre a auditoria
+    papeis: [administrador, colaborador, profissional]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - Um usuário de cada papel.
+    passos:
+      - Procure Auditoria no menu.
+      - Abra o endereço /identity/usuarios/auditoria.
+    esperado:
+      - Administrador vê o item e a tela.
+      - Colaborador e profissional não veem o item e recebem acesso recusado.
+    criticidade: bloqueante
+    automatizavel: true
+
+  - id: AUD-02
+    titulo: Filtros combinados
+    papeis: [administrador]
+    ambiente: qualquer
+    viewport: computador
+    regra:
+      - docs/especificacao_identity_multiusuario.md
+    pre_condicoes:
+      - Ações feitas por dois usuários em dois módulos.
+    passos:
+      - Filtre por um usuário, um tipo de registro e um período.
+      - Limpe um filtro por vez.
+    esperado:
+      - A lista mostra só o que atende a todos os filtros.
+      - Cada filtro limpo traz de volta os registros que ele escondia.
+    criticidade: media
+    automatizavel: true

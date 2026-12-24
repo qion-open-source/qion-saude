@@ -1,0 +1,36 @@
+{% import "partials/_macros/ui.html" as ui %}
+{% import "partials/_macros/visualizador.html" as vis %}
+{% call ui.tabela_ou_vazio(anexos, "Nenhum anexo vinculado.", "table-empilhada") %}
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th class="w-100">Tipo</th>
+                <th class="w-90 text-right">Tamanho</th>
+                <th class="w-100"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in anexos %}
+            <tr>
+                <td>{{ a.nome_arquivo_original | e }}</td>
+                <td data-rotulo="Tipo"><span class="badge badge-muted">{{ a.mime_type | fmt_mime }}</span></td>
+                <td class="text-right" data-rotulo="Tamanho">{{ a.tamanho_bytes | fmt_bytes }}</td>
+                <td>
+                    <div class="table-actions">
+                        {% set _base = "/atendimento/" ~ agendamento_id ~ "/anexos/" ~ a.id %}
+                        {{ vis.botao_visualizar(a.mime_type, _base ~ "/preview", _base ~ "/baixar", a.nome_arquivo_original, a.criado_em | utc_local | fmt_dt) }}
+                        <a href="/atendimento/{{ agendamento_id }}/anexos/{{ a.id }}/baixar"
+                           class="btn btn-ghost btn-sm"
+                           download>Baixar</a>
+                        {% if pode_gerenciar_anexos %}
+                        <button class="btn btn-danger btn-sm"
+                                data-acao="confirmarRemoverAnexo" data-acao-args='{{ [a.id | int, a.nome_arquivo_original] | tojson }}'>
+                            Remover
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+{% endcall %}

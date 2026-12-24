@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}Calendário{% endblock %}
+
+{% block content %}
+{% call ui.page_header("Feriados e Recessos") %}
+    <a href="/calendario/importar" class="btn btn-ghost">Importar CSV</a>
+    <a href="/calendario/novo" class="btn btn-primary">+ Novo evento</a>
+{% endcall %}
+
+{% if request.query_params.get('ok') %}
+<div class="alert alert-success">Evento salvo com sucesso.</div>
+{% endif %}
+
+<div class="card">
+    <div class="search-bar">
+        <label for="busca" class="sr-only">Buscar evento</label>
+        <input type="search" id="busca" placeholder="Buscar por título ou padrão..."
+            aria-label="Buscar evento"
+            hx-get="/calendario/buscar"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#tabela-calendario"
+            hx-indicator="#busca-indicador"
+            hx-include="[name='page_size']"
+            name="q"
+            value="{{ q | default('') }}">
+        <span id="busca-indicador" class="htmx-indicator" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" data-clear="#busca" aria-label="Limpar busca">Limpar</button>
+    </div>
+    <div id="tabela-calendario" aria-live="polite">
+        {% include "partials/calendario/lista.html" %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}{% endblock %}

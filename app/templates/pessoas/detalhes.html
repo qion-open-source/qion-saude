@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% import "partials/_macros/ui.html" as ui %}
+{% block title %}{{ pessoa.nome_completo }}{% endblock %}
+
+{% block content %}
+{% set _papel = papel_atual(request) %}
+{% call ui.page_header(pessoa.nome_completo or 'Pessoa') %}
+    {% if ret_source == 'paciente' and paciente_id %}
+    {% set _back_url = "/pacientes/" ~ paciente_id %}
+    {% elif ret_page %}
+    {% set _back_url = "/pessoas/?page=" ~ ret_page ~ "&page_size=" ~ (ret_page_size | default(0) | resolver_page_size) ~ ("&q=" ~ (ret_q | urlencode) if ret_q else "") ~ "&_anchor=pessoa-row-" ~ pessoa.id %}
+    {% else %}
+    {% set _back_url = "/pessoas" %}
+    {% endif %}
+    {% if ret_page %}
+    {% set _editar_url = "/pessoas/" ~ pessoa.id ~ "/editar?ret_page=" ~ ret_page ~ "&ret_q=" ~ (ret_q | urlencode) ~ "&ret_page_size=" ~ ret_page_size %}
+    {% else %}
+    {% set _editar_url = "/pessoas/" ~ pessoa.id ~ "/editar" %}
+    {% endif %}
+    <a href="{{ _back_url }}" class="btn btn-ghost">← Voltar</a>
+    {% if not usuario_vinculado and _papel in ('administrador', 'colaborador') %}
+    <button type="button" class="btn btn-ghost" data-modal-open="modal-tornar-usuario">Tornar usuário</button>
+    {% endif %}
+    <a href="{{ _editar_url }}" class="btn btn-ghost">Editar</a>
+    {% if _papel == 'administrador' %}
+    <a href="/pessoas/{{ pessoa.id }}/mesclar" class="btn btn-ghost">Mesclar com outro cadastro</a>
+    {% endif %}
+{% endcall %}
+
+{% if mesclagem_ok %}
+<div class="alert alert-success" role="status" data-alert-fixo>Cadastros mesclados.
+    {%- if resumo_mesclagem %} Passaram para este cadastro: {{ resumo_mesclagem | join(', ') }}.{% endif %}</div>
+{% endif %}
+
+<div class="grid-2">
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-user"></i> Dados Pessoais</div>
+        <table class="table detalhes-table">
+            <tbody>
+                <tr><td>CPF</td><td>{{ pessoa.cpf | fmt_cpf or '—' }}</td></tr>
+                <tr><td>Nascimento</td><td>{{ pessoa.data_nascimento | fmt_data or '—' }}</td></tr>
+                <tr><td>Sexo</td><td>{{ {'M':'Masculino','F':'Feminino','X':'Outro'}.get(pessoa.sexo, '—') }}</td></tr>
+                <tr><td>Telefone</td><td>{{ pessoa.telefone | fmt_tel or '—' }}
+                    {{ ui.aviso_numero_compartilhado(outras_pessoas_numero) }}</td></tr>
+                <tr><td>E-mail</td><td>{{ pessoa.email or '—' }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-address-book"></i> Endereço</div>
+        <table class="table detalhes-table">
+            <tbody>
+                <tr><td>Logradouro</td><td>{{ pessoa.logradouro or '—' }}{% if pessoa.numero %}, {{ pessoa.numero }}{% endif %}</td></tr>
+                <tr><td>Complemento</td><td>{{ pessoa.complemento or '—' }}</td></tr>
+                <tr><td>Bairro</td><td>{{ pessoa.bairro or '—' }}</td></tr>
+                <tr><td>Cidade/UF</td><td>{{ pessoa.cidade or '—' }}{% if pessoa.estado %} — {{ pessoa.estado }}{% endif %}</td></tr>
+                <tr><td>CEP</td><td>{{ pessoa.cep or '—' }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="section-title"><i class="fa-solid fa-link"></i> Vínculos</div>
+    <div class="flex gap-3 flex-wrap py-2">
+        {% if paciente_id %}
+        <a href="/pacientes/{{ paciente_id }}" class="btn btn-ghost">
+            <i class="fa-solid fa-notes-medical mr-1"></i>Ficha de Paciente
+        </a>
+        <a href="/atendimento/novo?paciente_id={{ paciente_id }}" class="btn btn-ghost">+ Agendar</a>
+        {% else %}
+        <a href="/pacientes/novo?pessoa_id={{ pessoa.id }}" class="btn btn-ghost">+ Vincular como Paciente</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if not usuario_vinculado and _papel in ('administrador', 'colaborador') %}
+<div id="modal-tornar-usuario" class="modal-overlay" data-modal-close="modal-tornar-usuario">
+    <div class="modal-box">
+        <h3><i class="fa-solid fa-user-plus mr-2"></i>Tornar usuário</h3>
+        <form id="form-tornar-usuario" data-pessoa-id="{{ pessoa.id }}">
+            <div class="form-group">
+                <label for="tornar-usuario-papel">Papel</label>
+                <select id="tornar-usuario-papel" name="papel" required>
+                    <option value="profissional">Profissional</option>
+                    <option value="colaborador">Colaborador</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tornar-usuario-email">E-mail</label>
+                <input type="email" id="tornar-usuario-email" name="email" required
+                    value="{{ pessoa.email or '' }}">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-modal-close="modal-tornar-usuario">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Criar usuário</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% include "partials/identity/usuarios/modal_credenciais.html" %}
+{% endif %}
+{% endblock %}
+{% block extra_scripts %}
+{% if not usuario_vinculado and _papel in ('administrador', 'colaborador') %}
+<script src="/static/js/pages/identity-usuarios-credenciais.js?v={{ _sv }}"></script>
+<script src="/static/js/pages/pessoas-tornar-usuario.js?v={{ _sv }}"></script>
+{% endif %}
+{% endblock %}
