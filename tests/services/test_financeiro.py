@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -944,11 +945,75 @@ def test_calcular_parcelas_tem_o_mesmo_limite_da_tela():
     with pytest.raises(ValueError, match="no máximo 24"):
         svc.calcular_parcelas(250.0, 25, "2026-01-10")
     tela = Path(__file__).resolve().parents[2] / "app/templates/atendimento/agendamentos/detalhes.html"
-    assert 'name="parcelas" value="1" min="1" max="24"' in tela.read_text(encoding="utf-8")
+    campo = re.search(r'<input\b[^>]*\bname="parcelas"[^>]*>', tela.read_text(encoding="utf-8")).group()
+    assert re.search(r'\bmax="(\d+)"', campo).group(1) == "24"
 
 
-# 0,02 em 3 daria parcela de 0,00; 0,13 em 24 daria a última negativa, por causa do arredondamento das outras.
-@pytest.mark.parametrize(("total", "quantidade"), [(0.02, 3), (0.13, 24)], ids=["zero", "negativa"])
+# Item 25.25: só não dá quando há menos centavos do que parcelas.
+@pytest.mark.parametrize(("total", "quantidade"), [(0.02, 3), (0.23, 24)], ids=["2-em-3", "23-em-24"])
 def test_calcular_parcelas_recusa_parcela_menor_que_um_centavo(total, quantidade):
     with pytest.raises(ValueError, match=r"pelo menos R\$ 0,01"):
         svc.calcular_parcelas(total, quantidade, "2026-01-10")
+
+
+# Item 25.24: o atendimento pode ser reaberto depois de entrar no lote; a comissão não sai sobre ficha em aberto.
+def _lote_com_dois(db) -> tuple[int, int]:
+    _seed_basico(db)
+    op_id = svc.criar_operadora("Unimed", db)
+    ag1 = _criar_agendamento(db, operadora_id=op_id)
+    ag2 = _criar_agendamento(db, operadora_id=op_id, inicio="2026-07-02T10:00:00")
+    db.commit()
+    return svc.montar_lote(op_id, [ag1, ag2], 200.0, "2026-08-01", None, db, usuario_id=1), ag2
+
+
+@pytest.mark.parametrize("status", ["em_atendimento", "faltou"])
+def test_dar_baixa_recusa_lote_com_atendimento_nao_concluido(db_conn, status):
+    lote_id, ag_id = _lote_com_dois(db_conn)
+    db_conn.execute("UPDATE agendamentos SET status = ? WHERE id = ?", (status, ag_id))
+    db_conn.commit()
+
+    with pytest.raises(ValueError, match="atendimento que não está concluído"):
+        svc.dar_baixa(lote_id, "2026-08-01", None, db_conn, usuario_id=1)
+
+    assert repo.buscar_transacao_por_id(lote_id, db_conn)["status"] == "pendente"
+    assert db_conn.execute("SELECT COUNT(*) FROM transacoes_financeiras").fetchone()[0] == 1
+
+
+def test_dar_baixa_ve_a_reabertura_feita_entre_a_tela_e_a_gravacao(db_conn, monkeypatch):
+    lote_id, ag_id = _lote_com_dois(db_conn)
+    sql = "UPDATE agendamentos SET status = 'em_atendimento' WHERE id = ?"
+    outro_pedido_na_leitura(monkeypatch, svc.repo, "buscar_transacao_por_id", db_conn, sql, (ag_id,))
+    with pytest.raises(ValueError, match="atendimento que não está concluído"):
+        svc.dar_baixa(lote_id, "2026-08-01", None, db_conn, usuario_id=1)
+
+
+def test_dar_baixa_do_lote_passa_depois_de_concluir_de_novo(db_conn):
+    lote_id, ag_id = _lote_com_dois(db_conn)
+    db_conn.execute("UPDATE agendamentos SET status = 'em_atendimento' WHERE id = ?", (ag_id,))
+    db_conn.execute("UPDATE agendamentos SET status = 'concluido' WHERE id = ?", (ag_id,))
+    db_conn.commit()
+    svc.dar_baixa(lote_id, "2026-08-01", None, db_conn, usuario_id=1)
+    assert repo.buscar_transacao_por_id(lote_id, db_conn)["status"] == "pago"
+
+
+def test_dar_baixa_de_particular_reaberto_continua_valendo(db_conn):
+    _seed_basico(db_conn)
+    ag_id = _criar_agendamento(db_conn)
+    db_conn.commit()
+    ids = svc.registrar_recebimento_particular(ag_id, 100.0, "2026-08-01", "pix", 1, 3, db_conn, usuario_id=1)
+    db_conn.execute("UPDATE agendamentos SET status = 'em_atendimento' WHERE id = ?", (ag_id,))
+    db_conn.commit()
+    svc.dar_baixa(ids[0], "2026-08-01", None, db_conn, usuario_id=1)
+    assert repo.buscar_transacao_por_id(ids[0], db_conn)["status"] == "pago"
+
+
+# Item 25.25: antes, 473 combinações possíveis eram recusadas e R$ 1,00 em 24 dava 0,04 e a última 0,08.
+def test_calcular_parcelas_divide_os_centavos_sem_recusar_nem_acumular():
+    for centavos in range(2, 1001):
+        for quantidade in range(2, min(centavos, 24) + 1):
+            valores = [p["valor"] for p in svc.calcular_parcelas(centavos / 100, quantidade, "2026-01-10")]
+            em_centavos = [round(v * 100) for v in valores]
+            assert sum(em_centavos) == centavos
+            assert max(em_centavos) - min(em_centavos) <= 1
+            assert em_centavos == sorted(em_centavos)
+            assert valores == [round(v, 2) for v in valores]

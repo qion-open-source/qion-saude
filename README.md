@@ -1,6 +1,6 @@
 # QiON — Gestão Clínica
 
-**Versão:** 1.85.1 (2026-12-23)
+**Versão:** 1.85.2 (2026-12-26)
 **Autor:** Augusto César Almeida Modesto
 **Titular dos direitos:** C S VALERIO & CIA
 **Licença:** código AGPL-3.0-or-later · documentação CC BY-SA 4.0 · marca QiON não licenciada — ver `LICENSE`, `NOTICE` e `REUSE.toml`

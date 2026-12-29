@@ -6,6 +6,19 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.85.2] — 2026-12-26
+
+### Corrigido
+
+- **Atendimento — operadora com receita ativa**: a operadora do atendimento não pode ser posta, trocada nem retirada enquanto houver receita não cancelada; a tela diz o motivo e o que fazer.
+- **Financeiro — baixa do lote de convênio**: a baixa é recusada enquanto houver no lote atendimento que não está concluído, por exemplo um que foi reaberto.
+- **Atendimento — quantidade do serviço**: a quantidade vai de 1 a 999, também no total quando o mesmo serviço é incluído de novo; um número muito grande deixa de dar erro no servidor.
+- **Financeiro — parcelas**: as parcelas são contadas em centavos e diferem em no máximo R$ 0,01; só é recusado o valor com menos centavos do que parcelas.
+- **Valores negativos**: um valor negativo menor que um centavo é recusado, em vez de virar zero.
+- **Importação — serviços do atendimento**: quantidade fora de 1 a 999 e valor acima de R$ 999.999.999,99 são recusados na carga, e o valor é gravado em centavos; o manual de exportação e a especificação trazem os limites.
+
+---
+
 ## [1.85.1] — 2026-12-23
 
 ### Corrigido

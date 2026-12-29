@@ -89,3 +89,37 @@ def test_valor_unitario_nao_finito_gera_erro(tmp_path, db_conn, lote_id, valor):
     assert contagens == {"inseridos": 0, "ignorados": 1}
     assert any(o.campo == "valor_unitario" and o.severidade == "erro" for o in ocorrencias)
     assert db_conn.execute("SELECT COUNT(*) FROM agendamento_servicos").fetchone()[0] == 0
+
+
+# Item 25.25: as mesmas regras de valor e de quantidade das telas.
+def _carregar_uma(tmp_path, db_conn, lote_id, quantidade: str, valor: str):
+    _criar_agendamento_mapeado(db_conn, lote_id)
+    db_conn.execute("INSERT INTO servicos (codigo, descricao) VALUES ('CONS01', 'Consulta')")
+    db_conn.commit()
+    linha = f"AG1;CONS01;{quantidade};{valor}"
+    caminho = escrever_csv(tmp_path, "05_agendamento_servicos.csv", _CABECALHO, [linha])
+    return loader_agendamento_servicos.carregar(caminho, lote_id, db_conn)
+
+
+@pytest.mark.parametrize(
+    ("quantidade", "valor", "campo"),
+    [
+        ("1", "1000000000", "valor_unitario"),
+        ("1", "1e308", "valor_unitario"),
+        ("1", "-0.001", "valor_unitario"),
+        ("1000", "10", "quantidade"),
+        ("9" * 31, "10", "quantidade"),
+    ],
+    ids=["valor-acima-do-teto", "valor-enorme", "valor-negativo-pequeno", "quantidade-1000", "quantidade-31-digitos"],
+)
+def test_valor_e_quantidade_fora_do_limite_geram_erro(tmp_path, db_conn, lote_id, quantidade, valor, campo):
+    contagens, ocorrencias = _carregar_uma(tmp_path, db_conn, lote_id, quantidade, valor)
+    assert contagens == {"inseridos": 0, "ignorados": 1}
+    assert [(o.campo, o.severidade) for o in ocorrencias] == [(campo, "erro")]
+    assert db_conn.execute("SELECT COUNT(*) FROM agendamento_servicos").fetchone()[0] == 0
+
+
+def test_valor_unitario_importado_e_gravado_em_centavos(tmp_path, db_conn, lote_id):
+    contagens, _ = _carregar_uma(tmp_path, db_conn, lote_id, "999", "10.999")
+    assert contagens == {"inseridos": 1, "ignorados": 0}
+    assert db_conn.execute("SELECT valor_unitario FROM agendamento_servicos").fetchone()[0] == 11.0

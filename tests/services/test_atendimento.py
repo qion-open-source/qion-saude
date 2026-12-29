@@ -11,6 +11,7 @@ from PIL import Image
 from starlette.datastructures import Headers
 
 from app.services import atendimento as svc
+from app.services import financeiro as svc_financeiro
 from tests.services.concorrencia import banco_ocupado_na_gravacao, outro_pedido_na_leitura
 
 _DADOS_BASE = {"tipo": "atendimento", "paciente_id": 1}
@@ -1002,3 +1003,64 @@ async def test_salvar_anexos_com_o_banco_ocupado_nao_deixa_arquivo_no_disco(db_c
 
     assert db_conn.execute("SELECT COUNT(*) FROM agendamento_anexos").fetchone()[0] == 0
     assert [p for p in tmp_path.rglob("*") if p.is_file()] == []
+
+
+# ── item 25.24: com receita ativa, a operadora do atendimento reaberto não muda ──
+
+
+def _reaberto_com_receita(db, operadora_id) -> tuple[int, int]:
+    _setup(db)
+    dados = {**_DADOS_BASE, "operadora_id": operadora_id}
+    ag_id = svc.agendar(
+        1, {**dados, "data_hora_inicio": "2030-01-17T09:00", "data_hora_fim": "2030-01-17T09:30"}, [], db
+    )
+    db.execute("UPDATE agendamentos SET status = 'concluido' WHERE id = ?", (ag_id,))
+    db.commit()
+    if operadora_id:
+        receita_id = svc_financeiro.montar_lote(operadora_id, [ag_id], 100.0, "2030-02-10", None, db, usuario_id=1)
+    else:
+        args = (ag_id, 100.0, "2030-02-10", "pix", 1, 2, db, 1)
+        receita_id = svc_financeiro.registrar_recebimento_particular(*args)[0]
+    db.execute("UPDATE agendamentos SET status = 'em_atendimento' WHERE id = ?", (ag_id,))
+    db.commit()
+    return ag_id, receita_id
+
+
+@pytest.mark.parametrize("caso", ["retirar", "trocar", "particular-vira-convenio"])
+def test_atualizar_recusa_mudar_a_operadora_com_receita_ativa(db_conn, caso):
+    amil = _operadora(db_conn)
+    outra = db_conn.execute("INSERT INTO operadoras (nome) VALUES ('Outra')").lastrowid
+    antes = None if caso == "particular-vira-convenio" else amil
+    ag_id, _ = _reaberto_com_receita(db_conn, antes)
+
+    with pytest.raises(ValueError, match="receita ativa"):
+        svc.atualizar(ag_id, {"observacoes": "Nova", "operadora_id": None if caso == "retirar" else outra}, [], db_conn)
+
+    assert _operadora_do(db_conn, ag_id) == antes
+    assert _observacoes(db_conn, ag_id) is None
+
+
+def test_atualizar_com_receita_ativa_ainda_muda_a_observacao(db_conn):
+    amil = _operadora(db_conn)
+    ag_id, _ = _reaberto_com_receita(db_conn, amil)
+    svc.atualizar(ag_id, {"observacoes": "Nova", "operadora_id": amil}, [], db_conn)
+    assert _observacoes(db_conn, ag_id) == "Nova"
+
+
+def test_atualizar_muda_a_operadora_depois_de_cancelar_o_lote(db_conn):
+    amil = _operadora(db_conn)
+    ag_id, lote_id = _reaberto_com_receita(db_conn, amil)
+    svc_financeiro.cancelar(lote_id, db_conn, 1)
+    svc.atualizar(ag_id, {"observacoes": None, "operadora_id": None}, [], db_conn)
+    assert _operadora_do(db_conn, ag_id) is None
+
+
+def test_atualizar_ve_o_lote_gravado_enquanto_a_tela_estava_aberta(db_conn, monkeypatch):
+    amil = _operadora(db_conn)
+    ag_id, lote_id = _reaberto_com_receita(db_conn, amil)
+    svc_financeiro.cancelar(lote_id, db_conn, 1)
+    sql = "UPDATE transacoes_financeiras SET status = 'pendente' WHERE id = ?"
+    outro_pedido_na_leitura(monkeypatch, svc.repo, "buscar_agendamento_por_id", db_conn, sql, (lote_id,))
+    with pytest.raises(ValueError, match="receita ativa"):
+        svc.atualizar(ag_id, {"observacoes": None, "operadora_id": None}, [], db_conn)
+    assert _operadora_do(db_conn, ag_id) == amil

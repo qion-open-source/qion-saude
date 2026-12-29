@@ -393,6 +393,17 @@ def listar_agendamentos_da_transacao(transacao_id: int, conn: sqlite3.Connection
     ).fetchall()
 
 
+def contar_nao_concluidos_da_transacao(transacao_id: int, conn: sqlite3.Connection) -> int:
+    return conn.execute(
+        """
+        SELECT COUNT(*) FROM transacao_agendamentos ta
+        JOIN agendamentos a ON a.id = ta.agendamento_id
+        WHERE ta.transacao_id = ? AND a.status != 'concluido'
+        """,
+        (transacao_id,),
+    ).fetchone()[0]
+
+
 def listar_agendamentos_elegiveis_lote(
     operadora_id: int,
     data_inicio: str | None,

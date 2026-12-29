@@ -115,7 +115,21 @@ def em_centavos(valor: float) -> float:
 
 def parsear_brl(texto: str) -> float:
     """Converte valor em formato BR para float: '1.350,50' → 1350.5."""
-    return em_centavos(float((texto or "0").strip().replace(".", "").replace(",", ".")))
+    valor = float((texto or "0").strip().replace(".", "").replace(",", "."))
+    # Item 25.25: o sinal vem antes do arredondamento; -0,001 viraria zero.
+    if valor < 0:
+        raise ValueError("O valor não pode ser negativo.")
+    return em_centavos(valor)
+
+
+QUANTIDADE_MAXIMA = 999
+
+
+# Item 25.25: um número de 31 dígitos passa no int() e estoura o INTEGER do SQLite (OverflowError, erro 500).
+def conferir_quantidade(quantidade: int) -> int:
+    if not 1 <= quantidade <= QUANTIDADE_MAXIMA:
+        raise ValueError(f"A quantidade vai de 1 a {QUANTIDADE_MAXIMA}.")
+    return quantidade
 
 
 def query_int_opcional(valor: str) -> int | None:

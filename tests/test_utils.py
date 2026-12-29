@@ -241,6 +241,13 @@ def test_parsear_brl_arredonda_para_centavos():
     assert parsear_brl("10,999") == 11.0
 
 
+# Item 25.25: arredondado antes da conferência do sinal, -0,001 virava zero e passava.
+@pytest.mark.parametrize("texto", ["-0,001", "-5"])
+def test_parsear_brl_recusa_valor_negativo(texto):
+    with pytest.raises(ValueError, match="negativo"):
+        parsear_brl(texto)
+
+
 # ── paginar ───────────────────────────────────────────────────────────────────
 
 

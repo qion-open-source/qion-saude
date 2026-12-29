@@ -36,10 +36,10 @@ class ServicoCreate(BaseModel):
     @field_validator("valor_unitario")
     @classmethod
     def validar_valor_unitario(cls, v: float) -> float:
-        v = em_centavos(v)
+        # Item 25.25: o sinal vem antes do arredondamento; -0,001 viraria zero.
         if v < 0:
             raise ValueError("Valor deve ser maior ou igual a zero")
-        return v
+        return em_centavos(v)
 
 
 class ServicoUpdate(ServicoCreate):

@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from starlette.datastructures import FormData
 
 from app.dependencies import get_current_user, get_db, get_papel_usuario, origem_do_pedido, usuario_id_visibilidade
 from app.erros import ErroTela, status_da_recusa
@@ -26,8 +27,10 @@ from app.services import pessoas_mesclagem as svc_mesclagem
 from app.services import profissional as svc_prof
 from app.services import prontuarios as pr_svc
 from app.utils import (
+    QUANTIDADE_MAXIMA,
     agora,
     aplicar_toast,
+    conferir_quantidade,
     eh_dono_ou_gestor,
     fmt_cpf,
     formatar_nome_curto,
@@ -49,6 +52,11 @@ _templates = make_templates()
 
 # 404 × 403 (especificacao_crud_lista_gerenciavel.md §4.7): o agendamento de outro profissional existe.
 _MSG_AGENDAMENTO_DE_OUTRO = "Agendamento pertence a outro profissional"
+_MSG_LIMITE_QUANTIDADE = f"A quantidade vai de 1 a {QUANTIDADE_MAXIMA}."
+_MSG_SOMA_ACIMA_DO_LIMITE = (
+    f"Este serviço já está no atendimento e, somando, a quantidade passa de {QUANTIDADE_MAXIMA}. "
+    "Informe uma quantidade menor."
+)
 
 
 def _duracao_por_dia(usuario_id: int, conn: sqlite3.Connection) -> dict:
@@ -1038,6 +1046,30 @@ def servico_form_novo(
     )
 
 
+def _servico_novo_com_erro(
+    request: Request, ag: sqlite3.Row, form: FormData, erro: str, conn: sqlite3.Connection
+) -> HTMLResponse:
+    escolhido = str(form.get("servico_id", ""))
+    sv = sv_repo.buscar_servico_por_id(int(escolhido), conn) if escolhido.isdigit() else None
+    resp = _templates.TemplateResponse(
+        request,
+        "partials/atendimento/servico_form_novo.html",
+        {
+            "agendamento_id": ag["id"],
+            "erro": erro,
+            "eh_particular": ag["operadora_id"] is None,
+            "servico_id": sv["id"] if sv else "",
+            "servico_label": f"{sv['codigo']} — {sv['descricao']}" if sv else "",
+            "quantidade": form.get("quantidade", ""),
+            "valor_unitario": form.get("valor_unitario", ""),
+        },
+        status_code=422,
+    )
+    resp.headers["HX-Retarget"] = "#modal-servico-corpo"
+    resp.headers["HX-Reswap"] = "innerHTML"
+    return resp
+
+
 @router.post("/{agendamento_id}/servicos", response_class=HTMLResponse)
 async def servico_incluir(
     agendamento_id: int,
@@ -1058,36 +1090,22 @@ async def servico_incluir(
     form = await request.form()
     try:
         servico_id = int(form.get("servico_id", "") or "")
-        quantidade = max(1, int(form.get("quantidade", "1") or "1"))
+        quantidade = conferir_quantidade(max(1, int(form.get("quantidade", "1") or "1")))
         valor = parsear_brl(form.get("valor_unitario") or "0")
-        if valor < 0:
-            raise ValueError("Valor não pode ser negativo")
     except (ValueError, TypeError):
-        escolhido = str(form.get("servico_id", ""))
-        sv = sv_repo.buscar_servico_por_id(int(escolhido), conn) if escolhido.isdigit() else None
-        resp = _templates.TemplateResponse(
-            request,
-            "partials/atendimento/servico_form_novo.html",
-            {
-                "agendamento_id": agendamento_id,
-                "erro": "Preencha todos os campos corretamente.",
-                "eh_particular": ag["operadora_id"] is None,
-                "servico_id": sv["id"] if sv else "",
-                "servico_label": f"{sv['codigo']} — {sv['descricao']}" if sv else "",
-                "quantidade": form.get("quantidade", ""),
-                "valor_unitario": form.get("valor_unitario", ""),
-            },
-            status_code=422,
+        return _servico_novo_com_erro(
+            request, ag, form, f"Preencha todos os campos corretamente. {_MSG_LIMITE_QUANTIDADE}", conn
         )
-        resp.headers["HX-Retarget"] = "#modal-servico-corpo"
-        resp.headers["HX-Reswap"] = "innerHTML"
-        return resp
     conn.execute("BEGIN IMMEDIATE")
     try:
         _conferir_servicos_crud_na_transacao(agendamento_id, "pode_incluir", conn)
         antes = [dict(s) for s in repo.listar_servicos_agendamento(agendamento_id, conn)]
         repo.upsert_servico_agendamento(agendamento_id, servico_id, quantidade, valor, conn)
         depois = [dict(s) for s in repo.listar_servicos_agendamento(agendamento_id, conn)]
+        # Item 25.25: o serviço repetido soma na linha que já existe; o teto vale para o total gravado.
+        if any(s["quantidade"] > QUANTIDADE_MAXIMA for s in depois if s["servico_id"] == servico_id):
+            conn.rollback()
+            return _servico_novo_com_erro(request, ag, form, _MSG_SOMA_ACIMA_DO_LIMITE, conn)
         auditoria.registrar(
             conn,
             usuario_id,
@@ -1168,10 +1186,8 @@ async def servico_atualizar_valor(
         raise ErroTela("Operação não permitida para o status atual", 409)
     form = await request.form()
     try:
-        quantidade = max(1, int(form.get("quantidade", "1") or "1"))
+        quantidade = conferir_quantidade(max(1, int(form.get("quantidade", "1") or "1")))
         valor = parsear_brl(form.get("valor_unitario") or "0")
-        if valor < 0:
-            raise ValueError("Valor não pode ser negativo")
     except (ValueError, TypeError):
         servicos = repo.listar_servicos_agendamento(agendamento_id, conn)
         sv = next((dict(s) for s in servicos if s["id"] == rel_id), None)
@@ -1187,7 +1203,7 @@ async def servico_atualizar_valor(
                 "descricao": sv["descricao"],
                 "quantidade": form.get("quantidade", ""),
                 "valor_enviado": form.get("valor_unitario", ""),
-                "erro": "Valores inválidos.",
+                "erro": f"Valores inválidos. {_MSG_LIMITE_QUANTIDADE}",
             },
             status_code=422,
         )

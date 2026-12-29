@@ -274,27 +274,22 @@ def calcular_parcelas(valor_total: float, quantidade: int, data_vencimento_inici
                 "grupo_parcela": None,
             }
         ]
+    # Item 25.25: a conta é em centavos inteiros; os que sobram vão um a um para as últimas parcelas.
+    base, sobra = divmod(round(valor_total * 100), quantidade)
+    if base < 1:
+        raise ValueError(f"O valor não dá para {quantidade} parcelas de pelo menos R$ 0,01.")
     grupo = uuid.uuid4().hex
-    base = _arred(valor_total / quantidade)
     parcelas = []
-    soma_parcial = 0.0
     for i in range(1, quantidade + 1):
-        if i < quantidade:
-            valor_parcela = base
-            soma_parcial = _arred(soma_parcial + valor_parcela)
-        else:
-            valor_parcela = _arred(valor_total - soma_parcial)
         parcelas.append(
             {
-                "valor": valor_parcela,
+                "valor": (base + (i > quantidade - sobra)) / 100,
                 "data_vencimento": _somar_meses(data_vencimento_inicial, i - 1),
                 "parcela_numero": i,
                 "parcela_total": quantidade,
                 "grupo_parcela": grupo,
             }
         )
-    if any(p["valor"] <= 0 for p in parcelas):
-        raise ValueError(f"O valor não dá para {quantidade} parcelas de pelo menos R$ 0,01.")
     return parcelas
 
 
@@ -488,6 +483,12 @@ def dar_baixa(  # noqa: BR5
         atual = repo.buscar_transacao_por_id(transacao_id, conn)
         if atual and atual["status"] == "pendente":
             _recusar_com_cobranca_em_aberto(atual, "dar baixa")
+            # Item 25.24: só o lote tem operadora; atendimento reaberto depois dele ainda pode mudar a comissão.
+            if atual["operadora_id"] is not None and repo.contar_nao_concluidos_da_transacao(transacao_id, conn):
+                raise ValueError(
+                    "O lote tem atendimento que não está concluído. Conclua o atendimento e dê a baixa de novo, "
+                    "ou cancele o lote e monte outro sem ele."
+                )
         dar_baixa_na_transacao(transacao_id, data_pagamento, forma_pagamento, conn, usuario_id, origem)
         conn.commit()
     except Exception:

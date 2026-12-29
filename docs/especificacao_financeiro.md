@@ -209,7 +209,7 @@ Sugestão de valor (nesta ordem):
 
 No modal o usuário define: valor, `data_vencimento`, `forma_pagamento`, número de parcelas e `pessoa_id` (default: pessoa do paciente; se paciente tiver responsável `principal` ativo, default é o responsável). Botões **Confirmar** / **Cancelar** na ordem canônica.
 
-**Parcelamento** (`parcelas > 1`): gera N transações com o mesmo `grupo_parcela` (UUID4 hex), `parcela_numero`/`parcela_total`, descrição sufixada `(1/3)`, `(2/3)`…, valor dividido com ajuste de arredondamento na última parcela (soma das parcelas = valor total), vencimentos mensais a partir da primeira `data_vencimento`. No máximo 24 parcelas (o limite do campo da tela), cada uma de pelo menos R$ 0,01. Todas vinculadas ao agendamento via `transacao_agendamentos`.
+**Parcelamento** (`parcelas > 1`): gera N transações com o mesmo `grupo_parcela` (UUID4 hex), `parcela_numero`/`parcela_total`, descrição sufixada `(1/3)`, `(2/3)`…, valor dividido em centavos inteiros, com os centavos que sobram postos um a um nas últimas parcelas (soma das parcelas = valor total; diferença de no máximo R$ 0,01 entre elas), vencimentos mensais a partir da primeira `data_vencimento`. No máximo 24 parcelas (o limite do campo da tela), cada uma de pelo menos R$ 0,01. Todas vinculadas ao agendamento via `transacao_agendamentos`.
 
 ### 4.2 Atendimento de Convênio e Lote da Operadora
 
@@ -217,7 +217,8 @@ No modal o usuário define: valor, `data_vencimento`, `forma_pagamento`, número
 2. O atendimento é concluído normalmente, sem exigência de valores.
 3. **Montagem do lote** (`/financeiro/lotes/novo`): o gestor filtra por operadora + período de atendimento; o sistema lista agendamentos concluídos daquela operadora **sem receita ativa**, pré-marcados via checkbox. Agendamentos do período podem ser desmarcados; agendamentos elegíveis de outros períodos podem ser incluídos (busca adicional). Ao gravar, cada agendamento é conferido de novo (mesma operadora, atendimento, concluído, sem receita ativa); se um deles mudou, nada é gravado e a tela volta sem ele.
 4. O gestor informa o **valor total repassado** pela operadora, `data_vencimento` e confirma → cria **uma** transação de receita (categoria "Atendimentos", `operadora_id` preenchido, `forma_pagamento='convenio'`) + vínculos em `transacao_agendamentos`.
-5. A **baixa** ocorre quando o depósito cai em conta (`status='pago'`, `data_pagamento`).
+5. A **baixa** ocorre quando o depósito cai em conta (`status='pago'`, `data_pagamento`). Ela é recusada enquanto houver no lote atendimento não concluído (reaberto depois do lote, por exemplo): conclua o atendimento, ou cancele o lote e monte outro.
+6. Atendimento com receita ativa (lote ou recebimento particular) pode ser reaberto, mas a operadora dele não muda: trocar, retirar ou pôr operadora é recusado até a receita ser cancelada.
 
 ### 4.3 Comissões (automação)
 

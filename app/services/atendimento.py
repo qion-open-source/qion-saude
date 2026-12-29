@@ -7,6 +7,7 @@ from fastapi import UploadFile
 
 from app.repositories import atendimento as repo
 from app.repositories import calendario as cal_repo
+from app.repositories import financeiro as repo_financeiro
 from app.services import arquivos_util, auditoria
 from app.services import documentos as svc_documentos
 from app.services import pessoas_mesclagem as svc_mesclagem
@@ -27,6 +28,10 @@ def _pasta_anexos() -> Path:
 
 
 MSG_AGENDAMENTO_ALTERADO = "O agendamento foi alterado enquanto você editava. Abra a tela de novo e tente outra vez."
+_MSG_OPERADORA_COM_RECEITA = (
+    "A operadora não pode mudar enquanto o atendimento tiver uma receita ativa. "
+    "Cancele a receita no Financeiro (se já foi paga, estorne antes) e tente de novo."
+)
 
 
 # Horário já ocupado por outro agendamento — router mapeia para HTTP 409.
@@ -280,6 +285,10 @@ def atualizar(
             raise ValueError("Agendamento não encontrado")
         if any(atual[campo] != ag[campo] for campo in ("status", "data_hora_inicio", "data_hora_fim")):
             raise ValueError(MSG_AGENDAMENTO_ALTERADO)
+        # Item 25.24: o atendimento reaberto ficaria no lote de uma operadora que não é mais a dele.
+        if atual["operadora_id"] != dados.get("operadora_id"):
+            if repo_financeiro.buscar_transacao_ativa_por_agendamento(agendamento_id, conn):
+                raise ValueError(_MSG_OPERADORA_COM_RECEITA)
         if horario_alterado:
             data = inicio[:10]
             datas_bloq = cal_repo.datas_bloqueadas(data, data, conn)

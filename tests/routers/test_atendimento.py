@@ -2015,3 +2015,69 @@ def test_optin_conceder_registra_quem_concedeu_na_auditoria(client_autenticado, 
     assert resp.status_code == 200
     sql = "SELECT usuario_id FROM log_auditoria WHERE entidade = 'wapp_optin' ORDER BY id DESC LIMIT 1"
     assert conn.execute(sql).fetchone()["usuario_id"] == 1
+
+
+# Item 25.25: 31 dígitos passavam na conversão e davam OverflowError (500) ao gravar.
+@pytest.mark.parametrize("quantidade", ["1000", "9" * 31], ids=["1000", "31-digitos"])
+def test_servico_do_atendimento_recusa_quantidade_acima_do_teto(client_autenticado, db_conn_com_dados, quantidade):
+    db = db_conn_com_dados
+    ag_id = _criar_agendamento_futuro(db)
+    servico_id = _criar_servico_catalogo(db, "TETO01", 10.0)
+    dados = {"servico_id": str(servico_id), "quantidade": quantidade, "valor_unitario": "10,00"}
+
+    incluir = client_autenticado.post(f"/atendimento/{ag_id}/servicos", data=dados)
+    assert db.execute("SELECT COUNT(*) FROM agendamento_servicos").fetchone()[0] == 0
+    _criar_relacao_servico(db, ag_id, servico_id, 10.0)
+    rel = db.execute("SELECT id, quantidade FROM agendamento_servicos").fetchone()
+    editar = client_autenticado.post(f"/atendimento/{ag_id}/servicos/{rel['id']}/editar", data=dados)
+
+    assert (incluir.status_code, editar.status_code) == (422, 422)
+    atual = db.execute("SELECT quantidade FROM agendamento_servicos").fetchone()["quantidade"]
+    assert atual == rel["quantidade"]
+    for html in (incluir.text, editar.text):
+        campo = re.search(r'<input\b[^>]*\bname="quantidade"[^>]*>', html).group()
+        assert 'max="999"' in campo
+
+
+def test_servico_do_atendimento_aceita_a_quantidade_do_teto(client_autenticado, db_conn_com_dados):
+    ag_id = _criar_agendamento_futuro(db_conn_com_dados)
+    servico_id = _criar_servico_catalogo(db_conn_com_dados, "TETO02", 10.0)
+    dados = {"servico_id": str(servico_id), "quantidade": "999", "valor_unitario": "10,00"}
+    assert client_autenticado.post(f"/atendimento/{ag_id}/servicos", data=dados).status_code == 200
+    assert db_conn_com_dados.execute("SELECT quantidade FROM agendamento_servicos").fetchone()[0] == 999
+
+
+# Item 25.25: incluir de novo o mesmo serviço soma na linha que já existe; o teto vale para o total.
+def test_servico_repetido_nao_soma_acima_do_teto(client_autenticado, db_conn_com_dados):
+    db = db_conn_com_dados
+    ag_id = _criar_agendamento_futuro(db)
+    servico_id = _criar_servico_catalogo(db, "TETO03", 10.0)
+    _criar_relacao_servico(db, ag_id, servico_id, 10.0, quantidade=998)
+    dados = {"servico_id": str(servico_id), "quantidade": "2", "valor_unitario": "10,00"}
+
+    recusado = client_autenticado.post(f"/atendimento/{ag_id}/servicos", data=dados)
+
+    assert recusado.status_code == 422
+    assert "somando, a quantidade passa de 999" in recusado.text
+    assert _valor_do_input(recusado.text, "sv-novo-busca") == "TETO03 — Serviço TETO03"
+    assert _valor_do_input(recusado.text, "sv-novo-qtd") == "2"
+    assert db.execute("SELECT quantidade FROM agendamento_servicos").fetchone()[0] == 998
+    aceito = client_autenticado.post(f"/atendimento/{ag_id}/servicos", data=dados | {"quantidade": "1"})
+    assert aceito.status_code == 200
+    assert db.execute("SELECT quantidade FROM agendamento_servicos").fetchone()[0] == 999
+
+
+def test_quantidade_fora_do_limite_diz_o_limite_na_tela(client_autenticado, db_conn_com_dados):
+    db = db_conn_com_dados
+    ag_id = _criar_agendamento_futuro(db)
+    servico_id = _criar_servico_catalogo(db, "TETO04", 10.0)
+    _criar_relacao_servico(db, ag_id, servico_id, 10.0, quantidade=1998)
+    rel_id = db.execute("SELECT id FROM agendamento_servicos").fetchone()["id"]
+    dados = {"servico_id": str(servico_id), "quantidade": "1998", "valor_unitario": "12,00"}
+
+    incluir = client_autenticado.post(f"/atendimento/{ag_id}/servicos", data=dados)
+    editar = client_autenticado.post(f"/atendimento/{ag_id}/servicos/{rel_id}/editar", data=dados)
+
+    assert (incluir.status_code, editar.status_code) == (422, 422)
+    for html in (incluir.text, editar.text):
+        assert "A quantidade vai de 1 a 999." in html

@@ -1708,3 +1708,26 @@ def test_servico_com_valor_que_nao_e_numero_volta_com_erro(client_autenticado, d
 
     assert resp.status_code == 422
     assert db_conn_com_dados.execute("SELECT COUNT(*) FROM servicos WHERE codigo = 'S9'").fetchone()[0] == 0
+
+
+# Item 25.24: as duas recusas chegam à tela com o motivo.
+def test_reaberto_no_lote_recusa_a_baixa_e_a_retirada_da_operadora_com_o_motivo(client_autenticado, db_conn_com_dados):
+    db = db_conn_com_dados
+    op_id = db.execute("INSERT INTO operadoras (nome) VALUES ('Unimed')").lastrowid
+    ag_id = _criar_agendamento(db, operadora_id=op_id)
+    db.commit()
+    dados = {"operadora_id": op_id, "agendamento_id": ag_id, "valor_total": "100.00", "data_vencimento": "2026-08-01"}
+    resp = client_autenticado.post("/financeiro/lotes/novo", data=dados, follow_redirects=False)
+    assert resp.status_code == 303
+    lote_id = db.execute("SELECT id FROM transacoes_financeiras").fetchone()["id"]
+    assert client_autenticado.post(f"/atendimento/{ag_id}/reabrir", follow_redirects=False).status_code < 400
+
+    baixa = client_autenticado.post(f"/financeiro/transacoes/{lote_id}/baixa", data={"forma_pagamento": "convenio"})
+    edicao = client_autenticado.post(f"/atendimento/{ag_id}/editar", data={"operadora_id": "", "observacoes": ""})
+
+    assert baixa.status_code == 409
+    assert "atendimento que não está concluído" in baixa.text
+    assert edicao.status_code == 422
+    assert "receita ativa" in edicao.text
+    row = db.execute("SELECT operadora_id FROM agendamentos WHERE id = ?", (ag_id,)).fetchone()
+    assert row["operadora_id"] == op_id

@@ -190,3 +190,12 @@ def test_editar_servico_erro_devolve_o_valor_limpo(client_autenticado, db_conn_c
 
     assert resp.status_code == 422
     assert re.search(r'name="valor_unitario"[^>]*\svalue=""', resp.text)
+
+
+def test_servico_com_valor_negativo_menor_que_um_centavo_volta_com_erro(client_autenticado, db_conn_com_dados):
+    dados = {"codigo": "S8", "descricao": "Limpeza", "valor_unitario": "-0.001"}
+
+    resp = client_autenticado.post("/servicos/novo", data=dados, follow_redirects=False)
+
+    assert resp.status_code == 422
+    assert db_conn_com_dados.execute("SELECT COUNT(*) FROM servicos WHERE codigo = 'S8'").fetchone()[0] == 0

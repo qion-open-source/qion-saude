@@ -1,4 +1,3 @@
-import math
 import sqlite3
 from pathlib import Path
 
@@ -6,6 +5,7 @@ from app.repositories import atendimento as repo_atendimento
 from app.repositories import implantacao as repo_impl
 from app.repositories import servicos as repo_servicos
 from app.services.implantacao import common, parser
+from app.utils import conferir_quantidade, em_centavos
 
 _CABECALHO = ["agendamento_id_legado", "servico_codigo", "quantidade", "valor_unitario"]
 _ENTIDADE = "agendamento_servicos"
@@ -35,23 +35,20 @@ def carregar(caminho_csv: Path, lote_id: int, conn: sqlite3.Connection) -> tuple
             continue
 
         try:
-            quantidade = int(linha["quantidade"].strip())
+            quantidade = conferir_quantidade(int(linha["quantidade"].strip()))
         except ValueError:
-            quantidade = None
-        if quantidade is None or quantidade <= 0:
-            ocorrencias.append(
-                common.erro(_ENTIDADE, numero, "quantidade", "Deve ser um número inteiro maior que zero")
-            )
+            ocorrencias.append(common.erro(_ENTIDADE, numero, "quantidade", "Deve ser um número inteiro de 1 a 999"))
             ignorados += 1
             continue
 
         try:
             valor_unitario = float(linha["valor_unitario"].strip())
+            if valor_unitario < 0:
+                raise ValueError
+            valor_unitario = em_centavos(valor_unitario)
         except ValueError:
-            valor_unitario = None
-        if valor_unitario is None or not math.isfinite(valor_unitario) or valor_unitario < 0:
             ocorrencias.append(
-                common.erro(_ENTIDADE, numero, "valor_unitario", "Deve ser um número finito maior ou igual a zero")
+                common.erro(_ENTIDADE, numero, "valor_unitario", "Deve ser um número de 0 a 999999999.99")
             )
             ignorados += 1
             continue

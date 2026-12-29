@@ -176,9 +176,9 @@ Coluna marcada com **(obrigatória)** não pode ficar vazia; as demais podem.
 
 - `agendamento_id_legado` **(obrigatória)**: existe no `04`.
 - `servico_codigo` **(obrigatória)**: existe no `03`.
-- `quantidade` **(obrigatória)**: número inteiro maior que zero.
-- `valor_unitario` **(obrigatória)**: preço de uma unidade, maior ou igual a zero, com ponto
-  (ex.: `150.00`).
+- `quantidade` **(obrigatória)**: número inteiro de 1 a 999.
+- `valor_unitario` **(obrigatória)**: preço de uma unidade, de 0 a 999999999.99, com ponto
+  (ex.: `150.00`). Com mais de duas casas decimais, o QiON arredonda para centavos.
 - Cada linha vira um item do atendimento. O total do atendimento é a soma de
   `quantidade × valor_unitario` das linhas dele; repetir uma linha soma o item de novo.
 
